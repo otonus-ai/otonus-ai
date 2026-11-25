@@ -124,6 +124,7 @@ p { margin: 0; }
   background: linear-gradient(180deg, #fff, #f3f7ff); border-bottom: 1px solid var(--line);
   box-shadow: 0 34px 60px -30px rgba(11,22,96,.5); }
 .projmenu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad); opacity: .85; }
+.projmenu { max-height: calc(100vh - var(--hdr)); overflow-y: auto; overscroll-behavior: contain; }
 .projmenu.open { visibility: visible; opacity: 1; transform: none; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.7,.2,1), visibility 0s; }
 .nav .pm-in { display: block; padding-block: 22px 26px; }
 .pm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
@@ -138,10 +139,11 @@ p { margin: 0; }
 .pcard:hover, .pcard:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 1px #a9c0f5, 0 24px 38px -20px rgba(124,58,237,.6); }
 .projmenu.open .pcard { animation: pmrise .5s cubic-bezier(.2,.7,.2,1) backwards; }
 .projmenu.open .pcard:nth-child(2) { animation-delay: .05s; } .projmenu.open .pcard:nth-child(3) { animation-delay: .1s; } .projmenu.open .pcard:nth-child(4) { animation-delay: .15s; }
+.projmenu.open .pcard:nth-child(5) { animation-delay: .1s; } .projmenu.open .pcard:nth-child(6) { animation-delay: .15s; } .projmenu.open .pcard:nth-child(7) { animation-delay: .2s; } .projmenu.open .pcard:nth-child(8) { animation-delay: .25s; }
 @keyframes pmrise { from { opacity: 0; transform: translateY(14px); } }
 .pc-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 11px 4px 3px; }
 .pc-meta b { font: 800 15px/1.2 var(--display); color: var(--navy); }
-.pcard p { margin: 0 4px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.pcard p { margin: 0 4px; color: var(--muted); font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tag { flex: none; padding: 3px 8px; border-radius: 999px; font: 700 10.5px/1.2 var(--body); letter-spacing: .04em; text-transform: uppercase; color: #6d28d9; background: #f1eafe; }
 .tag.live { color: #047857; background: #e3f8ef; }
 .tag.live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #10b981; vertical-align: 1px; animation: blink 2s ease-in-out infinite; }
@@ -157,7 +159,7 @@ p { margin: 0; }
 .shot-bar i { width: 6px; height: 6px; border-radius: 50%; background: #fb7185; }
 .shot-bar i:nth-child(2) { background: #fbbf24; } .shot-bar i:nth-child(3) { background: #34d399; }
 .shot-bar span { flex: 1; min-width: 0; margin-left: 6px; height: 12px; padding-left: 7px; border-radius: 6px; background: #fff; overflow: hidden; white-space: nowrap; font: 600 8px/12px var(--body); color: #64748b; }
-.view { position: relative; aspect-ratio: 16 / 11; overflow: hidden; container-type: inline-size; }
+.view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size; }
 .pg { position: absolute; inset: 0 0 auto; height: 200%; display: flex; flex-direction: column; font-size: 3.2cqw; line-height: 1.25; color: #1e293b; transition: transform 2.8s cubic-bezier(.45,0,.25,1); }
 .pcard:hover .pg, .pcard:focus-visible .pg { transform: translateY(-50%); }
 .pg i, .pg u, .pg em, .pg b, .pg small, .pg strong { font-style: normal; text-decoration: none; }
@@ -251,6 +253,60 @@ p { margin: 0; }
 .events .m-card { display: flex; align-items: center; gap: .5em; padding: .5em; }
 .events b { display: grid; place-items: center; width: 2.2em; height: 2.4em; border-radius: .45em; color: #fff; font: 900 .95em/1 var(--display); background: linear-gradient(160deg, #7c3aed, #c026d3); }
 .events .ln { flex: 1; }
+
+/* Karlakattai */
+.pg-karla { --c1: #5b21b6; --c2: #d97706; background: #fbf8ff; }
+.karla-hero { display: flex; align-items: center; gap: .8em; height: 12em; padding: 0 1.4em; color: #fff; background: radial-gradient(circle at 82% 40%, rgba(251,191,36,.45), transparent 42%), linear-gradient(120deg, #2e1065, #5b21b6 60%, #7c3aed); }
+.karla-hero div { flex: 1; }
+.karla-hero small { display: block; font-weight: 700; font-size: .7em; letter-spacing: .14em; text-transform: uppercase; color: #fcd34d; }
+.karla-hero strong { display: block; margin: .2em 0 .6em; font: 900 1.6em/1.05 var(--display); }
+.karla-hero .ln { background: rgba(255,255,255,.45); }
+.karla-hero .m-pill { display: inline-block; margin-top: .8em; background: linear-gradient(100deg, #f59e0b, #d97706); }
+.karla-hero svg { flex: none; width: 8.5em; height: 8.5em; }
+.sched { padding: .3em .8em; }
+.sched p { display: flex; align-items: center; gap: .6em; margin: 0; padding: .45em 0; font-size: .8em; }
+.sched p + p { border-top: 1px solid #f1edf9; }
+.sched b { width: 2.6em; padding: .2em 0; border-radius: .4em; text-align: center; color: #fff; background: var(--c1); font-size: .85em; }
+.sched u { margin-left: auto; font-weight: 700; color: var(--c2); }
+.gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+.gal i { height: 3.6em; border-radius: .5em; background: linear-gradient(135deg, var(--a), var(--b)); }
+
+/* VVEL Constructions */
+.pg-vvel { --c1: #1e3a8a; --c2: #f59e0b; background: #f6f8fc; }
+.pg-vvel .m-pill { background: linear-gradient(100deg, #f59e0b, #ea580c); }
+.vvel-hero { display: flex; align-items: center; gap: .8em; height: 12em; padding: 0 1.4em; color: #fff; background: linear-gradient(120deg, #0f1e4d, #1e3a8a 55%, #3b4fe0); }
+.vvel-hero div { flex: 1; }
+.vvel-hero small { display: block; font-weight: 700; font-size: .7em; letter-spacing: .14em; text-transform: uppercase; color: #fbbf24; }
+.vvel-hero strong { display: block; margin: .2em 0 .6em; font: 900 1.5em/1.05 var(--display); }
+.vvel-hero .ln { background: rgba(255,255,255,.45); }
+.vvel-hero .m-pill { display: inline-block; margin-top: .8em; }
+.vvel-hero svg { flex: none; width: 9em; height: 9em; }
+.svcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.svcs .m-card { padding: .7em .6em; }
+.svcs i { display: block; width: 1.8em; height: 1.8em; margin-bottom: .5em; border-radius: .45em; background: linear-gradient(135deg, #fbbf24, #ea580c); }
+
+/* Karmayl */
+.pg-karmayl { --c1: #4338ca; --c2: #c026d3; background: #f7f6ff; }
+.km-hero { height: 13em; padding: 1.6em 1.4em 0; text-align: center; background: radial-gradient(circle at 20% 20%, rgba(125,211,252,.5), transparent 40%), radial-gradient(circle at 85% 70%, rgba(240,171,252,.55), transparent 45%), #eef0ff; }
+.km-hero small { display: inline-block; padding: .3em .8em; border-radius: 1em; font-weight: 700; font-size: .68em; letter-spacing: .1em; text-transform: uppercase; color: #6d28d9; background: #fff; }
+.km-hero strong { display: block; margin: .35em 0 .5em; font: 900 2em/1 var(--display); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.km-hero .ln { margin-inline: auto; }
+.km-form { display: flex; gap: .4em; max-width: 18em; margin: 1em auto 0; padding: .3em; border-radius: 2em; background: #fff; box-shadow: 0 0 0 1px #e0e3fb; }
+.km-form span { flex: 1; }
+.km-form b { padding: .4em .9em; border-radius: 2em; font-size: .75em; color: #fff; background: var(--grad); }
+.km-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.km-feats .m-card { padding: .7em .6em; }
+.km-feats i { display: block; width: 1.8em; height: 1.8em; margin-bottom: .5em; border-radius: 50%; background: linear-gradient(135deg, #818cf8, #c026d3); }
+.km-wide { padding: .9em; }
+
+/* the last card invites a new project */
+.pc-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 22px 18px; text-align: center; background: linear-gradient(160deg, #f5f8ff, #f6f0ff); box-shadow: 0 0 0 1.5px #c9d6f7 inset; }
+.pc-new p { -webkit-line-clamp: 3; }
+.pc-new > b { font: 800 16px/1.2 var(--display); color: var(--navy); }
+.pc-new .pm-cta { margin-top: 4px; }
+.pn-plus { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: var(--grad); box-shadow: 0 12px 24px -10px rgba(124,58,237,.8), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.pn-plus svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+.pc-new:hover .pn-plus { transform: rotate(90deg) scale(1.06); }
 
 /* hero */
 .hero { position: relative; overflow: hidden; background:
@@ -547,7 +603,6 @@ footer .slogan { font-size: 17px; }
     <div class="wrap pm-in">
       <div class="pm-head">
         <div><h3>Our projects</h3><p>Websites and apps we design, build and keep running.</p></div>
-        <a class="pm-cta" href="#contact">Start your project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="pm-cards">
         <a class="pcard" href="https://raavanaabowling.com" target="_blank" rel="noopener">
@@ -587,6 +642,50 @@ footer .slogan { font-size: 17px; }
           <div class="pc-meta"><b>Raavanaa</b><span class="tag live">Live</span></div>
           <p>Charity site with project pages, updates and donations.</p>
         </a>
+        <a class="pcard" href="https://karlakattai.org" target="_blank" rel="noopener">
+          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>karlakattai.org</span></div>
+            <div class="view"><div class="pg pg-karla">
+              <div class="m-nav"><b class="m-logo"></b><em>Karlakattai</em><span class="m-links"><i></i><i></i><i></i></span></div>
+              <div class="karla-hero"><div><small>Traditional art</small><strong>Karlakattai</strong><span class="ln" style="--w:85%"></span><span class="ln" style="--w:60%"></span><span class="m-pill">Join a class</span></div>
+                <svg viewBox="0 0 100 100"><defs><linearGradient id="pmclub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs>
+                  <g fill="url(#pmclub)"><path d="M47 8h6v22c0 4 9 12 9 30 0 15-5 27-12 27s-12-12-12-27c0-18 9-26 9-30z" transform="rotate(-24 50 52)"/><path d="M47 8h6v22c0 4 9 12 9 30 0 15-5 27-12 27s-12-12-12-27c0-18 9-26 9-30z" transform="rotate(24 50 52)"/></g>
+                  <g fill="#fff" opacity=".35"><ellipse cx="38" cy="58" rx="2.5" ry="9" transform="rotate(-24 38 58)"/><ellipse cx="58" cy="54" rx="2.5" ry="9" transform="rotate(24 58 54)"/></g></svg></div>
+              <div class="m-sec"><h6>Classes</h6><div class="sched m-card"><p><b>Sat</b><span class="ln" style="--w:60%"></span><u>9 am</u></p><p><b>Sun</b><span class="ln" style="--w:48%"></span><u>10 am</u></p><p><b>Wed</b><span class="ln" style="--w:55%"></span><u>7 pm</u></p></div></div>
+              <div class="m-sec"><h6>Gallery</h6><div class="gal"><i style="--a:#fcd34d;--b:#7c3aed"></i><i style="--a:#a5b4fc;--b:#f59e0b"></i><i style="--a:#c4b5fd;--b:#4f46e5"></i><i style="--a:#fde68a;--b:#c026d3"></i><i style="--a:#93c5fd;--b:#7c3aed"></i><i style="--a:#f0abfc;--b:#f59e0b"></i></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>Karlakattai</b><span class="tag live">Live</span></div>
+          <p>Site for the traditional karlakattai art: classes, events and gallery.</p>
+        </a>
+        <a class="pcard" href="https://vvelconstructions.com" target="_blank" rel="noopener">
+          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>vvelconstructions.com</span></div>
+            <div class="view"><div class="pg pg-vvel">
+              <div class="m-nav"><b class="m-logo"></b><em>VVEL Constructions</em><span class="m-links"><i></i><i></i></span><span class="m-pill">Get a quote</span></div>
+              <div class="vvel-hero"><div><small>Build with confidence</small><strong>VVEL Constructions</strong><span class="ln" style="--w:80%"></span><span class="m-pill">Our work</span></div>
+                <svg viewBox="0 0 100 100"><g fill="#fbbf24"><rect x="20" y="10" width="4" height="78"/><rect x="20" y="10" width="62" height="4"/><rect x="8" y="10" width="14" height="4"/><rect x="8" y="14" width="8" height="8" fill="#94a3b8"/></g><path d="M70 14v18" stroke="#e2e8f0" stroke-width="1.2"/><rect x="65" y="32" width="10" height="6" fill="#f59e0b"/>
+                  <rect x="36" y="44" width="26" height="44" rx="1.5" fill="#fff" opacity=".95"/><rect x="62" y="58" width="22" height="30" rx="1.5" fill="#c7d2fe"/>
+                  <g fill="#93c5fd"><rect x="40" y="49" width="6" height="6"/><rect x="51" y="49" width="6" height="6"/><rect x="40" y="60" width="6" height="6"/><rect x="51" y="60" width="6" height="6"/><rect x="40" y="71" width="6" height="6"/><rect x="51" y="71" width="6" height="6"/></g><g fill="#6366f1"><rect x="66" y="63" width="5" height="5"/><rect x="75" y="63" width="5" height="5"/><rect x="66" y="73" width="5" height="5"/><rect x="75" y="73" width="5" height="5"/></g><rect x="4" y="88" width="92" height="3" rx="1.5" fill="#fff" opacity=".6"/></svg></div>
+              <div class="m-sec"><h6>Services</h6><div class="svcs"><div class="m-card"><i></i><span class="ln"></span></div><div class="m-card"><i></i><span class="ln"></span></div><div class="m-card"><i></i><span class="ln"></span></div></div></div>
+              <div class="m-sec"><h6>Recent projects</h6><div class="proj"><div class="m-card" style="--a:#bfdbfe;--b:#475569"><i></i><div><span class="ln" style="--w:70%"></span></div></div><div class="m-card" style="--a:#fde68a;--b:#64748b"><i></i><div><span class="ln" style="--w:60%"></span></div></div></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>VVEL Constructions</b><span class="tag live">Live</span></div>
+          <p>Construction company site with services, projects and quotes.</p>
+        </a>
+        <div class="pcard" tabindex="0">
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>karmayl.com</span></div>
+            <div class="view"><div class="pg pg-karmayl">
+              <div class="m-nav"><b class="m-logo"></b><em>Karmayl</em><span class="m-links"><i></i><i></i></span></div>
+              <div class="km-hero"><small>Launching soon</small><strong>Karmayl</strong><span class="ln" style="--w:70%"></span><span class="ln" style="--w:50%"></span><div class="km-form"><span></span><b>Notify me</b></div></div>
+              <div class="m-sec"><div class="km-feats"><div class="m-card"><i></i><span class="ln"></span><span class="ln" style="--w:70%"></span></div><div class="m-card"><i></i><span class="ln"></span><span class="ln" style="--w:60%"></span></div><div class="m-card"><i></i><span class="ln"></span><span class="ln" style="--w:75%"></span></div></div></div>
+              <div class="m-sec"><div class="m-card km-wide"><span class="ln" style="--w:40%"></span><span class="ln"></span><span class="ln" style="--w:85%"></span><span class="ln" style="--w:65%"></span></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>Karmayl</b><span class="tag">Coming soon</span></div>
+          <p>A new site we're building now. Launching soon.</p>
+        </div>
         <div class="pcard" tabindex="0">
           <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>automate.otonus.ai</span></div>
             <div class="view"><div class="pg pg-auto">
@@ -600,7 +699,7 @@ footer .slogan { font-size: 17px; }
               </div>
             </div></div></div>
           <div class="pc-meta"><b>Otonus Automate</b><span class="tag">In development</span></div>
-          <p>Our AI automation hub: client workflows plus an agent that keeps sites, SSL and email healthy.</p>
+          <p>Client workflows plus an AI agent that keeps sites, SSL and email healthy.</p>
         </div>
         <div class="pcard" tabindex="0">
           <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>Raavanaa community portal</span></div>
@@ -617,6 +716,12 @@ footer .slogan { font-size: 17px; }
           <div class="pc-meta"><b>Community Portal</b><span class="tag">Coming soon</span></div>
           <p>A members' home for the Raavanaa community: news, events and updates.</p>
         </div>
+        <a class="pcard pc-new" href="#contact">
+          <span class="pn-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <b>Your project here</b>
+          <p>Tell us your idea. We'll design it, build it and keep it running.</p>
+          <span class="pm-cta">Start your project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
       </div>
     </div>
   </div>

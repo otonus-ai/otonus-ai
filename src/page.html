@@ -97,6 +97,161 @@ p { margin: 0; }
 .navcall svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; width: 17px; height: 17px; color: var(--blue); }
 .nav .btn { padding: 11px 18px; font-size: 15px; }
 
+/* projects menu: a nav item with a glossy app-grid icon. Hover (desktop) or tap (phone) drops a panel of page previews.
+   Each preview is a tiny page drawn in HTML, sized in container units so it scales with its card, and it scrolls itself on hover.
+   Only transform and opacity animate. */
+.projbtn { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--navy); font: 700 15px var(--body); -webkit-tap-highlight-color: transparent; }
+.pj-ico { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 5px; background: #fff;
+  box-shadow: 0 0 0 1px #d3e0fb, 0 6px 12px -6px rgba(36,72,216,.6), inset 0 -2px 4px rgba(124,58,237,.12); }
+.pj-ico i { border-radius: 3px; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+.pj-ico i:nth-child(1) { background: linear-gradient(135deg, #38bdf8, #1e63f0); }
+.pj-ico i:nth-child(2) { background: linear-gradient(135deg, #818cf8, #4f46e5); animation: pjspin 6s 2s ease-in-out infinite; }
+.pj-ico i:nth-child(3) { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+.pj-ico i:nth-child(4) { background: linear-gradient(135deg, #f0abfc, #c026d3); }
+@keyframes pjspin { 0%, 14%, 100% { transform: none; } 7% { transform: rotate(90deg) scale(.7); } }
+.projbtn:hover .pj-ico i, .projbtn[aria-expanded="true"] .pj-ico i { animation: none; }
+.projbtn:hover .pj-ico i:nth-child(1), .projbtn[aria-expanded="true"] .pj-ico i:nth-child(1) { transform: translate(-1px, -1px); }
+.projbtn:hover .pj-ico i:nth-child(2), .projbtn[aria-expanded="true"] .pj-ico i:nth-child(2) { transform: translate(1px, -1px) rotate(45deg) scale(.85); }
+.projbtn:hover .pj-ico i:nth-child(3), .projbtn[aria-expanded="true"] .pj-ico i:nth-child(3) { transform: translate(-1px, 1px); }
+.projbtn:hover .pj-ico i:nth-child(4), .projbtn[aria-expanded="true"] .pj-ico i:nth-child(4) { transform: translate(1px, 1px); }
+.pj-chev { width: 12px; height: 12px; fill: none; stroke: var(--blue); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.projbtn[aria-expanded="true"] .pj-chev { transform: rotate(180deg); }
+.projbtn-m { display: none; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 14px; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px #d3e0fb; }
+.projbtn-m .pj-ico { box-shadow: 0 4px 10px -5px rgba(36,72,216,.6); }
+
+.projmenu { position: absolute; left: 0; right: 0; top: 100%; visibility: hidden; opacity: 0; transform: translateY(-8px);
+  transition: opacity .2s ease, transform .28s cubic-bezier(.2,.7,.2,1), visibility 0s .28s;
+  background: linear-gradient(180deg, #fff, #f3f7ff); border-bottom: 1px solid var(--line);
+  box-shadow: 0 34px 60px -30px rgba(11,22,96,.5); }
+.projmenu::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--grad); opacity: .85; }
+.projmenu.open { visibility: visible; opacity: 1; transform: none; transition: opacity .2s ease, transform .28s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+.nav .pm-in { display: block; padding-block: 22px 26px; }
+.pm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.pm-head h3 { font-size: 21px; }
+.pm-head p { color: var(--muted); font-size: 14.5px; line-height: 1.4; margin-top: 4px; }
+.pm-cta { display: inline-flex; align-items: center; gap: 6px; flex: none; text-decoration: none; color: var(--blue); font: 700 14.5px var(--body); }
+.pm-cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.pm-cta:hover svg { transform: translateX(3px); }
+.pm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.pcard { position: relative; display: block; text-decoration: none; color: inherit; padding: 9px 9px 13px; border-radius: 18px; background: #fff; outline-offset: 2px;
+  box-shadow: 0 0 0 1px #dbe6fb, 0 14px 28px -20px rgba(36,72,216,.6); transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+.pcard:hover, .pcard:focus-visible { transform: translateY(-4px); box-shadow: 0 0 0 1px #a9c0f5, 0 24px 38px -20px rgba(124,58,237,.6); }
+.projmenu.open .pcard { animation: pmrise .5s cubic-bezier(.2,.7,.2,1) backwards; }
+.projmenu.open .pcard:nth-child(2) { animation-delay: .05s; } .projmenu.open .pcard:nth-child(3) { animation-delay: .1s; } .projmenu.open .pcard:nth-child(4) { animation-delay: .15s; }
+@keyframes pmrise { from { opacity: 0; transform: translateY(14px); } }
+.pc-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 11px 4px 3px; }
+.pc-meta b { font: 800 15px/1.2 var(--display); color: var(--navy); }
+.pcard p { margin: 0 4px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.tag { flex: none; padding: 3px 8px; border-radius: 999px; font: 700 10.5px/1.2 var(--body); letter-spacing: .04em; text-transform: uppercase; color: #6d28d9; background: #f1eafe; }
+.tag.live { color: #047857; background: #e3f8ef; }
+.tag.live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #10b981; vertical-align: 1px; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.pc-go { position: absolute; right: 16px; top: 16px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.92); box-shadow: 0 4px 12px -4px rgba(11,22,96,.5);
+  opacity: 0; transform: scale(.7); transition: opacity .2s, transform .25s cubic-bezier(.2,.7,.2,1); }
+.pc-go svg { width: 14px; height: 14px; fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pcard:hover .pc-go, .pcard:focus-visible .pc-go { opacity: 1; transform: none; }
+
+/* the snapshot: a browser frame with a tiny page inside */
+.shot { position: relative; border-radius: 11px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #e0e8f7; }
+.shot-bar { display: flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; background: #eef3fc; border-bottom: 1px solid #e0e8f7; }
+.shot-bar i { width: 6px; height: 6px; border-radius: 50%; background: #fb7185; }
+.shot-bar i:nth-child(2) { background: #fbbf24; } .shot-bar i:nth-child(3) { background: #34d399; }
+.shot-bar span { flex: 1; min-width: 0; margin-left: 6px; height: 12px; padding-left: 7px; border-radius: 6px; background: #fff; overflow: hidden; white-space: nowrap; font: 600 8px/12px var(--body); color: #64748b; }
+.view { position: relative; aspect-ratio: 16 / 11; overflow: hidden; container-type: inline-size; }
+.pg { position: absolute; inset: 0 0 auto; height: 200%; display: flex; flex-direction: column; font-size: 3.2cqw; line-height: 1.25; color: #1e293b; transition: transform 2.8s cubic-bezier(.45,0,.25,1); }
+.pcard:hover .pg, .pcard:focus-visible .pg { transform: translateY(-50%); }
+.pg i, .pg u, .pg em, .pg b, .pg small, .pg strong { font-style: normal; text-decoration: none; }
+.ln { display: block; height: .5em; border-radius: 1em; background: #dbe3f1; width: var(--w, 100%); }
+.ln + .ln { margin-top: .45em; }
+.m-nav { flex: none; display: flex; align-items: center; gap: .6em; height: 2.6em; padding: 0 1.1em; background: #fff; border-bottom: 1px solid #edf1f8; }
+.m-nav em { font-weight: 800; font-size: .95em; color: var(--c1); }
+.m-logo { width: 1.4em; height: 1.4em; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2)); }
+.m-links { margin-left: auto; display: flex; gap: .7em; }
+.m-links i { width: 2.4em; height: .45em; border-radius: 1em; background: #d5deee; }
+.m-pill { padding: .35em .8em; border-radius: 1em; font-weight: 700; font-size: .75em; color: #fff; background: linear-gradient(100deg, var(--c1), var(--c2)); }
+.m-sec { padding: 1em 1.1em 0; }
+.m-sec h6 { margin: 0 0 .6em; font: 800 .9em/1 var(--display); color: var(--c1); letter-spacing: .02em; }
+.m-card { border-radius: .7em; background: #fff; box-shadow: 0 0 0 1px #e6ecf6, 0 .4em .8em -.5em rgba(15,23,42,.25); }
+.m-foot { margin-top: auto; height: 3.4em; background: var(--c1); opacity: .95; }
+
+/* Raavanaa Bowling League */
+.pg-bowl { --c1: #1d3fb8; --c2: #6d3df0; background: #f4f7ff; }
+.bowl-hero { display: flex; align-items: center; justify-content: space-between; gap: .8em; height: 11.5em; padding: 0 1.4em; color: #fff; background: radial-gradient(circle at 80% 30%, rgba(125,211,252,.55), transparent 45%), linear-gradient(120deg, #13278f, #3b3fd8 55%, #7c3aed); }
+.bowl-hero small { display: block; font-weight: 700; font-size: .7em; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.bowl-hero strong { display: block; margin: .25em 0 .7em; font: 900 1.55em/1.05 var(--display); letter-spacing: -.01em; }
+.bowl-hero .m-pill { background: #fff; color: #1d3fb8; }
+.bowl-hero svg { flex: none; width: 9em; height: 9em; }
+.standings { padding: .5em .8em; }
+.standings p { display: flex; align-items: center; gap: .6em; margin: 0; padding: .45em 0; font-size: .85em; }
+.standings p + p { border-top: 1px solid #eef2f9; }
+.standings b { width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; font-size: .8em; color: #fff; background: var(--c1); }
+.standings p:first-child b { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+.standings .ln { flex: 1; max-width: var(--w); }
+.standings u { margin-left: auto; font-weight: 800; color: var(--c1); }
+.avgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.avgs .m-card { padding: .7em .6em; text-align: center; }
+.avgs i { display: block; width: 2.2em; height: 2.2em; margin: 0 auto .45em; border-radius: 50%; background: linear-gradient(135deg, #93c5fd, #a78bfa); }
+.avgs strong { display: block; margin-top: .35em; font: 900 1.2em/1 var(--display); color: var(--c2); }
+
+/* raavanaa.org */
+.pg-raav { --c1: #0e7490; --c2: #6d3df0; background: #f3fbfd; }
+.raav-hero { position: relative; display: flex; align-items: center; gap: 1em; height: 12em; padding: 0 1.4em; background: linear-gradient(135deg, #dff6fb, #e9e5ff); overflow: hidden; }
+.raav-hero::after { content: ""; position: absolute; right: -3em; top: -3em; width: 12em; height: 12em; border-radius: 50%; background: radial-gradient(circle, rgba(34,211,238,.35), transparent 70%); }
+.raav-hero div { flex: 1; }
+.raav-hero strong { display: block; margin-bottom: .6em; font: 900 1.6em/1.05 var(--display); color: #0b3a52; }
+.raav-hero .m-pill { display: inline-block; margin-top: .8em; }
+.raav-hero svg { position: relative; z-index: 1; flex: none; width: 8.5em; height: 8.5em; }
+.goal { padding: .8em .9em; }
+.goal div { display: flex; justify-content: space-between; font-size: .8em; font-weight: 700; color: #0b3a52; margin-bottom: .5em; }
+.goal div u { color: var(--c1); }
+.goal p { height: .7em; margin: 0; border-radius: 1em; background: #e2eef3; overflow: hidden; }
+.goal p i { display: block; width: 68%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #22d3ee, #6d3df0); }
+.proj { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; }
+.proj .m-card { overflow: hidden; }
+.proj .m-card > i { display: block; height: 4.6em; background: linear-gradient(135deg, var(--a), var(--b)); }
+.proj .m-card > div { padding: .55em .6em .7em; }
+
+/* Otonus Automate */
+.pg-auto { --c1: #3b3fd8; --c2: #c026d3; flex-direction: row; flex-wrap: wrap; align-content: flex-start; background: #f5f7fe; }
+.pg-auto .m-nav { width: 100%; }
+.pg-auto .m-logo { border-radius: .4em; }
+.auto-side { width: 3em; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: .9em; padding-top: 1em; background: #fff; border-right: 1px solid #edf1f8; }
+.auto-side i { width: 1.4em; height: 1.4em; border-radius: .4em; background: #e3e8f6; }
+.auto-side i:first-child { background: linear-gradient(135deg, #1e63f0, #7c3aed); }
+.auto-main { flex: 1; min-width: 0; }
+.flowc { position: relative; height: 10em; margin: 1em 1em 0; border-radius: .8em; background-color: #fff; background-image: radial-gradient(#dde4f3 1px, transparent 1px); background-size: 1em 1em; box-shadow: 0 0 0 1px #e6ecf6; }
+.flowc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.node { position: absolute; display: flex; align-items: center; gap: .35em; padding: .35em .55em; border-radius: .5em; font-weight: 700; font-size: .72em; background: #fff; box-shadow: 0 0 0 1px #d9e1f3, 0 .3em .6em -.3em rgba(15,23,42,.3); }
+.node::before { content: ""; width: .9em; height: .9em; border-radius: .3em; background: var(--n); }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.tiles .m-card { padding: .6em; font-size: .78em; font-weight: 700; }
+.tiles .m-card b { display: flex; align-items: center; gap: .3em; margin-top: .3em; font-size: .9em; color: #047857; }
+.tiles .m-card b::before { content: "✓"; display: grid; place-items: center; width: 1.2em; height: 1.2em; border-radius: 50%; color: #fff; background: #10b981; font-size: .8em; }
+.runs .m-card { padding: .3em .7em; }
+.runs p { display: flex; align-items: center; gap: .5em; margin: 0; padding: .45em 0; font-size: .78em; font-weight: 600; }
+.runs p + p { border-top: 1px solid #eef2f9; }
+.runs p::before { content: ""; flex: none; width: .6em; height: .6em; border-radius: 50%; background: #10b981; }
+.runs p small { margin-left: auto; color: #94a3b8; font-weight: 500; }
+
+/* Raavanaa community portal */
+.pg-portal { --c1: #6d28d9; --c2: #c026d3; background: #faf7ff; }
+.pg-portal .m-nav span.srch { flex: 1; max-width: 10em; height: 1.3em; margin-left: auto; border-radius: 1em; background: #f1edfb; }
+.pg-portal .m-nav b.av { width: 1.5em; height: 1.5em; border-radius: 50%; background: linear-gradient(135deg, #f0abfc, #818cf8); }
+.welcome { margin: 1em 1.1em 0; padding: 1.2em 1.2em; border-radius: .9em; color: #fff; background: radial-gradient(circle at 85% 20%, rgba(240,171,252,.6), transparent 45%), linear-gradient(120deg, #4f46e5, #7c3aed 60%, #c026d3); }
+.welcome strong { display: block; font: 900 1.35em/1.1 var(--display); margin-bottom: .5em; }
+.welcome .ln { background: rgba(255,255,255,.55); }
+.members { display: flex; }
+.members i { width: 2.3em; height: 2.3em; margin-right: -.5em; border-radius: 50%; border: .2em solid #faf7ff; background: linear-gradient(135deg, var(--a), var(--b)); }
+.members u { align-self: center; margin-left: 1em; font-size: .8em; font-weight: 700; color: var(--c1); }
+.post { display: grid; grid-template-columns: 2em 1fr; gap: .6em; padding: .7em; }
+.post + .post { margin-top: .6em; }
+.post > i { width: 2em; height: 2em; border-radius: 50%; background: linear-gradient(135deg, var(--a), var(--b)); }
+.post p { height: 4em; margin: .5em 0 0; border-radius: .5em; background: linear-gradient(135deg, #ede9fe, #fae8ff); }
+.events { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
+.events .m-card { display: flex; align-items: center; gap: .5em; padding: .5em; }
+.events b { display: grid; place-items: center; width: 2.2em; height: 2.4em; border-radius: .45em; color: #fff; font: 900 .95em/1 var(--display); background: linear-gradient(160deg, #7c3aed, #c026d3); }
+.events .ln { flex: 1; }
+
 /* hero */
 .hero { position: relative; overflow: hidden; background:
   radial-gradient(42% 40% at 50% 22%, #ffffff 0, rgba(255,255,255,.85) 40%, transparent 75%),
@@ -332,6 +487,9 @@ footer .slogan { font-size: 17px; }
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .navcall { margin-left: auto; }
+  .projbtn-m { display: inline-flex; }
+  .projmenu { max-height: calc(100vh - var(--hdr)); overflow-y: auto; overscroll-behavior: contain; }
+  .pm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .action, .contact { grid-template-columns: minmax(0, 1fr); }
   .flow { left: 16px; }
   .process, .why { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -342,6 +500,14 @@ footer .slogan { font-size: 17px; }
 }
 @media (max-width: 620px) {
   .navcall span, .nav .btn { display: none; }
+  .nav .wrap { gap: 14px; }
+  .nav .pm-in { padding-block: 18px 20px; }
+  .pm-head { align-items: flex-start; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .pm-head h3 { font-size: 19px; }
+  .pm-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 300px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -20px; padding: 4px 20px 10px; scroll-padding-inline: 20px; }
+  .pm-cards::-webkit-scrollbar { display: none; }
+  .pcard { scroll-snap-align: start; }
   .wordmark { font-size: 19px; }
   .badge { width: 104px; } .badge .ico2 { width: 80px; height: 80px; border-radius: 22px; } .badge b { font-size: 13px; }
   .badge + .badge::before { display: none; }
@@ -355,6 +521,10 @@ footer .slogan { font-size: 17px; }
   .photo { min-height: 600px; }
   .flow { left: 12px; right: 12px; width: auto; bottom: 12px; }
 }
+@media (max-width: 349px) { .pj-lbl { display: none; } .projbtn-m { padding-right: 5px; } }
+/* phones and tablets have no hover, so the previews scroll themselves while the menu is open */
+@media (hover: none) { .projmenu.open .pg { animation: pmpan 9s 1.2s ease-in-out infinite alternate; } .projmenu.open .pcard:nth-child(2) .pg { animation-delay: 2s; } .projmenu.open .pcard:nth-child(3) .pg { animation-delay: 2.8s; } .projmenu.open .pcard:nth-child(4) .pg { animation-delay: 3.6s; } }
+@keyframes pmpan { 0%, 15% { transform: none; } 85%, 100% { transform: translateY(-50%); } }
 .off *, .off *::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .pre { opacity: 1; transform: none; } html { scroll-behavior: auto; } }
 </style>
@@ -363,13 +533,92 @@ footer .slogan { font-size: 17px; }
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Otonus.ai home"><img src="assets/logo-mark.webp" alt="" width="88" height="78"><span class="wordmark">OTONUS<span>.ai</span></span></a>
     <nav class="nav-links" aria-label="Main">
+      <button class="projbtn" type="button" aria-expanded="false" aria-controls="projmenu"><span class="pj-ico" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Projects<svg class="pj-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
       <a href="#services">Services</a>
       <a href="#action">How it works</a>
       <a href="#why">Why Otonus</a>
       <a href="#contact">Contact</a>
     </nav>
     <a class="navcall" href="tel:+14375353926"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>437-535-3926</span></a>
+    <button class="projbtn projbtn-m" type="button" aria-expanded="false" aria-controls="projmenu" aria-label="Our projects"><span class="pj-ico" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="pj-lbl">Projects</span></button>
     <a class="btn btn-primary" href="#contact">Book a free call</a>
+  </div>
+  <div class="projmenu" id="projmenu" role="region" aria-label="Our projects">
+    <div class="wrap pm-in">
+      <div class="pm-head">
+        <div><h3>Our projects</h3><p>Websites and apps we design, build and keep running.</p></div>
+        <a class="pm-cta" href="#contact">Start your project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="pm-cards">
+        <a class="pcard" href="https://raavanaabowling.com" target="_blank" rel="noopener">
+          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>raavanaabowling.com</span></div>
+            <div class="view"><div class="pg pg-bowl">
+              <div class="m-nav"><b class="m-logo"></b><em>Raavanaa Bowling</em><span class="m-links"><i></i><i></i><i></i></span></div>
+              <div class="bowl-hero"><div><small>This season</small><strong>Raavanaa Bowling League</strong><span class="m-pill">Standings</span></div>
+                <svg viewBox="0 0 100 100"><defs><radialGradient id="pmball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#a5b4fc"/><stop offset=".45" stop-color="#4f46e5"/><stop offset="1" stop-color="#1e1b6b"/></radialGradient></defs>
+                  <path d="M73 10c-5 0-7 5-6 10 1 4 3 7 2 11-3 6-8 12-8 23s4 21 7 29h10c3-8 7-18 7-29s-5-17-8-23c-1-4 1-7 2-11 1-5-1-10-6-10z" fill="#fff"/><rect x="68.6" y="24" width="8.8" height="2.6" rx="1" fill="#e11d48"/><rect x="68.4" y="28.6" width="9.2" height="2.6" rx="1" fill="#e11d48"/>
+                  <circle cx="40" cy="62" r="30" fill="url(#pmball)"/><circle cx="33" cy="50" r="3.6" fill="#0b0f3a"/><circle cx="44" cy="47" r="3.6" fill="#0b0f3a"/><circle cx="41" cy="58" r="4.4" fill="#0b0f3a"/><ellipse cx="30" cy="44" rx="9" ry="5" fill="#fff" opacity=".25"/></svg></div>
+              <div class="m-sec"><h6>Standings</h6><div class="m-card standings">
+                <p><b>1</b><span class="ln" style="--w:58%"></span><u>48</u></p><p><b>2</b><span class="ln" style="--w:50%"></span><u>45</u></p><p><b>3</b><span class="ln" style="--w:62%"></span><u>41</u></p><p><b>4</b><span class="ln" style="--w:44%"></span><u>38</u></p><p><b>5</b><span class="ln" style="--w:54%"></span><u>36</u></p></div></div>
+              <div class="m-sec"><h6>Top averages</h6><div class="avgs">
+                <div class="m-card"><i></i><span class="ln"></span><strong>212</strong></div><div class="m-card"><i></i><span class="ln"></span><strong>204</strong></div><div class="m-card"><i></i><span class="ln"></span><strong>198</strong></div></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>Raavanaa Bowling League</b><span class="tag live">Live</span></div>
+          <p>League site with weekly scores, standings and season averages.</p>
+        </a>
+        <a class="pcard" href="https://raavanaa.org" target="_blank" rel="noopener">
+          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>raavanaa.org</span></div>
+            <div class="view"><div class="pg pg-raav">
+              <div class="m-nav"><b class="m-logo"></b><em>Raavanaa</em><span class="m-links"><i></i><i></i></span><span class="m-pill">Donate</span></div>
+              <div class="raav-hero"><div><strong>Raavanaa</strong><span class="ln" style="--w:90%"></span><span class="ln" style="--w:70%"></span><span class="m-pill">Our projects</span></div>
+                <svg viewBox="0 0 100 100"><defs><linearGradient id="pmheart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs>
+                  <path d="M50 86C20 63 8 46 14 31c6-14 26-16 36 0 10-16 30-14 36 0 6 15-6 32-36 55z" fill="url(#pmheart)"/><path d="M50 66V44m0 6c-6-1-10-5-10-11 6 0 10 4 10 11zm0-4c6-1 10-6 10-12-6 0-10 5-10 12z" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="32" rx="8" ry="4.5" fill="#fff" opacity=".35"/></svg></div>
+              <div class="m-sec"><div class="m-card goal"><div><span>Project goal</span><u>68%</u></div><p><i></i></p></div></div>
+              <div class="m-sec"><h6>Our projects</h6><div class="proj">
+                <div class="m-card" style="--a:#a5f3fc;--b:#818cf8"><i></i><div><span class="ln" style="--w:80%"></span><span class="ln" style="--w:55%"></span></div></div>
+                <div class="m-card" style="--a:#c4b5fd;--b:#f0abfc"><i></i><div><span class="ln" style="--w:70%"></span><span class="ln" style="--w:50%"></span></div></div>
+                <div class="m-card" style="--a:#bae6fd;--b:#6ee7b7"><i></i><div><span class="ln" style="--w:75%"></span><span class="ln" style="--w:60%"></span></div></div>
+                <div class="m-card" style="--a:#ddd6fe;--b:#93c5fd"><i></i><div><span class="ln" style="--w:65%"></span><span class="ln" style="--w:45%"></span></div></div></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>Raavanaa</b><span class="tag live">Live</span></div>
+          <p>Charity site with project pages, updates and donations.</p>
+        </a>
+        <div class="pcard" tabindex="0">
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>automate.otonus.ai</span></div>
+            <div class="view"><div class="pg pg-auto">
+              <div class="m-nav"><b class="m-logo"></b><em>Otonus Automate</em><span class="m-links"><i></i><i></i></span><span class="m-pill">Run</span></div>
+              <div class="auto-side"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="auto-main">
+                <div class="flowc"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><g fill="none" stroke="#8b93f5" stroke-width="1.6" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"><path d="M22 14C32 14 30 33 40 33" vector-effect="non-scaling-stroke"/><path d="M60 33C68 33 66 12 72 12" vector-effect="non-scaling-stroke"/><path d="M60 33C68 33 66 50 72 50" vector-effect="non-scaling-stroke"/></g></svg>
+                  <span class="node" style="left:4%;top:16%;--n:#38bdf8">Form</span><span class="node" style="left:36%;top:46%;--n:linear-gradient(135deg,#6366f1,#c026d3)">AI agent</span><span class="node" style="left:70%;top:12%;--n:#10b981">CRM</span><span class="node" style="left:70%;top:72%;--n:#a855f7">Email</span></div>
+                <div class="m-sec"><div class="tiles"><div class="m-card">SSL<b>Valid</b></div><div class="m-card">Site<b>Updated</b></div><div class="m-card">Mail<b>DKIM on</b></div></div></div>
+                <div class="m-sec"><h6>Recent runs</h6><div class="m-card runs"><p>Lead saved to CRM<small>2m</small></p><p>Meeting booked<small>9m</small></p><p>Invoice emailed<small>1h</small></p><p>Report updated<small>3h</small></p><p>Site health check<small>5h</small></p></div></div>
+              </div>
+            </div></div></div>
+          <div class="pc-meta"><b>Otonus Automate</b><span class="tag">In development</span></div>
+          <p>Our AI automation hub: client workflows plus an agent that keeps sites, SSL and email healthy.</p>
+        </div>
+        <div class="pcard" tabindex="0">
+          <div class="shot" aria-hidden="true"><div class="shot-bar"><i></i><i></i><i></i><span>Raavanaa community portal</span></div>
+            <div class="view"><div class="pg pg-portal">
+              <div class="m-nav"><b class="m-logo"></b><em>Raavanaa</em><span class="srch"></span><b class="av"></b></div>
+              <div class="welcome"><strong>Welcome back</strong><span class="ln" style="--w:75%"></span><span class="ln" style="--w:50%"></span></div>
+              <div class="m-sec"><h6>Members</h6><div class="members"><i style="--a:#93c5fd;--b:#6366f1"></i><i style="--a:#f0abfc;--b:#a855f7"></i><i style="--a:#a5f3fc;--b:#3b82f6"></i><i style="--a:#c4b5fd;--b:#c026d3"></i><i style="--a:#bfdbfe;--b:#7c3aed"></i><u>+120</u></div></div>
+              <div class="m-sec"><h6>Latest</h6>
+                <div class="m-card post"><i style="--a:#93c5fd;--b:#6366f1"></i><div><span class="ln" style="--w:45%"></span><span class="ln" style="--w:85%"></span><p></p></div></div>
+                <div class="m-card post"><i style="--a:#f0abfc;--b:#a855f7"></i><div><span class="ln" style="--w:50%"></span><span class="ln" style="--w:75%"></span></div></div></div>
+              <div class="m-sec"><h6>Events</h6><div class="events"><div class="m-card"><b>12</b><span class="ln"></span></div><div class="m-card"><b>19</b><span class="ln"></span></div><div class="m-card"><b>26</b><span class="ln"></span></div></div></div>
+              <div class="m-foot"></div>
+            </div></div></div>
+          <div class="pc-meta"><b>Community Portal</b><span class="tag">Coming soon</span></div>
+          <p>A members' home for the Raavanaa community: news, events and updates.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -523,6 +772,45 @@ footer .slogan { font-size: 17px; }
     }, { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.head, .svc, .phase, .why > div, .photo, form').forEach(function (el) {
       if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pre'); io.observe(el); }
+    });
+  })();
+
+  // Projects menu: opens on hover with a mouse, on tap or click otherwise; Esc, a tap outside or picking a link closes it.
+  (function () {
+    var menu = document.getElementById('projmenu');
+    if (!menu) return;
+    var btns = Array.prototype.slice.call(document.querySelectorAll('[aria-controls="projmenu"]'));
+    var mouse = matchMedia('(hover: hover) and (pointer: fine)'), timer;
+    function isOpen() { return menu.classList.contains('open'); }
+    function set(open) {
+      clearTimeout(timer);
+      menu.classList.toggle('open', open);
+      btns.forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    }
+    function later(open, ms) { clearTimeout(timer); timer = setTimeout(function () { set(open); }, ms); }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        // A mouse click right after hover-open keeps it open; keyboard and touch toggle.
+        if (mouse.matches && e.detail > 0 && isOpen()) { set(true); return; }
+        set(!isOpen());
+      });
+      b.addEventListener('mouseenter', function () { if (mouse.matches) later(true, 90); });
+      b.addEventListener('mouseleave', function () { if (mouse.matches) later(false, 220); });
+    });
+    menu.addEventListener('mouseenter', function () { if (mouse.matches && isOpen()) clearTimeout(timer); });
+    menu.addEventListener('mouseleave', function () { if (mouse.matches) later(false, 220); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !e.target.closest('.pm-in') && !e.target.closest('[aria-controls="projmenu"]')) set(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      set(false);
+      var b = btns.filter(function (x) { return x.offsetParent; })[0];
+      if (b) b.focus();
+    });
+    menu.addEventListener('focusout', function (e) {
+      if (isOpen() && e.relatedTarget && !menu.contains(e.relatedTarget) && btns.indexOf(e.relatedTarget) < 0) set(false);
     });
   })();
 

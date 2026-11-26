@@ -1,0 +1,6 @@
+{
+  "_about": "Extra sites the updater sets up on the otonus.ai hosting. Each one gets its subdomain, DNS, files from sites/<name> and a free certificate. See public/.updater/sites.php.",
+  "sites": [
+    { "host": "events.otonus.ai", "dir": "events.otonus.ai", "files": "sites/events", "ssl": true, "https": true }
+  ]
+}

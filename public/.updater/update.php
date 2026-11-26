@@ -3,7 +3,8 @@
 // cPanel cron runs it every 5 minutes. When main has a new commit, it downloads
 // the repo and copies public/ over the site folder, and removes files that the
 // previous update put there but the new commit no longer has.
-// Cron command (cPanel, every 5 minutes): php -q /home/CPANELUSER/public_html/.updater/update.php
+// It also sets up the extra sites (subdomains) listed in sites.json: see sites.php.
+// Cron command (cPanel, every 5 minutes): /usr/local/bin/php /home/CPANELUSER/public_html/.updater/update.php
 const REPO = 'otonus-ai/otonus-ai';
 const BRANCH = 'main';
 
@@ -51,7 +52,11 @@ function listFiles($root, $prefix = '') {
 $lock = fopen("$here/.lock", 'c');
 if (!flock($lock, LOCK_EX | LOCK_NB)) exit;
 
-$state = is_file($stateFile) ? json_decode(file_get_contents($stateFile), true) : ['sha' => '', 'files' => []];
+$state = is_file($stateFile) ? json_decode(file_get_contents($stateFile), true) : null;
+if (!is_array($state)) $state = ['sha' => '', 'files' => []];
+$sitesNeverRan = !isset($state['sites']); // first run after this updater arrived
+$state += ['sites' => [], 'sites_pending' => false, 'sites_retry_at' => 0];
+function saveState() { global $stateFile, $state; file_put_contents($stateFile, json_encode($state)); }
 
 // The git refs endpoint is not rate limited the way the GitHub API is.
 $refs = fetch('https://github.com/' . REPO . '.git/info/refs?service=git-upload-pack');
@@ -60,7 +65,11 @@ if ($refs === false || !preg_match('/([0-9a-f]{40}) refs\/heads\/' . BRANCH . '\
   exit(1);
 }
 $sha = $m[1];
-if ($sha === $state['sha'] && !in_array('--force', $argv ?? [])) exit;
+$force = in_array('--force', $argv ?? []);
+$newCommit = $sha !== $state['sha'] || $force;
+// A site step that is waiting (usually on DNS) is tried again every half hour.
+$retry = $sitesNeverRan || ($state['sites_pending'] && time() >= $state['sites_retry_at']);
+if (!$newCommit && !$retry) exit;
 
 $tmp = sys_get_temp_dir() . '/otonus-update-' . getmypid();
 @mkdir($tmp, 0700, true);
@@ -81,6 +90,7 @@ if (!is_file("$src/index.html")) {
   exit(1);
 }
 
+if ($newCommit) {
 $files = listFiles($src);
 foreach ($files as $rel) {
   $dest = "$site/$rel";
@@ -90,6 +100,20 @@ foreach ($files as $rel) {
 foreach (array_diff($state['files'], $files) as $gone) {
   if (strpos($gone, '..') === false && is_file("$site/$gone")) unlink("$site/$gone");
 }
-file_put_contents($stateFile, json_encode(['sha' => $sha, 'files' => array_values($files)]));
+$state['sha'] = $sha;
+$state['files'] = array_values($files);
+saveState();
 logline('updated to ' . substr($sha, 0, 7) . ' (' . count($files) . ' files)');
+}
+
+// Extra sites. Kept apart so a problem there can never stop the main site from updating.
+try {
+  require_once "$here/sites.php";
+  list($state['sites'], $pending) = sites_run($top, dirname($site), $state['sites'], 'logline');
+  $state['sites_pending'] = $pending;
+  $state['sites_retry_at'] = $pending ? time() + SITES_RETRY_SECONDS : 0;
+} catch (Throwable $e) {
+  logline('sites step failed: ' . $e->getMessage());
+}
+saveState();
 rrmdir($tmp);

@@ -16,3 +16,14 @@ Files removed from `public/` are removed from the server too. Its log is `public
    `php -q /home/CPANELUSER/public_html/.updater/update.php >/dev/null 2>&1`
 
 No passwords are stored anywhere: the repo is public, and the server only reads from it.
+
+## Extra sites (subdomains)
+
+List a subdomain in `sites.json` and put its files in `sites/<name>/`. On its next run the updater (see `public/.updater/sites.php`):
+
+1. creates the subdomain in cPanel if it isn't there yet (cPanel adds the DNS record),
+2. adds the DNS record itself if it is still missing,
+3. copies `sites/<name>/` into the subdomain's folder (outside `public_html`), and keeps it in step with the repo,
+4. gets a free Let's Encrypt certificate with acme.sh once the address resolves, installs it in cPanel, then redirects http to https.
+
+Steps that have to wait (usually for DNS) are retried every half hour. Every change is emailed to info@otonus.ai. acme.sh's own cron renews the certificates.

@@ -11,3 +11,5 @@ Options -Indexes
     Deny from all
   </IfModule>
 </FilesMatch>
+
+AddDefaultCharset UTF-8

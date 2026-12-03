@@ -120,6 +120,9 @@ $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) $in = $_POST;
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
+// Memory wall (photos and messages): handles every "m_" action and ends the request.
+require __DIR__ . '/memories.php';
+
 switch ($a) {
 case 'info':
   out(with_db(function (&$db) { return ['ok' => true, 'settings' => (object)$db['settings'], 'mode' => $db['mode'], 'poster' => poster_file() !== null]; }));
@@ -190,7 +193,7 @@ case 'checkin':
   $name = str_in($in, 'name', 80);
   $adults = int_in($in, 'adults', 1, 10, 1);
   $kids = int_in($in, 'kids', 0, 10, 0);
-  out(with_db(function (&$db) use ($phone, $name, $adults, $kids) {
+  $r = with_db(function (&$db) use ($phone, $name, $adults, $kids) {
     if (!rate_ok($db)) return ['ok' => false, 'error' => 'Too many tries. Please wait a little and try again.'];
     $i = find_guest($db, 'phone', $phone);
     if ($i < 0) {
@@ -202,7 +205,9 @@ case 'checkin':
     }
     if (empty($db['guests'][$i]['arrived'])) { $db['guests'][$i]['arrived'] = true; $db['guests'][$i]['arrived_at'] = date('c'); }
     return ['ok' => true, 'guest' => public_guest($db['guests'][$i])];
-  }));
+  });
+  if (!empty($r['ok'])) $r['mkey'] = mem_key(); // checked-in guests can open the memory wall later
+  out($r);
 
 case 'sendpin':
   if (!$isPost) fail('method', 405);
@@ -214,6 +219,7 @@ case 'sendpin':
   send_pin(trim(file_get_contents("$dir/pin.txt")));
   out(['ok' => true]);
 }
+
 
 // Everything below is for the organiser and needs the PIN.
 if (!$isPost) fail('method', 405);

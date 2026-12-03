@@ -8,7 +8,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
-const SLUG = 'bala50-auagyg';
+const SLUG = 'bala50-auagyg'; // storage folder name, kept from the first link so sign-ups carry over
 const ORG_EMAIL = 'info@otonus.ai';
 const MAX_GUESTS = 400;
 const SETTINGS = ['honoree' => 40, 'age' => 4, 'host' => 80, 'date' => 10, 'arrive' => 5, 'surprise' => 5,
@@ -89,7 +89,7 @@ function poster_file() {
 function send_pin($pin) {
   $title = 'Surprise party page (' . SLUG . ')';
   $host = in_array($_SERVER['HTTP_HOST'] ?? '', ['events.otonus.ai', 'otonus.ai'], true) ? $_SERVER['HTTP_HOST'] : 'otonus.ai';
-  $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/e/' . SLUG . '/api.php'), '/');
+  $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/bala-birthday/api.php'), '/');
   $body = "Your organiser PIN for the $title is: $pin\n\nOpen the organiser desk at https://$host$path/#desk and enter it.\nKeep it private. Anyone with the PIN can see the guest list.\n";
   $headers = "From: Otonus Events <noreply@otonus.ai>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
   return @mail(ORG_EMAIL, "Organiser PIN: $title", $body, $headers, '-fnoreply@otonus.ai');
@@ -216,7 +216,6 @@ case 'sendpin':
 }
 
 // Everything below is for the organiser and needs the PIN.
-// The same page also runs at events.otonus.ai/bala50-auagyg/; both share one store (the folder above each site's root).
 if (!$isPost) fail('method', 405);
 
 if ($a === 'poster_upload') {

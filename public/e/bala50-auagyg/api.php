@@ -88,7 +88,9 @@ function poster_file() {
 // Organiser PIN: made on first use and emailed, tries are limited.
 function send_pin($pin) {
   $title = 'Surprise party page (' . SLUG . ')';
-  $body = "Your organiser PIN for the $title is: $pin\n\nOpen the organiser desk at https://otonus.ai/e/" . SLUG . "/#desk and enter it.\nKeep it private. Anyone with the PIN can see the guest list.\n";
+  $host = in_array($_SERVER['HTTP_HOST'] ?? '', ['events.otonus.ai', 'otonus.ai'], true) ? $_SERVER['HTTP_HOST'] : 'otonus.ai';
+  $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/e/' . SLUG . '/api.php'), '/');
+  $body = "Your organiser PIN for the $title is: $pin\n\nOpen the organiser desk at https://$host$path/#desk and enter it.\nKeep it private. Anyone with the PIN can see the guest list.\n";
   $headers = "From: Otonus Events <noreply@otonus.ai>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
   return @mail(ORG_EMAIL, "Organiser PIN: $title", $body, $headers, '-fnoreply@otonus.ai');
 }
@@ -214,6 +216,7 @@ case 'sendpin':
 }
 
 // Everything below is for the organiser and needs the PIN.
+// The same page also runs at events.otonus.ai/bala50-auagyg/; both share one store (the folder above each site's root).
 if (!$isPost) fail('method', 405);
 
 if ($a === 'poster_upload') {

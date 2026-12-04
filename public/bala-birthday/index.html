@@ -380,6 +380,11 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .lb-nav{display:flex;justify-content:center;gap:10px}
 .lb .round{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:700 18px/1 var(--f-body);color:var(--ink)}
 .modes.four{grid-template-columns:repeat(4,1fr)}
+.hrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f2ecd9}
+.hrow b{flex:1;min-width:0}
+.hnew{display:grid;gap:8px;padding:12px;border-radius:14px;background:#f3f8e6;border:1px solid #d8e6b8}
+.hnew code{font:600 12.5px/1.3 var(--f-mono);overflow-wrap:anywhere}
+.hnew .cta{gap:6px}
 .memlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .memlink code{font:600 12.5px/1.3 var(--f-mono);background:var(--frost);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;flex:1 1 220px}
 @media (max-width:860px){.modes.four{grid-template-columns:1fr 1fr}}
@@ -718,7 +723,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 
 <!-- DESK -->
 <section class="view wrap" id="v-desk" hidden>
-  <div class="sechead" style="margin-top:4px"><h2>Organiser desk</h2><span class="note">Private, organisers only · updates every 15 seconds <button class="chip" type="button" id="lockOut">Lock</button></span></div>
+  <div class="sechead" style="margin-top:4px"><h2>Organiser desk</h2><span class="note">Private, organisers only · <span id="meLine"></span> · updates every 15 seconds <button class="chip" type="button" id="lockOut">Sign out</button></span></div>
   <div class="tiles">
     <div class="tile"><div class="k">In place now</div><div class="v" id="t-arr">0</div><div class="s" id="t-arr-s"></div></div>
     <div class="tile"><div class="k">Registered</div><div class="v" id="t-exp">0</div><div class="s" id="t-exp-s"></div></div>
@@ -745,6 +750,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
     <p class="note" id="md-msg">Guests who check in at the door get the wall on their phone. After the surprise, share this link in the guests' WhatsApp group too.</p>
   </div>
+  <div class="mode" id="helpersBox" hidden>
+    <div class="mode-h"><b>Organisers and helpers</b><span class="note">Each helper gets their own private link. Remove one and only their link stops working.</span></div>
+    <div class="addrow" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="h-name" placeholder="Helper's name, e.g. Kavin" aria-label="Helper's name" maxlength="60"><button class="btn sm" type="button" id="h-add">Make a link</button></div>
+    <div id="h-new" hidden></div>
+    <p class="err" id="h-err" hidden></p>
+    <div id="h-list"></div>
+  </div>
   <div class="desk-tools">
     <input id="d-search" type="search" placeholder="Search name, phone or ticket" aria-label="Search guests">
     <div class="chips" role="group" aria-label="Filter">
@@ -767,13 +779,10 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   <div class="panel" style="max-width:440px;margin:24px auto 0;text-align:center">
     <img class="lg" alt="" style="width:52px">
     <h3 style="margin-top:6px">Organisers only</h3>
-    <p class="sub">Type the organiser PIN. The first time, the PIN is emailed to info@otonus.ai.</p>
-    <form id="lockForm" novalidate>
-      <input id="l-pin" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit PIN" style="text-align:center;font-size:20px;letter-spacing:.2em" aria-label="PIN">
-      <p class="err" id="lockMsg" hidden></p>
-      <button class="btn" type="submit">Open organiser desk</button>
-      <button class="btn ghost sm" type="button" id="lockSend">Email me the PIN</button>
-    </form>
+    <p class="sub">Open the private organiser link you were given. It signs you in on this phone.</p>
+    <p class="err" id="lockMsg" hidden></p>
+    <p class="note" style="margin-top:8px">No link, or it stopped working? Ask SURESH for a new one.</p>
+    <a class="btn ghost sm" href="#event" style="margin-top:12px">Back to the party page</a>
   </div>
 </section>
 
@@ -807,13 +816,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <h3 style="margin-top:18px">Your links</h3>
       <ul class="feature-list" style="margin-top:10px">
         <li><span class="fi">1</span><div><b>Guest invite link</b><span class="mono" id="c-link" style="overflow-wrap:anywhere"></span></div></li>
-        <li><span class="fi">2</span><div><b>Organiser desk (keep private)</b><span class="mono" id="c-desk" style="overflow-wrap:anywhere"></span></div></li>
+        <li><span class="fi">2</span><div><b>Organiser desk</b><span id="c-desk">Open it with your private organiser link. Make links for helpers on the desk.</span></div></li>
       </ul>
       <h3 style="margin-top:18px">Keeping it secret</h3>
       <ul class="feature-list" style="margin-top:10px">
         <li><span class="fi">✓</span><div><b>Hidden from Google</b><span>The page tells search engines not to list it.</span></div></li>
         <li><span class="fi">✓</span><div><b>Hard-to-guess link</b><span>A random code in the link, so nobody finds it by chance.</span></div></li>
-        <li><span class="fi">✓</span><div><b>Guest list stays private</b><span>Guests never see who else is coming. Only this desk, behind the PIN.</span></div></li>
+        <li><span class="fi">✓</span><div><b>Guest list stays private</b><span>Guests never see who else is coming. Only organisers with a private link can open this desk.</span></div></li>
         <li><span class="fi">✓</span><div><b>Delete after the party</b><span>Download the guest list and wishes, then we take the page down.</span></div></li>
       </ul>
     </div>
@@ -845,6 +854,9 @@ const AGENDA=[
 let mode="ready",guests=[],invites=[],prefill=null,pin="",hasPoster=false;
 try{pin=localStorage.getItem("otonus-pin-"+location.pathname)||""}catch(_){}
 const savePin=p=>{pin=p;try{p?localStorage.setItem("otonus-pin-"+location.pathname,p):localStorage.removeItem("otonus-pin-"+location.pathname)}catch(_){}};
+/* organiser link: ?org=CODE signs this phone in, then the code is taken out of the address bar */
+{const oc=new URLSearchParams(location.search).get("org");if(oc&&/^[a-f0-9]{24,64}$/i.test(oc)){savePin(oc.toLowerCase());history.replaceState(null,"",location.pathname+"#desk")}}
+let me=null,helpers=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits=s=>String(s).replace(/\D/g,"");
 const toMin=t=>{const[h,m]=(t||"0:0").split(":").map(Number);return h*60+m};
@@ -916,15 +928,24 @@ addEventListener("hashchange",route);
 /* lock */
 function showLock(msg){VIEWS.forEach(x=>$("#v-"+x).hidden=true);$("#v-lock").hidden=false;$$(".tabs a").forEach(a=>a.removeAttribute("aria-current"));
   const m=$("#lockMsg");m.textContent=msg||"";m.hidden=!msg;if(pin&&!msg)unlock(pin)}
+/* helpers: the main organiser makes a private link for each helper */
+function helpersBox(){$("#meLine").textContent=me?`Signed in as ${me.name}${me.role==="admin"?" (main organiser)":""}`:"";
+  const box=$("#helpersBox");box.hidden=!(me&&me.role==="admin");if(box.hidden)return;
+  $("#h-list").innerHTML=helpers.length?helpers.map(h=>`<div class="hrow"><b>${esc(h.name)}</b><span class="note">${esc(new Date(h.created).toLocaleDateString("en-CA",{month:"short",day:"numeric"}))}</span><button class="chip" type="button" data-hdel="${esc(h.id)}">Remove</button></div>`).join(""):'<p class="note">No helpers yet. Add one above to give them their own desk link.</p>'}
+$("#h-add").addEventListener("click",async()=>{const n=$("#h-name").value.trim(),er=$("#h-err");if(!n){er.textContent="Add the helper's name.";er.hidden=false;return}er.hidden=true;
+  const j=await org("helper_add",{name:n});if(!j.ok){er.textContent=j.error;er.hidden=false;return}$("#h-name").value="";
+  const nh=j.newHelper,url=BASE+"?org="+nh.code,msg=`Hi ${nh.name.split(" ")[0]}, here is your organiser link for ${hon()}'s party. Keep it private, it opens the guest list: ${url}`;
+  const box=$("#h-new");box.innerHTML=`<div class="hnew"><b>Link for ${esc(nh.name)}. Send it now: it is shown only once.</b><code>${esc(url)}</code>
+    <div class="cta"><button class="chip" type="button" id="h-copy">Copy link</button><a class="chip" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a></div><span class="note" id="h-copied"></span></div>`;box.hidden=false;
+  $("#h-copy").addEventListener("click",()=>{try{navigator.clipboard.writeText(url).then(()=>$("#h-copied").textContent="Copied.",()=>$("#h-copied").textContent="Press and hold the link to copy it.")}catch(_){$("#h-copied").textContent="Press and hold the link to copy it."}})});
+$("#h-list").addEventListener("click",e=>{const b=e.target.closest("[data-hdel]");if(!b)return;twoStep(b,"Tap again to remove",()=>{org("helper_del",{id:b.dataset.hdel});$("#h-new").hidden=true})});
 async function unlock(p){
   const j=await api("desk",{pin:p});
   if(j.ok){savePin(p);orgOpen=true;load(j);show(want);startDesk();return}
   savePin("");
-  const msgs={pin_sent:"Your PIN was just emailed to info@otonus.ai. Check your Gmail, then type it here.",bad_pin:"That PIN isn't right. Try again.",locked:"Too many wrong tries. Wait an hour, or ask us to reset it."};
+  const msgs={bad_pin:"This organiser link doesn't work any more. Ask SURESH for a new one."};
   showLock(msgs[j.error]||j.error);
 }
-$("#lockForm").addEventListener("submit",e=>{e.preventDefault();const p=digits($("#l-pin").value);if(p.length<4){showLock("Type the 6-digit PIN.");return}unlock(p)});
-$("#lockSend").addEventListener("click",async()=>{const j=await api("sendpin",{});showLock(j.error==="pin_sent"||j.ok?"PIN sent to info@otonus.ai. It can take a minute. Check spam too.":j.error)});
 $("#lockOut").addEventListener("click",()=>{savePin("");orgOpen=false;location.hash="event"});
 /* register */
 $("#rsvpForm").addEventListener("submit",async e=>{e.preventDefault();
@@ -975,10 +996,10 @@ $("#signForm").addEventListener("submit",async e=>{e.preventDefault();const err=
 });
 $("#sReset").addEventListener("click",()=>{$("#signForm").reset();$("#signForm").hidden=false;$("#sPass").hidden=true;$("#sFound").hidden=true;$("#sExtra").hidden=false;$("#sBtn").textContent="Check me in";match=null;$("#s-phone").focus()});
 /* organiser data */
-function load(j){guests=j.guests||[];invites=j.invites||[];mode=j.mode||mode;hasPoster=!!j.poster;Object.assign(EVENT,j.settings||{});
+function load(j){if(j.me)me=j.me;if(j.helpers)helpers=j.helpers;helpersBox();guests=j.guests||[];invites=j.invites||[];mode=j.mode||mode;hasPoster=!!j.poster;Object.assign(EVENT,j.settings||{});
   $$("#modes button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===mode));fields();desk();setupForm();statusBar()}
 async function org(a,body){const j=await api(a,Object.assign({pin},body||{}));if(j.ok){load(j);return j}
-  if(j.error==="bad_pin"||j.error==="pin_sent"||j.error==="locked"){orgOpen=false;savePin("");want=location.hash.slice(1)||"desk";showLock("Please enter the PIN again.")}return j}
+  if(j.error==="bad_pin"){orgOpen=false;savePin("");want=location.hash.slice(1)||"desk";showLock("This organiser link doesn't work any more. Ask SURESH for a new one.")}return j}
 let deskT;
 function startDesk(){clearInterval(deskT);deskT=setInterval(()=>{if(orgOpen&&!$("#v-desk").hidden)org("desk")},15000)}
 /* desk */
@@ -1050,7 +1071,7 @@ $$("[data-qr]").forEach(c=>c.addEventListener("click",()=>{which=c.dataset.qr;$$
 $("#qrSave").addEventListener("click",()=>{const c=$("#posterQR canvas");if(!c)return;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=which+"-qr.png";a.click()});
 /* setup */
 const SET=["honoree","age","host","date","arrive","surprise","venue","address","parking","attire"];
-function setupForm(){SET.forEach(k=>{const el=$("#c-"+k);if(el&&document.activeElement!==el)el.value=EVENT[k]||""});$("#c-link").textContent=BASE;$("#c-desk").textContent=BASE+"#desk";$("#c-poster").textContent=hasPoster?"Your invite picture is showing on the page.":"No picture yet. The page shows a drawn invite card instead."}
+function setupForm(){SET.forEach(k=>{const el=$("#c-"+k);if(el&&document.activeElement!==el)el.value=EVENT[k]||""});$("#c-link").textContent=BASE;$("#c-poster").textContent=hasPoster?"Your invite picture is showing on the page.":"No picture yet. The page shows a drawn invite card instead."}
 $("#setForm").addEventListener("submit",async e=>{e.preventDefault();const body={};SET.forEach(k=>body[k]=$("#c-"+k).value.trim());const j=await org("settings",body);const m=$("#setMsg");m.textContent=j.ok?"✓ Saved. Guests see the new details now.":j.error;m.hidden=false});
 $("#c-file").addEventListener("change",async()=>{const f=$("#c-file").files[0];if(!f)return;const fd=new FormData();fd.append("pin",pin);fd.append("poster",f);const m=$("#posterMsg");m.textContent="Uploading...";m.hidden=false;
   const j=await api("poster_upload",fd);m.textContent=j.ok?"✓ Picture uploaded. It now shows on the invite page.":j.error;if(j.ok){hasPoster=true;showPoster();setupForm()}});

@@ -1,7 +1,7 @@
 <?php
 // Otonus Events: back end for one private party page.
-// Guests register and check in here. The organiser desk needs a PIN, which is
-// made on first use and emailed to info@otonus.ai (never stored in this repo).
+// Guests register and check in here. Organisers open the desk with a private link:
+// SURESH has the admin link (only its hash is below), and he makes helper links from the desk.
 // Sign-ups are kept in a JSON file outside public_html, so they are never
 // served as a web page and the GitHub updater never touches them.
 header('Content-Type: application/json; charset=utf-8');
@@ -9,7 +9,8 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
 const SLUG = 'bala50-auagyg'; // storage folder name, kept from the first link so sign-ups carry over
-const ORG_EMAIL = 'info@otonus.ai';
+const ADMIN_HASH = '723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c'; // sha256 of SURESH's admin link code; the code itself is never stored
+const MAX_HELPERS = 20;
 const MAX_GUESTS = 400;
 const SETTINGS = ['honoree' => 40, 'age' => 4, 'host' => 80, 'date' => 10, 'arrive' => 5, 'surprise' => 5,
   'venue' => 120, 'address' => 160, 'parking' => 160, 'attire' => 80];
@@ -85,34 +86,26 @@ function poster_file() {
   return null;
 }
 
-// Organiser PIN: made on first use and emailed, tries are limited.
-function send_pin($pin) {
-  $title = 'Surprise party page (' . SLUG . ')';
-  $host = in_array($_SERVER['HTTP_HOST'] ?? '', ['events.otonus.ai', 'otonus.ai'], true) ? $_SERVER['HTTP_HOST'] : 'otonus.ai';
-  $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/bala-birthday/api.php'), '/');
-  $body = "Your organiser PIN for the $title is: $pin\n\nOpen the organiser desk at https://$host$path/#desk and enter it.\nKeep it private. Anyone with the PIN can see the guest list.\n";
-  $headers = "From: Otonus Events <noreply@otonus.ai>\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-  return @mail(ORG_EMAIL, "Organiser PIN: $title", $body, $headers, '-fnoreply@otonus.ai');
+// Organiser access: a private link with a long random code (128 bits, so guessing is hopeless).
+// The admin code is SURESH's; helper codes are made and removed from the desk. Only hashes are stored.
+function helpers_file() { return data_dir() . '/helpers.json'; }
+function helpers_list() {
+  $h = is_file(helpers_file()) ? json_decode(file_get_contents(helpers_file()), true) : [];
+  return is_array($h) ? $h : [];
 }
+function helpers_save($list) {
+  file_put_contents(helpers_file() . '.tmp', json_encode(array_values($list)));
+  rename(helpers_file() . '.tmp', helpers_file());
+}
+// The name is kept from the PIN days: every organiser action goes through here.
 function require_pin($in) {
-  $dir = data_dir();
-  $pinFile = "$dir/pin.txt";
-  if (!is_file($pinFile)) {
-    $pin = (string)random_int(100000, 999999);
-    file_put_contents($pinFile, $pin);
-    file_put_contents("$dir/pin-sent.txt", (string)time());
-    send_pin($pin);
-    fail('pin_sent', 401);
+  $given = strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)($in['pin'] ?? ($_SERVER['HTTP_X_PIN'] ?? ''))));
+  if (strlen($given) >= 24) {
+    $h = hash('sha256', $given);
+    if (hash_equals(ADMIN_HASH, $h)) return ['role' => 'admin', 'name' => 'SURESH'];
+    foreach (helpers_list() as $o) if (hash_equals($o['hash'], $h)) return ['role' => 'helper', 'name' => $o['name'], 'id' => $o['id']];
   }
-  $tries = is_file("$dir/tries.json") ? json_decode(file_get_contents("$dir/tries.json"), true) : [0, time()];
-  if ($tries[1] < time() - 3600) $tries = [0, time()];
-  if ($tries[0] >= 10) fail('locked', 429);
-  $given = digits($in['pin'] ?? ($_SERVER['HTTP_X_PIN'] ?? ''));
-  if (!hash_equals(trim(file_get_contents($pinFile)), $given)) {
-    $tries[0]++;
-    file_put_contents("$dir/tries.json", json_encode($tries));
-    fail('bad_pin', 401);
-  }
+  fail('bad_pin', 401);
 }
 
 $a = $_GET['a'] ?? '';
@@ -209,17 +202,7 @@ case 'checkin':
   if (!empty($r['ok'])) $r['mkey'] = mem_key(); // checked-in guests can open the memory wall later
   out($r);
 
-case 'sendpin':
-  if (!$isPost) fail('method', 405);
-  $dir = data_dir();
-  if (!is_file("$dir/pin.txt")) { require_pin([]); }
-  $last = is_file("$dir/pin-sent.txt") ? (int)file_get_contents("$dir/pin-sent.txt") : 0;
-  if ($last > time() - 600) out(['ok' => true, 'note' => 'recent']);
-  file_put_contents("$dir/pin-sent.txt", (string)time());
-  send_pin(trim(file_get_contents("$dir/pin.txt")));
-  out(['ok' => true]);
 }
-
 
 // Everything below is for the organiser and needs the PIN.
 if (!$isPost) fail('method', 405);
@@ -236,8 +219,30 @@ if ($a === 'poster_upload') {
   out(['ok' => true]);
 }
 
-require_pin($in);
-out(with_db(function (&$db) use ($a, $in) {
+$me = require_pin($in);
+
+// Helper links: only the admin can make or remove them. A new link's code is shown once and never stored.
+$newHelper = null;
+if ($a === 'helper_add' || $a === 'helper_del') {
+  if ($me['role'] !== 'admin') fail('Only the main organiser can change helper links.', 403);
+  $list = helpers_list();
+  if ($a === 'helper_add') {
+    $name = str_in($in, 'name', 60);
+    if ($name === '') fail('Add the helper\'s name.');
+    if (count($list) >= MAX_HELPERS) fail('That is the most helpers this page allows. Remove one first.');
+    $code = bin2hex(random_bytes(16));
+    $id = bin2hex(random_bytes(4));
+    $list[] = ['id' => $id, 'name' => $name, 'hash' => hash('sha256', $code), 'created' => date('c')];
+    $newHelper = ['id' => $id, 'name' => $name, 'code' => $code];
+  } else {
+    $id = (string)($in['id'] ?? '');
+    $list = array_filter($list, function ($o) use ($id) { return $o['id'] !== $id; });
+  }
+  helpers_save($list);
+  $a = 'desk';
+}
+
+$res = with_db(function (&$db) use ($a, $in) {
   $code = strtoupper(str_in($in, 'code', 10));
   switch ($a) {
   case 'desk': break;
@@ -267,4 +272,12 @@ out(with_db(function (&$db) use ($a, $in) {
     return ['ok' => false, 'error' => 'unknown'];
   }
   return ['ok' => true, 'guests' => $db['guests'], 'invites' => $db['invites'], 'mode' => $db['mode'], 'settings' => (object)$db['settings'], 'poster' => poster_file() !== null];
-}));
+});
+if (!empty($res['ok'])) {
+  $res['me'] = ['role' => $me['role'], 'name' => $me['name']];
+  if ($me['role'] === 'admin') {
+    $res['helpers'] = array_map(function ($o) { return ['id' => $o['id'], 'name' => $o['name'], 'created' => $o['created']]; }, helpers_list());
+    if ($newHelper) $res['newHelper'] = $newHelper;
+  }
+}
+out($res);

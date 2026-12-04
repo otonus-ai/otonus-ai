@@ -160,7 +160,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wi span b{font:700 14px/1.3 var(--f-body);color:var(--ink)}
 .map{position:relative;min-height:260px;background:#efe6cc}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.more{display:grid;gap:10px;align-content:start}
+.more{display:grid;gap:10px;align-content:start;align-items:start;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.regwrap{max-width:680px;margin:12px auto 0}
+.opt{border:1.5px dashed var(--line);border-radius:14px;background:var(--frost)}
+.opt summary{list-style:none;cursor:pointer;padding:12px 14px;font:700 14px/1.3 var(--f-body);color:var(--violet);display:flex;align-items:center;gap:8px}
+.opt summary::-webkit-details-marker{display:none}
+.opt summary::after{content:"+";margin-left:auto;font-size:18px}
+.opt[open] summary::after{content:"–"}
+.opt-body{display:grid;gap:11px;padding:0 14px 14px}
 .fold{background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
 .fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;font:800 16px/1.2 var(--f-display)}
 .fold summary::-webkit-details-marker{display:none}
@@ -464,29 +471,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     </div>
   </div>
 
-  <div class="where" id="where">
-    <div class="where-info">
-      <div class="wi"><span class="wk">When</span><b data-f="dateLong"></b><span>Be there by <b data-f="arriveT"></b>. <span data-f="surpriseLine"></span></span></div>
-      <div class="wi"><span class="wk">Where</span><b data-f="venue"></b><span data-f="address"></span></div>
-      <div class="wi"><span class="wk">Dress code</span><span data-f="attire"></span></div>
-      <div class="cta"><a class="btn sm" id="mapBtn" href="#" target="_blank" rel="noopener">📍 Open in Google Maps</a><a class="btn sm ghost" href="#rsvp">Register</a></div>
-    </div>
-    <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-  </div>
-  <div class="secret" role="note" style="margin:12px 0 0">
-    <span class="shh">SHH</span>
-    <div><b>It's a surprise. Please keep it secret!</b><span>Don't post, tag or mention it where <b data-f="honoree"></b> could see. Arrive by <b data-f="arriveT"></b> so we're all hidden before the big moment.</span></div>
-  </div>
-  <div class="two" style="margin-top:18px" id="rsvp">
-    <div class="panel">
+  <div class="panel regwrap" id="rsvp">
       <h3>Register for the party</h3>
-      <p class="sub">Takes 30 seconds. You'll get a ticket with a QR code to show at the door.</p>
+      <p class="sub">Just your name and mobile. You'll get a ticket to show at the door.</p>
       <form id="rsvpForm" novalidate>
         <label for="r-name">Your name<input id="r-name" required autocomplete="name" placeholder="e.g. Kavitha Raman"></label>
-        <div class="row2">
-          <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel" placeholder="416-555-0123"></label>
-          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email" placeholder="name@email.com"></label>
-        </div>
+        <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel" placeholder="416-555-0123"><small class="note" style="font-weight:500">You'll use it to check in at the door.</small></label>
+        <details class="opt"><summary>More (optional): party size, email, a birthday wish</summary><div class="opt-body">
         <div class="row2">
           <label for="r-adults">Adults<select id="r-adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
           <label for="r-kids">Kids<select id="r-kids"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
@@ -505,13 +496,28 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <label for="r-gift"><input type="checkbox" id="r-gift" checked> Count me in for the group gift</label>
           <label for="r-secret"><input type="checkbox" id="r-secret"> I promise to keep it secret</label>
         </div>
+          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email" placeholder="name@email.com"></label>
+        </div></details>
         <p class="err" id="rsvpErr" hidden></p>
         <input id="r-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <button class="btn" type="submit" id="rsvpBtn">Register me</button>
         <div id="rsvpOk" hidden></div>
       </form>
     </div>
-    <div class="more">
+  <div class="where" id="where">
+    <div class="where-info">
+      <div class="wi"><span class="wk">When</span><b data-f="dateLong"></b><span>Be there by <b data-f="arriveT"></b>. <span data-f="surpriseLine"></span></span></div>
+      <div class="wi"><span class="wk">Where</span><b data-f="venue"></b><span data-f="address"></span></div>
+      <div class="wi"><span class="wk">Dress code</span><span data-f="attire"></span></div>
+      <div class="cta"><a class="btn sm" id="mapBtn" href="#" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
+    </div>
+    <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+  </div>
+  <div class="secret" role="note" style="margin:12px 0 0">
+    <span class="shh">SHH</span>
+    <div><b>It's a surprise. Please keep it secret!</b><span>Don't post, tag or mention it where <b data-f="honoree"></b> could see. Arrive by <b data-f="arriveT"></b> so we're all hidden before the big moment.</span></div>
+  </div>
+  <div class="more">
       <details class="fold"><summary><span>How the night works<small>Register, park out of sight, check in, hide</small></span></summary><div class="fold-body">
         <ul class="feature-list">
         <li><span class="fi">1</span><div><b>Register from this page</b><span>You got here from a QR code or an email link. Either way, it's the same private page.</span></div></li>
@@ -530,7 +536,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <details class="fold"><summary><span>Parking<small>Keep your car out of sight</small></span></summary><div class="fold-body"><p data-f="parking"></p></div></details>
       <details class="fold"><summary><span>Already at the venue?<small>Check in at the door</small></span></summary><div class="fold-body"><p class="sub" style="margin-bottom:10px;color:var(--muted)">Scan the QR code at the entrance, or tap below.</p><a class="btn sm" href="#signin">Check me in</a></div></details>
     </div>
-  </div>
 </section>
 
 <!-- EMAIL INVITES -->

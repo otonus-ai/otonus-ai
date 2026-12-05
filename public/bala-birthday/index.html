@@ -480,11 +480,9 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <form id="rsvpForm" novalidate>
         <label for="r-name">Your name<input id="r-name" required autocomplete="name" placeholder="e.g. Kavitha Raman"></label>
         <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel" placeholder="416-555-0123"><small class="note" style="font-weight:500">You'll use it to check in at the door.</small></label>
-        <details class="opt"><summary>More (optional): party size, email, a birthday wish</summary><div class="opt-body">
-        <div class="row2">
-          <label for="r-adults">Adults<select id="r-adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
-          <label for="r-kids">Kids<select id="r-kids"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-        </div>
+        <details class="opt" open><summary>More (optional): email and a birthday wish</summary><div class="opt-body">
+        <input type="hidden" id="r-adults" value="1"><input type="hidden" id="r-kids" value="0">
+          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email" placeholder="name@email.com"></label>
         <div><label for="r-wish" style="margin-bottom:6px">A birthday wish for Bala (optional)</label>
           <div class="wishes" id="wishPick" aria-label="Tap a wish to use it">
             <button type="button">Happy 50th, Bala! 🎉</button>
@@ -499,7 +497,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <label for="r-gift"><input type="checkbox" id="r-gift" checked> Count me in for the group gift</label>
           <label for="r-secret"><input type="checkbox" id="r-secret"> I promise to keep it secret</label>
         </div>
-          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email" placeholder="name@email.com"></label>
         </div></details>
         <p class="err" id="rsvpErr" hidden></p>
         <input id="r-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">

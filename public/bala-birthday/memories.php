@@ -225,13 +225,35 @@ if ($a === 'm_zip') {
       . implode('', array_map(function ($f) { return '<a href="' . htmlspecialchars($f) . '"><img src="' . htmlspecialchars($f) . '" loading="lazy" alt=""></a>'; }, $files))
       . '</article>';
   }
+  // Recorded wishes sent before the party.
+  $wn = 0;
+  foreach ($m['vw'] ?? [] as $w) {
+    if (empty($w['done'])) continue;
+    $file = '';
+    if ($w['kind'] !== 'text') {
+      $wn++;
+      $safe = trim(preg_replace('/[^A-Za-z0-9 _-]+/', '', $w['name'])) ?: 'guest';
+      $file = sprintf('wishes-before-the-party/%03d %s%s.%s', $wn, mb_substr($safe, 0, 30), $w['kind'] === 'drawing' ? ' drawing' : '', $w['ext']);
+      $src = mem_dir() . '/w/' . $w['id'] . '.' . $w['ext'];
+      if (is_file($src)) $z->addFile($src, $file); else $file = '';
+    }
+    $label = ['audio' => 'Voice wish. ', 'video' => 'Video wish. ', 'file' => 'Attached file. ', 'drawing' => 'Drawing. ', 'text' => ''][$w['kind']] ?? '';
+    $rows[] = [$w['t'], $w['name'] . ($w['from'] !== '' ? ' (' . $w['from'] . ')' : ''), $label . $w['text'], $file, '', empty($w['hidden']) ? 'No' : 'Yes'];
+    if (!empty($w['hidden'])) continue;
+    $hf = htmlspecialchars($file);
+    $media = $file === '' ? '' : ($w['kind'] === 'video' ? '<video controls playsinline preload="metadata" src="' . $hf . '"></video>'
+      : ($w['kind'] === 'audio' ? '<audio controls preload="metadata" src="' . $hf . '"></audio>'
+      : (strpos($w['mime'], 'image/') === 0 && $w['ext'] !== 'heic' && $w['ext'] !== 'heif' ? '<a href="' . $hf . '"><img src="' . $hf . '" alt="" style="width:100%"></a>' : '<p><a href="' . $hf . '">Open the attached file</a></p>')));
+    $html = '<article><h3>' . htmlspecialchars($w['name']) . ' <small>' . htmlspecialchars($w['from']) . '</small></h3>' . $media
+      . ($w['text'] !== '' ? '<p>' . nl2br(htmlspecialchars($w['text'])) . '</p>' : '') . '</article>' . $html;
+  }
   $csv = "\xEF\xBB\xBF";
   foreach ($rows as $r) $csv .= implode(',', array_map(function ($c) { return '"' . str_replace('"', '""', (string)$c) . '"'; }, $r)) . "\n";
   $z->addFromString('wall.csv', $csv);
   $z->addFromString('memories.html', '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Party memories</title>'
     . '<style>body{margin:0;padding:16px;background:#fbf5e6;color:#1f3412;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif}'
     . 'article{background:#fff;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 6px 18px -12px rgba(90,70,20,.5)}h3{margin:0 0 4px}small{color:#6b6550;font-weight:400}'
-    . 'img{width:calc(50% - 4px);margin:4px 4px 0 0;border-radius:10px;vertical-align:top}</style><main><h1>Party memories</h1>' . $html . '</main>');
+    . 'img{width:calc(50% - 4px);margin:4px 4px 0 0;border-radius:10px;vertical-align:top}video{width:100%;max-height:70vh;border-radius:12px;background:#000}audio{width:100%}</style><main><h1>Party memories</h1>' . $html . '</main>');
   $z->close();
   header('Content-Type: application/zip');
   header('Content-Disposition: attachment; filename="bala-50th-memories.zip"');

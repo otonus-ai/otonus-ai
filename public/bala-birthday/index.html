@@ -189,6 +189,58 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .fold.big summary .ico{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:21px;background:linear-gradient(150deg,#fff6d8,#f0dc9c);box-shadow:inset 0 0 0 1px #e3c46e}
 .fold.big summary::after{background:var(--grad);color:#fff;width:32px;height:32px}
 .fold.reg{box-shadow:var(--shadow),0 0 0 2px #e3c46e}
+.fold.wishc{box-shadow:var(--shadow),0 0 0 2px #cfe0a8}
+.wtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0}
+@media (max-width:520px){.wtabs{grid-template-columns:repeat(6,1fr)}.wtabs button{grid-column:span 2}.wtabs button:nth-child(n+4){grid-column:span 3}}
+.wdraw{display:grid;gap:8px}
+#w-cv{width:100%;display:block;border-radius:16px;background:#fff;border:1.5px solid var(--line);touch-action:none;cursor:crosshair;box-shadow:inset 0 2px 8px -4px rgba(90,70,20,.25)}
+.wtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wink,.wsz{display:flex;flex-wrap:wrap;gap:5px}
+.wink button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.wink button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--violet)}
+.wsz button{width:34px;height:30px;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.wsz button[aria-pressed="true"]{border-color:var(--violet);background:#fff6dc}
+.wsz i{display:block;border-radius:50%;background:var(--ink)}
+#wErase[aria-pressed="true"]{background:var(--grad);color:#fff}
+.wdrop{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 14px;border-radius:18px;border:2px dashed var(--line);background:var(--frost)}
+.wdrop .big{font-size:30px}
+.wdrop .pick{margin-top:4px}
+.wdocp{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f8e6;border:1px solid #d8e6b8;font-size:14px}
+.wdocp img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.wdocp b{flex:1;min-width:0;overflow-wrap:anywhere}
+.page .wimg{display:block;width:100%;border-radius:12px;margin-top:8px;border:1px solid var(--line);background:#fff}
+.wtabs button{padding:11px 6px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:700 14.5px/1.2 var(--f-body);color:var(--ink)}
+.wtabs button[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 8px 16px -10px rgba(60,80,20,.7)}
+.wrec{display:grid;gap:10px}
+.wstage{position:relative;display:grid;place-items:center;gap:8px;min-height:120px;padding:16px;border-radius:18px;background:radial-gradient(120% 120% at 50% 0,#fffaf0,#f3e7c4);border:1px solid var(--line);overflow:hidden}
+.wstage video{width:100%;max-height:52vh;border-radius:14px;background:#1f3412;object-fit:cover}
+.wstage audio{width:100%}
+.wstage.vid{padding:8px;min-height:0}
+.wmic{display:flex;align-items:center;gap:5px;height:44px}
+.wmic span{width:8px;height:14px;border-radius:4px;background:var(--grad)}
+.wstage.on .wmic span{animation:wbar .9s ease-in-out infinite}
+.wstage.on .wmic span:nth-child(2){animation-delay:.15s}.wstage.on .wmic span:nth-child(3){animation-delay:.3s}.wstage.on .wmic span:nth-child(4){animation-delay:.45s}.wstage.on .wmic span:nth-child(5){animation-delay:.6s}
+@keyframes wbar{50%{height:40px}}
+.wtime{font:700 14px/1.2 var(--f-body);color:var(--muted)}
+.wstage.on .wtime{color:#b42318}
+.wstage.on .wtime::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e11d48;margin-right:7px;vertical-align:1px}
+.wstage.vid .wtime{position:absolute;top:16px;left:16px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.9)}
+.wctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn.hot{background:linear-gradient(100deg,#b42318,#e11d48)}
+.wfile{text-align:center;margin:0}
+.wfile .pick{display:inline-flex;margin-left:4px}
+.wprog{height:30px;border-radius:999px;background:#f1ead3;position:relative;overflow:hidden}
+.wprog i{position:absolute;inset:0 auto 0 0;width:0;background:var(--grad);transition:width .2s}
+.wprog span{position:relative;display:grid;place-items:center;height:100%;font:700 13px/1 var(--f-body);color:var(--ink)}
+.wmine{display:grid;gap:6px;margin-top:12px}
+.wmine div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#f3f8e6;border:1px solid #d8e6b8;font-size:14px}
+.wmine b{flex:1;min-width:0}
+.wshare{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.page video{width:100%;max-height:60vh;border-radius:12px;background:#000;margin-top:8px}
+.page audio{width:100%;margin-top:8px}
+.page .from{font:500 13px/1.3 var(--f-body);color:var(--muted)}
+.page .wk3{display:inline-block;margin-top:8px;font:700 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--violet)}
+.page .orgx{margin-top:6px}
 .fold.big .where{margin:0;box-shadow:none;border:1px solid var(--line);border-radius:16px}
 /* guest page: one centred column on wide screens, so every card shares the same edges */
 #v-event{max-width:800px}
@@ -495,6 +547,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <p class="lede" data-f="lede"></p>
       <div class="cta">
         <a class="btn" href="#rsvp">I'm in, register me</a>
+        <a class="btn ghost" href="#wish">🎙️ Record a wish</a>
         <a class="btn ghost" href="#where">📍 Location</a>
       </div>
     </div>
@@ -544,6 +597,44 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     </div>
     <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
+  </div></details>
+  <details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true">🎙️</i><span>Record a wish for <span data-f="honoree"></span><small>Voice, video, writing, a drawing or a note. Kept secret until the surprise.</small></span></summary><div class="fold-body">
+    <p class="sub" style="margin:0 0 12px">Leave a voice note, a short video, a written wish, a drawing (great for kids) or attach a letter or photo. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
+    <form id="wForm" novalidate>
+      <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
+        <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
+      <div class="wtabs" id="wTabs" role="group" aria-label="Type of wish"><button type="button" data-k="audio" aria-pressed="true">🎙️ Voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Video</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button><button type="button" data-k="file" aria-pressed="false">📎 Attach</button></div>
+      <div class="wrec" id="wRec">
+        <div class="wstage" id="wStage">
+          <video id="w-live" playsinline muted hidden></video>
+          <video id="w-play" playsinline controls hidden></video>
+          <audio id="w-aplay" controls hidden></audio>
+          <div class="wmic" id="wMic" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="wtime" id="wTime" aria-live="polite">Tap Start, then speak</div>
+        </div>
+        <div class="wctl"><button type="button" class="btn" id="wStart">● Start recording</button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
+        <p class="note wfile">Recording not working? <span class="pick chip">Choose a file from your phone<input type="file" id="w-file" aria-label="Choose a recording from your phone"></span></p>
+      </div>
+      <div class="wdraw" id="wDraw" hidden>
+        <canvas id="w-cv" aria-label="Drawing area. Draw with your finger."></canvas>
+        <div class="wtools"><div class="wink" id="wInk" role="group" aria-label="Colour">
+          <button type="button" style="--c:#1f3412" aria-pressed="true" aria-label="Green"></button><button type="button" style="--c:#e11d48" aria-pressed="false" aria-label="Red"></button><button type="button" style="--c:#d4a12a" aria-pressed="false" aria-label="Gold"></button><button type="button" style="--c:#2563eb" aria-pressed="false" aria-label="Blue"></button><button type="button" style="--c:#db2777" aria-pressed="false" aria-label="Pink"></button><button type="button" style="--c:#7c3aed" aria-pressed="false" aria-label="Purple"></button><button type="button" style="--c:#f97316" aria-pressed="false" aria-label="Orange"></button><button type="button" style="--c:#111111" aria-pressed="false" aria-label="Black"></button>
+        </div><div class="wsz" id="wSz" role="group" aria-label="Brush size"><button type="button" data-s="4" aria-pressed="false" aria-label="Thin"><i style="width:5px;height:5px"></i></button><button type="button" data-s="9" aria-pressed="true" aria-label="Medium"><i style="width:9px;height:9px"></i></button><button type="button" data-s="18" aria-pressed="false" aria-label="Thick"><i style="width:15px;height:15px"></i></button></div>
+        <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
+      </div>
+      <div class="wdoc" id="wDoc" hidden>
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📎</span><b>Attach a photo, letter, card or document</b><span class="note">A photo of a handwritten note, a PDF or a Word file. Up to 25 MB.</span>
+          <span class="pick btn sm">Choose a file<input type="file" id="w-doc" accept="image/*,.pdf,.doc,.docx,.txt,application/pdf" aria-label="Choose a file to attach"></span></div>
+        <div id="wDocPrev"></div>
+      </div>
+      <label for="w-text" id="wTextL">Add a short note (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
+      <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <p class="err" id="wErr" hidden></p>
+      <div class="wprog" id="wProg" hidden><i></i><span></span></div>
+      <button class="btn" type="submit" id="wSend">Send my wish</button>
+    </form>
+    <div id="wMine"></div>
+    <div class="wshare"><span>Know someone who should send one? Share this page with them.</span><a class="chip" id="wShare" href="#" target="_blank" rel="noopener" style="text-decoration:none">Share on WhatsApp</a></div>
   </div></details>
   <div class="more">
       <details class="fold"><summary><span>How the night works<small>Register, come in, take a seat</small></span></summary><div class="fold-body">
@@ -779,6 +870,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <button type="button" data-ms="off" aria-pressed="false">Closed<small>Guests can't see it</small></button>
     </div>
     <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
+    <p class="note" id="md-wish"></p>
     <p class="note" id="md-msg">Guests who check in at the door get the wall on their phone. After the surprise, share this link in the guests' WhatsApp group too.</p>
   </div>
   <div class="mode" id="notifyBox" hidden>
@@ -926,6 +1018,7 @@ function fields(){
   document.title="Surprise party for "+hon();
   const q=[EVENT.venue,EVENT.address,"ON"].filter(Boolean).join(", "),mf=$("#mapFrame"),murl="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
   $("#mapBtn").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);if(mf.dataset.u!==murl){mf.dataset.u=murl;mf.src=murl}
+  $("#wShare").href="https://wa.me/?text="+encodeURIComponent(`We're collecting secret birthday wishes for ${hon()}'s ${ageTh()||""} birthday. Record a short voice or video message here. It stays secret until the surprise: ${BASE}#wish`.replace("  "," "));
   agenda();tick();poster();mail();
 }
 function tick(){
@@ -945,11 +1038,11 @@ function showPoster(){if(!hasPoster)return;const img=$("#posterImg");img.src=API
 /* routing: guests see Invite and Check in; organiser views need the PIN */
 const VIEWS=["event","signin","memories","book","email","poster","desk","setup"],ORG=["email","poster","desk","setup"];
 let orgOpen=false,want="desk";
-document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"]');if(!a)return;const id=a.getAttribute("href").slice(1);
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#wish"]');if(!a)return;const id=a.getAttribute("href").slice(1);
   if(location.hash==="#"+id){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
 function route(){
   let v=location.hash.slice(1);
-  if(v==="where"||v==="rsvp"){show("event");$("#"+v).open=true;setTimeout(()=>$("#"+v).scrollIntoView({behavior:"smooth",block:"start"}),30);return}
+  if(v==="where"||v==="rsvp"||v==="wish"){show("event");$("#"+v).open=true;setTimeout(()=>$("#"+v).scrollIntoView({behavior:"smooth",block:"start"}),30);return}
   if(!VIEWS.includes(v))v="event";
   if(ORG.includes(v)&&!orgOpen){want=v;showLock();return}
   show(v);window.scrollTo(0,0);
@@ -1219,29 +1312,149 @@ $("#lbX").addEventListener("click",closeLb);$("#lbPrev").addEventListener("click
 addEventListener("keydown",e=>{if($("#lb").hidden||$(".lb-nav").hidden&&e.key!=="Escape")return;if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")openLb(lbAt-1);if(e.key==="ArrowRight")openLb(lbAt+1)});
 let tx=null;$("#lb").addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
 $("#lb").addEventListener("touchend",e=>{if(tx===null||$(".lb-nav").hidden)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)openLb(lbAt+(dx<0?1:-1))});
+/* recorded wishes: voice, video or written, sent before the party and kept secret until the surprise */
+const WMINE="otonus-wish-"+location.pathname,W_LIMIT={audio:300,video:120},W_CHUNK=1024*1024;
+let wKind="audio",wStream=null,wRec=null,wParts=[],wBlob=null,wMime="",wName="",wT0=0,wTick=null,wSending=false;
+function wPickMime(k){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return "";
+  const c=k==="video"?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp8,opus","video/webm"]:["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+  for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(_){}}return ""}
+const wBase=m=>(m||"").split(";")[0].trim().toLowerCase();
+const wFmt=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function wErr(t){const e=$("#wErr");e.textContent=t||"";e.hidden=!t}
+function wStopStream(){if(wStream){wStream.getTracks().forEach(t=>t.stop());wStream=null}const lv=$("#w-live");lv.srcObject=null;lv.hidden=true}
+function wReset(){clearInterval(wTick);if(wRec&&wRec.state!=="inactive"){wRec.onstop=null;try{wRec.stop()}catch(_){}}wRec=null;wStopStream();wBlob=null;wParts=[];
+  ["#w-play","#w-aplay"].forEach(q=>{const m=$(q);m.pause&&m.pause();m.removeAttribute("src");m.hidden=true});
+  const st=$("#wStage");st.classList.remove("on","vid");$("#wMic").hidden=wKind!=="audio";
+  $("#wTime").textContent=wKind==="video"?"Tap Start, then smile and talk":"Tap Start, then speak";$("#wTime").hidden=false;
+  $("#wStart").hidden=false;$("#wStop").hidden=true;$("#wAgain").hidden=true;$("#w-file").value="";$("#w-doc").value="";$("#wDocPrev").innerHTML="";wName="";wErr("")}
+function wSetKind(k){wKind=k;$$("#wTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+  $("#wRec").hidden=k!=="audio"&&k!=="video";$("#wDraw").hidden=k!=="drawing";$("#wDoc").hidden=k!=="file";if(k==="drawing")requestAnimationFrame(cvSize);
+  $("#wTextL").firstChild.textContent=k==="text"?"Your wish":"Add a short note (optional)";
+  $("#w-file").accept=k==="video"?"video/*":"audio/*";wReset()}
+$("#wTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!wSending)wSetKind(b.dataset.k)});
+$("#wStart").addEventListener("click",async()=>{wErr("");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){wErr("This browser can't record here. Open the link in Chrome or Safari, or choose a file from your phone below.");return}
+  try{wStream=await navigator.mediaDevices.getUserMedia(wKind==="video"?{audio:true,video:{facingMode:"user",width:{ideal:720},height:{ideal:720}}}:{audio:true})}
+  catch(e){wErr(e&&e.name==="NotAllowedError"?"Please allow the "+(wKind==="video"?"camera and microphone":"microphone")+" when your phone asks, then tap Start again.":"Couldn't start the "+(wKind==="video"?"camera":"microphone")+". You can choose a file from your phone below.");return}
+  wMime=wPickMime(wKind);const opt=wKind==="video"?{videoBitsPerSecond:1200000,audioBitsPerSecond:96000}:{audioBitsPerSecond:96000};if(wMime)opt.mimeType=wMime;
+  try{wRec=new MediaRecorder(wStream,opt)}catch(_){try{wRec=new MediaRecorder(wStream)}catch(e){wStopStream();wErr("Recording isn't available in this browser. Choose a file from your phone below.");return}}
+  wParts=[];wRec.ondataavailable=e=>{if(e.data&&e.data.size)wParts.push(e.data)};
+  wRec.onstop=()=>{clearInterval(wTick);const type=wBase(wRec.mimeType||wMime||(wParts[0]&&wParts[0].type))||(wKind==="video"?"video/webm":"audio/webm");
+    wBlob=new Blob(wParts,{type});wName="";wStopStream();$("#wStage").classList.remove("on");wShowBlob()};
+  if(wKind==="video"){const lv=$("#w-live");lv.srcObject=wStream;lv.hidden=false;$("#wStage").classList.add("vid");try{await lv.play()}catch(_){}}
+  wRec.start(1000);wT0=Date.now();$("#wStage").classList.add("on");$("#wStart").hidden=true;$("#wStop").hidden=false;
+  const lim=W_LIMIT[wKind];$("#wTime").textContent="0:00 / "+wFmt(lim);
+  wTick=setInterval(()=>{const t=(Date.now()-wT0)/1000;$("#wTime").textContent=wFmt(t)+" / "+wFmt(lim);if(t>=lim)$("#wStop").click()},250)});
+$("#wStop").addEventListener("click",()=>{if(wRec&&wRec.state!=="inactive")wRec.stop()});
+$("#wAgain").addEventListener("click",wReset);
+function wShowBlob(){const url=URL.createObjectURL(wBlob),isV=wBase(wBlob.type).startsWith("video");
+  const pl=$(isV?"#w-play":"#w-aplay");pl.src=url;pl.hidden=false;$("#wStage").classList.toggle("vid",isV);$("#wMic").hidden=true;
+  $("#wTime").textContent="✓ Recorded"+(wBlob.size?" · "+(wBlob.size>1048576?(wBlob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(wBlob.size/1024))+" KB"):"")+". Play it back, then tap Send.";$("#wTime").hidden=isV;
+  $("#wStart").hidden=true;$("#wStop").hidden=true;$("#wAgain").hidden=false}
+const W_EXT={webm:"",m4a:"audio/mp4",mp3:"audio/mpeg",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",amr:"audio/amr",mp4:"video/mp4",mov:"video/quicktime","3gp":"",mkv:"video/x-matroska"};
+$("#w-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;wReset();
+  let type=wBase(f.type);const ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(!type)type=ext==="webm"||ext==="3gp"?wKind+"/"+ext.replace("3gp","3gpp"):(W_EXT[ext]||"");
+  if(type==="video/mp4"&&wKind==="audio")type="audio/mp4";
+  if(!type.startsWith(wKind+"/")){wErr(wKind==="video"?"That doesn't look like a video. Choose a video file.":"That doesn't look like a voice recording. Choose an audio file.");return}
+  wBlob=new Blob([f],{type});wName=f.name;wShowBlob()});
+const W_ICON={audio:"🎙️",video:"🎥",text:"✍️",drawing:"🎨",file:"📎"},W_WORD={audio:"voice",video:"video",text:"written",drawing:"drawing",file:"attachment"};
+/* attach a note or document */
+const W_DOCEXT={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif"};
+$("#w-doc").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];wBlob=null;wName="";$("#wDocPrev").innerHTML="";wErr("");if(!f)return;
+  const ext=(f.name.split(".").pop()||"").toLowerCase();let type=wBase(f.type);if(!Object.values(W_DOCEXT).includes(type))type=W_DOCEXT[ext]||"";
+  if(!type){wErr("Please attach a photo, a PDF, a Word document or a text file.");e.target.value="";return}
+  if(f.size>25*1048576){wErr("That file is too big. Please keep it under 25 MB.");e.target.value="";return}
+  wBlob=new Blob([f],{type});wName=f.name;const sz=f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f.size/1024))+" KB";
+  const showImg=type.startsWith("image/")&&!/hei[cf]/.test(type);
+  $("#wDocPrev").innerHTML=`<div class="wdocp">${showImg?`<img alt="" src="${URL.createObjectURL(f)}">`:'<span style="font-size:28px">📄</span>'}<b>${esc(f.name)}</b><span class="note">${sz}</span></div>`});
+/* draw a wish: strokes are kept as points from 0 to 1, so the picture redraws at any size */
+const wcv=$("#w-cv");let wInk="#1f3412",wSize=9,wErasing=false,wStrokes=[],wCur=null;
+function paint(ctx,w,h){ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
+  for(const s of wStrokes){ctx.strokeStyle=s.c;ctx.lineWidth=s.s*w/600;ctx.beginPath();s.p.forEach((q,i)=>i?ctx.lineTo(q[0]*w,q[1]*h):ctx.moveTo(q[0]*w,q[1]*h));
+    if(s.p.length===1)ctx.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);ctx.stroke()}}
+function redraw(){if(wcv.width)paint(wcv.getContext("2d"),wcv.width,wcv.height)}
+function cvSize(){const r=wcv.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1),h=Math.round(r.width*.75);
+  wcv.style.height=h+"px";wcv.width=Math.round(r.width*d);wcv.height=Math.round(h*d);redraw()}
+addEventListener("resize",()=>{if(!$("#wDraw").hidden)cvSize()});
+$("#wish").addEventListener("toggle",()=>{if($("#wish").open&&wKind==="drawing")cvSize()});
+const cvPt=e=>{const r=wcv.getBoundingClientRect();return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
+wcv.addEventListener("pointerdown",e=>{e.preventDefault();try{wcv.setPointerCapture(e.pointerId)}catch(_){}wCur={c:wErasing?"#ffffff":wInk,s:wErasing?wSize*2.5:wSize,p:[cvPt(e)]};wStrokes.push(wCur);redraw()});
+wcv.addEventListener("pointermove",e=>{if(!wCur)return;e.preventDefault();const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];(ev.length?ev:[e]).forEach(x=>wCur.p.push(cvPt(x)));redraw()});
+["pointerup","pointercancel","pointerleave"].forEach(t=>wcv.addEventListener(t,()=>{wCur=null}));
+$("#wInk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wInk=getComputedStyle(b).getPropertyValue("--c").trim();wErasing=false;$("#wErase").setAttribute("aria-pressed","false");
+  $$("#wInk button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#wSz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wSize=+b.dataset.s;$$("#wSz button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("#wErase").addEventListener("click",()=>{wErasing=!wErasing;$("#wErase").setAttribute("aria-pressed",wErasing)});
+$("#wUndo").addEventListener("click",()=>{wStrokes.pop();redraw()});
+$("#wClear").addEventListener("click",e=>twoStep(e.currentTarget,"Tap again to clear",()=>{wStrokes=[];redraw()}));
+function cvBlob(){const c=document.createElement("canvas");c.width=1200;c.height=900;paint(c.getContext("2d"),1200,900);return new Promise(r=>c.toBlob(b=>r(b),"image/png"))}
+function wMineList(){return lsGet(WMINE,[])}
+function wMineRender(){const l=wMineList();$("#wMine").innerHTML=l.length?`<div class="wmine"><span class="note">Sent from this phone:</span>${l.map(w=>`<div><span>${W_ICON[w.kind]||"✍️"}</span><b>${esc(w.name)}${w.kind==="text"?"":" · "+W_WORD[w.kind]}</b><button class="chip" type="button" data-wdel="${esc(w.id)}">Remove</button></div>`).join("")}</div>`:""}
+$("#wMine").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(!b)return;twoStep(b,"Tap again to remove",async()=>{const w=wMineList().find(x=>x.id===b.dataset.wdel);if(!w)return;
+  const j=await api("w_del",{id:w.id,tok:w.tok});if(j.ok){lsSet(WMINE,wMineList().filter(x=>x.id!==w.id));wMineRender()}else wErr(j.error)})});
+function wProg(f,t){const p=$("#wProg");p.hidden=f===null;if(f===null)return;p.querySelector("i").style.width=Math.round(f*100)+"%";p.querySelector("span").textContent=t}
+$("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)return;wErr("");
+  const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=$("#w-text").value.trim();
+  if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}
+  if(wKind==="text"&&!text){wErr("Write your wish first.");return}
+  if(wKind==="drawing"){if(!wStrokes.length){wErr("Draw something first.");return}wBlob=await cvBlob()}
+  if(wKind==="file"&&!wBlob){wErr("Choose a file to attach first.");return}
+  if(wKind!=="text"&&!wBlob){wErr(wRec&&wRec.state==="recording"?"Tap Stop first, then Send.":"Record your "+(wKind==="video"?"video":"voice note")+" first, or choose a file.");return}
+  wSending=true;const btn=$("#wSend");btn.disabled=true;btn.textContent="Sending...";
+  try{
+    const j=await api("w_new",{name,from,text,kind:wKind,mime:wBlob?wBlob.type:"",size:wBlob?wBlob.size:0,fname:wName,website:$("#w-web").value});
+    if(!j.ok)throw new Error(j.error);
+    if(wKind!=="text"){const n=Math.max(1,Math.ceil(wBlob.size/W_CHUNK));
+      for(let i=0;i<n;){wProg(i/n,`Uploading ${Math.round(i/n*100)}%`);
+        const fd=new FormData();fd.append("id",j.id);fd.append("tok",j.tok);fd.append("i",i);if(i===n-1)fd.append("last","1");fd.append("c",wBlob.slice(i*W_CHUNK,(i+1)*W_CHUNK),"part");
+        let r=null;for(let t=0;t<4&&!(r&&r.ok);t++){if(t)await new Promise(z=>setTimeout(z,1500*t));r=await api("w_chunk",fd);if(r&&r.error==="restart"&&typeof r.next==="number")break}
+        if(r&&r.ok){i=typeof r.next==="number"?r.next:i+1;continue}
+        if(r&&r.error==="restart"&&typeof r.next==="number"){i=r.next;continue}
+        throw new Error((r&&r.error)||"The upload stopped. Check your connection and tap Send again.")}
+      wProg(1,"Uploaded 100%")}
+    saveName(name);lsSet(WMINE,[{id:j.id,tok:j.tok,kind:wKind,name},...wMineList()].slice(0,20));wMineRender();
+    $("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
+    $("#wTime").hidden=false;$("#wTime").textContent="";
+    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! Your wish is saved and stays secret until the surprise.`;
+    $("#wForm").after(ok);setTimeout(()=>ok.remove(),9000);ok.scrollIntoView({behavior:"smooth",block:"center"})
+  }catch(err){wProg(null);wErr(err.message||"Couldn't send it. Please try again.")}
+  finally{wSending=false;btn.disabled=false;btn.textContent="Send my wish"}});
+{const nm=lsGet(MNAME,"");if(nm)$("#w-name").value=nm;wSetKind("audio");wMineRender()}
 /* wishes book: every wish (from registration and the wall) under the guest's name, with their photos */
 async function loadBook(){
-  const j=orgOpen?await api("m_book",{pin}):await api("m_book",null,"&k="+encodeURIComponent(mkey));
+  const [j,wl]=await Promise.all([orgOpen?api("m_book",{pin}):api("m_book",null,"&k="+encodeURIComponent(mkey)),orgOpen?api("w_list",{pin}):api("w_list",null,"&k="+encodeURIComponent(mkey))]);
   const closed=!j.ok;$("#bookClosed").hidden=!closed;if(closed){$("#bookPages").innerHTML="";return}
   if(!mdesk&&j.key)mdesk={key:j.key};
   const by=new Map(),norm=n=>n.toLowerCase().replace(/\s+/g," ").trim();
-  const add=(name,t)=>{const k=norm(name);if(!k)return null;if(!by.has(k))by.set(k,{name:name.trim(),t,w:[],ph:[]});return by.get(k)};
+  const add=(name,t)=>{const k=norm(name);if(!k)return null;if(!by.has(k))by.set(k,{name:name.trim(),t,w:[],ph:[],rec:[]});return by.get(k)};
+  ((wl&&wl.wishes)||[]).forEach(w=>{const e=add(w.name,w.t);if(e)e.rec.push(w)});
   (j.wishes||[]).forEach(w=>{const e=add(w.name,w.t);if(e&&w.wish)e.w.push(w.wish)});
   (j.posts||[]).slice().reverse().forEach(p=>{const e=add(p.name,p.t);if(!e)return;if(p.text&&!e.w.includes(p.text))e.w.push(p.text);e.ph.push(...p.ph)});
-  const list=[...by.values()].filter(e=>e.w.length||e.ph.length);
+  const list=[...by.values()].filter(e=>e.w.length||e.ph.length||e.rec.length);
+  const nrec=list.reduce((a,e)=>a+e.rec.filter(r=>r.kind==="audio"||r.kind==="video").length,0),ndraw=list.reduce((a,e)=>a+e.rec.filter(r=>r.kind==="drawing").length,0);
   lbList=[];list.forEach(e=>e.ph.forEach(ph=>lbList.push({p:ph,name:e.name,t:e.t})));let n=0;
-  $("#bookSub").textContent=list.length?`${list.length} ${list.length===1?"guest":"guests"} sent wishes${lbList.length?` and ${lbList.length} photos`:""}.`:"Every wish, under each guest's name, with their photos from the night.";
-  $("#bookPages").innerHTML=list.length?list.map(e=>`<article class="page"><h3>${esc(e.name)}</h3>${e.w.map(w=>`<blockquote>${esc(w)}</blockquote>`).join("")}
+  $("#bookSub").textContent=list.length?`${list.length} ${list.length===1?"guest":"guests"} sent wishes${nrec?`, ${nrec} recorded`:""}${ndraw?`, ${ndraw} ${ndraw===1?"drawing":"drawings"}`:""}${lbList.length?` and ${lbList.length} photos`:""}.`:"Every wish, under each guest's name, with their photos from the night.";
+  $("#bookPages").innerHTML=list.length?list.map(e=>`<article class="page"><h3>${esc(e.name)}</h3>${e.rec.map(recHTML).join("")}${e.w.map(w=>`<blockquote>${esc(w)}</blockquote>`).join("")}
     ${e.ph.length?`<div class="pp">${e.ph.map(ph=>`<button type="button" data-lb="${n++}" aria-label="Photo from ${esc(e.name)}"><img src="${imgURL(ph,1)}" loading="lazy" alt=""></button>`).join("")}</div>`:""}</article>`).join("")
     :'<div class="empty panel">No wishes yet.</div>';
 }
+function wURL(id,dl){return API+"?a=w_media&id="+id+(orgOpen?"&o="+encodeURIComponent(pin):"&k="+encodeURIComponent(keyNow()))+(dl?"&dl=1":"")}
+function recHTML(r){const img=r.kind==="drawing"||(r.kind==="file"&&/^image\//.test(r.mime)&&!/hei[cf]/.test(r.mime));
+  const m=r.kind==="video"?`<video controls playsinline preload="metadata" src="${wURL(r.id)}"></video>`:r.kind==="audio"?`<audio controls preload="metadata" src="${wURL(r.id)}"></audio>`
+    :img?`<a href="${wURL(r.id)}" target="_blank" rel="noopener"><img class="wimg" loading="lazy" alt="${r.kind==="drawing"?"Drawing":"Attached picture"} from ${esc(r.name)}" src="${wURL(r.id)}"></a>`
+    :r.kind==="file"?`<p style="margin-top:8px"><a class="chip" style="text-decoration:none" href="${wURL(r.id)}" target="_blank" rel="noopener">📄 Open ${esc(r.fname||"the attached file")}</a></p>`:"";
+  const lbl={video:"🎥 Video wish",audio:"🎙️ Voice wish",drawing:"🎨 Drawing",file:"📎 Attached"}[r.kind];
+  return `<div>${lbl?`<span class="wk3">${lbl}</span>`:""}${r.from?`<div class="from">From ${esc(r.from)}</div>`:""}${m}${r.text?`<blockquote>${esc(r.text)}</blockquote>`:""}
+  ${orgOpen?`<div class="orgx">${r.kind!=="text"?`<a class="chip" style="text-decoration:none" href="${wURL(r.id,1)}">Download</a> `:""}<button class="chip" type="button" data-wrm="${esc(r.id)}">Delete</button>${r.hidden?' <span class="note">Hidden</span>':""}</div>`:""}</div>`}
 $("#bookPrint").addEventListener("click",()=>{document.body.classList.add("pbook");print();setTimeout(()=>document.body.classList.remove("pbook"),500)});
-$("#bookPages").addEventListener("click",e=>{const l=e.target.closest("[data-lb]");if(l)openLb(+l.dataset.lb)});
+$("#bookPages").addEventListener("click",e=>{const d=e.target.closest("[data-wrm]");if(d){twoStep(d,"Tap again to delete",async()=>{await api("w_rm",{pin,id:d.dataset.wrm});loadBook()});return}const l=e.target.closest("[data-lb]");if(l)openLb(+l.dataset.lb)});
 /* desk controls for the wall */
 async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk=j;
   $$("#memModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ms===j.state));
   $("#md-link").textContent=memLink();const vis=j.posts.filter(p=>!p.hidden);
-  $("#md-count").textContent=`${j.photos} photos · ${vis.length} posts · ${j.view==="closed"?"closed for guests":j.view==="open"?"open for posts":"view only"}`;$("#memTab").hidden=false}
+  $("#md-count").textContent=`${j.photos} photos · ${vis.length} posts · ${j.view==="closed"?"closed for guests":j.view==="open"?"open for posts":"view only"}`;
+  const w=await api("w_desk",{pin});if(w.ok){const c=k=>w.wishes.filter(x=>x.kind===k).length;$("#md-wish").innerHTML=`🎙️ <b>${w.wishes.length} ${w.wishes.length===1?"wish":"wishes"} sent before the party</b> so far (${c("audio")} voice, ${c("video")} video, ${c("text")} written, ${c("drawing")} drawings, ${c("file")} attached). Guests can't see them until the wall opens. <a href="#book">Play them in the wishes book</a>.`}$("#memTab").hidden=false}
 setInterval(()=>{if(orgOpen&&!$("#v-desk").hidden)memDesk()},15000);
 $$("#memModes button").forEach(b=>b.addEventListener("click",async()=>{const j=await api("m_state",{pin,state:b.dataset.ms});if(j.ok){memRev=0;memDesk()}}));
 $("#md-copy").addEventListener("click",()=>{const t=memLink();if(!t)return;const done=ok=>{$("#md-msg").textContent=ok?"Link copied. Paste it in the guests' WhatsApp group after the surprise.":"Couldn't copy here. Press and hold the link to copy it."};

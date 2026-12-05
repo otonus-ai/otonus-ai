@@ -128,6 +128,8 @@ $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
 // Memory wall (photos and messages): handles every "m_" action and ends the request.
 require __DIR__ . '/memories.php';
+// Recorded wishes (voice, video, written) sent before the party: handles every "w_" action.
+require __DIR__ . '/wishes.php';
 
 switch ($a) {
 case 'info':

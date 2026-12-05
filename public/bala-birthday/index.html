@@ -547,15 +547,14 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   </div></details>
   <div class="secret" role="note" style="margin:12px 0 0">
     <span class="shh">SHH</span>
-    <div><b>It's a surprise. Please keep it secret!</b><span>Don't post, tag or mention it where <b data-f="honoree"></b> could see. Arrive by <b data-f="arriveT"></b> so we're all hidden before the big moment.</span></div>
+    <div><b>It's a surprise. Please keep it secret!</b><span>Don't post, tag or mention it where <b data-f="honoree"></b> could see. Arrive by <b data-f="arriveT"></b> so we're all seated before he comes in.</span></div>
   </div>
   <div class="more">
-      <details class="fold"><summary><span>How the night works<small>Register, park out of sight, check in, hide</small></span></summary><div class="fold-body">
+      <details class="fold"><summary><span>How the night works<small>Register, come in, take a seat</small></span></summary><div class="fold-body">
         <ul class="feature-list">
-        <li><span class="fi">1</span><div><b>Register from this page</b><span>You got here from a QR code or an email link. Either way, it's the same private page.</span></div></li>
-        <li><span class="fi">2</span><div><b>Arrive early and park out of sight</b><span>Be inside by <b data-f="arriveT"></b>. Phones on silent.</span></div></li>
-        <li><span class="fi">3</span><div><b>Scan the QR at the door</b><span>You're checked in, and you'll see where to hide.</span></div></li>
-        <li><span class="fi">4</span><div><b>Wait for the signal</b><span>Lights go off, door opens, everyone shouts SURPRISE!</span></div></li>
+        <li><span class="fi">1</span><div><b>Register from this page</b><span>Just your name and mobile.</span></div></li>
+        <li><span class="fi">2</span><div><b>Come in like any party</b><span>Be there by <b data-f="arriveT"></b>, check in with your mobile and take a seat in the hall.</span></div></li>
+        <li><span class="fi">3</span><div><b><span data-f="honoree"></span> comes in later</b><span>Once everyone is inside, a friend brings him into the hall, around 7 PM. All his friends are there to greet him.</span></div></li>
       </ul>
       </div></details>
       <details class="fold"><summary><span>The surprise plan <span class="sample" id="sampleChip">Time to be announced</span><small>How the evening runs, step by step</small></span></summary><div class="fold-body">
@@ -565,7 +564,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       </div>
     
           </div></details>
-      <details class="fold"><summary><span>Parking<small>Keep your car out of sight</small></span></summary><div class="fold-body"><p data-f="parking"></p></div></details>
       <details class="fold"><summary><span>Already at the venue?<small>Check in at the door</small></span></summary><div class="fold-body"><p class="sub" style="margin-bottom:10px;color:var(--muted)">Scan the QR code at the entrance, or tap below.</p><a class="btn sm" href="#signin">Check me in</a></div></details>
     </div>
 </section>
@@ -664,7 +662,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <div class="phone-top">
         <img class="lg" alt="Otonus">
         <p class="hello">You made it!</p>
-        <h2>Check in, then hide</h2>
+        <h2>Check in, then take a seat</h2>
         <p>Sign in so the organisers know you're here and in place.</p>
       </div>
       <div class="phone-body">
@@ -692,7 +690,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         <ul class="feature-list">
           <li><span class="fi">1</span><div><b>Registered?</b><span>We find you by your number. One tap and you're in.</span></div></li>
           <li><span class="fi">2</span><div><b>Not registered?</b><span>Add your name and party size, then check in.</span></div></li>
-          <li><span class="fi">3</span><div><b>Watch the bar at the top</b><span>When it says "Hide now", stay quiet until the lights come on.</span></div></li>
+          <li><span class="fi">3</span><div><b>Take a seat in the hall</b><span>A friend brings Bala in once everyone has arrived.</span></div></li>
         </ul>
       </div>
       <button class="btn ghost sm" type="button" id="sReset">Start another check-in</button>
@@ -772,7 +770,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="track-line"><div class="track-fill" id="t-fill" style="width:0"></div></div>
     <div class="modes" id="modes">
       <button type="button" data-mode="ready" aria-pressed="true">Getting ready<small>Guests arriving and checking in</small></button>
-      <button type="button" data-mode="coming" aria-pressed="false">On the way<small>Every guest phone shows "Hide now"</small></button>
+      <button type="button" data-mode="coming" aria-pressed="false">On the way<small>Guest phones show "Please take your seats"</small></button>
       <button type="button" data-mode="boom" aria-pressed="false">SURPRISE!<small>Party on. Late guests walk right in</small></button>
     </div>
   </div>
@@ -885,10 +883,8 @@ const BASE=location.origin+location.pathname.replace(/index\.html$/,"");
 const EVENT={honoree:"Bala",age:"50",host:"SURESH and friends",date:"2026-12-06",arrive:"18:00",surprise:"",
   venue:"Mirage Banquet Hall",address:"1917 Albion Road, Etobicoke",parking:"Park at the far side of the lot so your car isn't spotted",attire:"Ladies in sarees or salwars, gentlemen in smart casual or traditional wear"};
 const AGENDA=[
-  ["arrive","Guests arrive and check in","Scan the door QR, drop gifts at the table","Everyone","go"],
-  ["-30","Decorations done, lights test","Balloons, banner, cake hidden away","Setup team","go"],
-  ["-10","Phones on silent, places, hide","Watch for the organiser's signal","Everyone","hush"],
-  ["surprise","SURPRISE!","Lights on, everyone shouts","Everyone","boom"],
+  ["arrive","Guests arrive and take a seat","Check in with your mobile, drop gifts at the table","Everyone","go"],
+  ["surprise","SURPRISE!","A friend brings him into the hall, everyone greets him","Friends","boom"],
   ["+15","Cake and Happy Birthday","Candles, song, wishes card","Host","wait"],
   ["+45","Dinner","Food served buffet style","Kitchen team","wait"],
   ["+105","Speeches, photos, video message","Short and sweet, 2 min each","Friends","wait"],
@@ -925,7 +921,7 @@ function fields(){
   const vals={honoree:hon(),ageTh:ageTh(),dateLong:dateLong(),dateShort:dateShort(),dateFull:dateFull(),arriveT:fmtTime(EVENT.arrive)||"the start time",
     surpriseLine:surpriseT?"Surprise at "+surpriseT+". Don't be late!":"Please be on time. Don't be late!",
     venue:EVENT.venue,address:EVENT.address,parking:EVENT.parking,attire:EVENT.attire,host:EVENT.host,
-    lede:`We're throwing ${hon()} a surprise ${ageTh()?ageTh()+" ":""}birthday party and you're on the secret list. Please be on time, hide well, and help us pull it off.`};
+    lede:`We're throwing ${hon()} a surprise ${ageTh()?ageTh()+" ":""}birthday party and you're on the secret list. Please be on time and keep it a secret.`};
   $$("[data-f]").forEach(el=>{const k=el.dataset.f;if(k in vals)el.textContent=vals[k]});
   $("#heroTitle").innerHTML=`<span class="grad">${esc(hon())}'s ${esc(ageTh())}</span> Surprise Birthday!`;
   $("#boardDate").textContent=dateLong().toUpperCase();
@@ -946,7 +942,7 @@ setInterval(tick,30000);
 function agenda(){
   const lbl={go:"Ready",hush:"Hush",boom:"Big moment",wait:"After"};const known=!!fmtTime(EVENT.surprise),s=toMin(EVENT.surprise);
   $("#agenda").innerHTML=AGENDA.map(a=>{const t=a[0]==="arrive"?fmtTime(EVENT.arrive):known?fmtTime(a[0]==="surprise"?EVENT.surprise:fromMin(s+ +a[0])):(a[0]==="surprise"?"TBA":"");
-    const title=a[1]==="SURPRISE!"?`SURPRISE! ${esc(hon())} walks in`:esc(a[1]);
+    const title=a[1]==="SURPRISE!"?`${esc(hon())} comes in`:esc(a[1]);
     return `<tr class="${a[4]==="boom"?"big":""}"><td class="t">${t}</td><td class="n"><b>${title}</b><span>${esc(a[2])}</span></td><td class="p">${a[3]}</td><td><span class="st ${a[4]}"><i></i>${lbl[a[4]]}</span></td></tr>`}).join("");
 }
 function showPoster(){if(!hasPoster)return;const img=$("#posterImg");img.src=API+"?a=poster&t="+Date.now();img.hidden=false;$("#icard").hidden=true}
@@ -1012,7 +1008,7 @@ function ticket(g,here){
   return `<div class="pass"><div class="pass-main"><div class="pass-head"><img src="${$("#logo").src}" alt="">${here?"Checked in":"Your party ticket"}</div>
   <h3>${esc(g.name)}</h3>
   <dl><div><dt>Ticket</dt><dd>${esc(g.code)}</dd></div><div><dt>Party</dt><dd>${g.adults+g.kids}</dd></div><div><dt>${here?"Arrived":"Arrive by"}</dt><dd>${here?fmtTime(fromMin(new Date().getHours()*60+new Date().getMinutes())):esc(fmtTime(EVENT.arrive))}</dd></div></dl>
-  <div class="hide-spot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a7410" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 11 6 11s6-7 6-11a6 6 0 0 0-6-6z"/><circle cx="12" cy="9" r="2"/></svg><div><b>${here?"Find your seat and stay quiet":"Park out of sight"}</b><span>${here?"Wait for the signal before you shout.":esc(EVENT.parking)}</span></div></div></div>
+  <div class="hide-spot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a7410" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 11 6 11s6-7 6-11a6 6 0 0 0-6-6z"/><circle cx="12" cy="9" r="2"/></svg><div><b>Take a seat in the hall</b><span>${esc(hon())} comes in later with a friend.</span></div></div></div>
   </div>`;
 }
 function qr(el,text,size){if(!el)return;el.innerHTML="";if(window.QRCode)new QRCode(el,{text,width:size,height:size,colorDark:"#1f3412",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else el.innerHTML='<div class="empty">QR</div>'}
@@ -1022,7 +1018,7 @@ $("#wishPick").addEventListener("click",e=>{const b=e.target.closest("button");i
 $("#r-wish").addEventListener("input",()=>$$("#wishPick button").forEach(x=>x.setAttribute("aria-pressed","false")));
 /* door check-in */
 let match=null,lookT;
-function statusBar(){const s=$("#sStatus"),txt={ready:"Getting ready. Check in, then find your seat.",coming:`${hon()} is on the way. HIDE NOW and stay quiet!`,boom:"Surprise done! Come on in and join the party."};
+function statusBar(){const s=$("#sStatus"),txt={ready:"Getting ready. Check in, then find your seat.",coming:`${hon()} is on the way. Please take your seats.`,boom:"Surprise done! Come on in and join the party."};
   s.className="status "+mode;s.querySelector("span").textContent=txt[mode]||txt.ready}
 let pollT;
 async function pollStatus(){clearTimeout(pollT);if($("#v-signin").hidden)return;const j=await api("info");if(j.ok&&j.mode!==mode){mode=j.mode;statusBar()}pollT=setTimeout(pollStatus,10000)}

@@ -139,6 +139,7 @@ main{position:relative;z-index:2}
 form{display:grid;gap:11px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:grid;gap:5px;font:700 12.5px/1.2 var(--f-body);color:var(--muted)}
+::placeholder{color:#c9bfa6;opacity:1}
 input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--frost);font-size:15px;color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);background:#fff;box-shadow:0 0 0 4px rgba(184,134,11,.12)}
@@ -390,6 +391,8 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .lb-nav{display:flex;justify-content:center;gap:10px}
 .lb .round{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:700 18px/1 var(--f-body);color:var(--ink)}
 .modes.four{grid-template-columns:repeat(4,1fr)}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:150;background:#1f3412;color:#fff6dc;padding:12px 18px;border-radius:999px;font:700 14.5px/1.3 var(--f-body);box-shadow:var(--shadow);transition:transform .3s;max-width:calc(100% - 32px)}
+#toast.show{transform:translate(-50%,0)}
 .hrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f2ecd9}
 .hrow b{flex:1;min-width:0}
 .hnew{display:grid;gap:8px;padding:12px;border-radius:14px;background:#f3f8e6;border:1px solid #d8e6b8}
@@ -476,13 +479,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 
   <div class="panel regwrap" id="rsvp">
       <h3>Register for the party</h3>
-      <p class="sub">Just your name and mobile. You'll get a ticket to show at the door.</p>
+      <p class="sub">Just your name and mobile. You'll check in with your mobile number at the door.</p>
       <form id="rsvpForm" novalidate>
-        <label for="r-name">Your name<input id="r-name" required autocomplete="name" placeholder="e.g. Kavitha Raman"></label>
-        <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel" placeholder="416-555-0123"><small class="note" style="font-weight:500">You'll use it to check in at the door.</small></label>
+        <label for="r-name">Your name<input id="r-name" required autocomplete="name"></label>
+        <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel"><small class="note" style="font-weight:500">You'll use it to check in at the door.</small></label>
         <details class="opt" open><summary>More (optional): email and a birthday wish</summary><div class="opt-body">
         <input type="hidden" id="r-adults" value="1"><input type="hidden" id="r-kids" value="0">
-          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email" placeholder="name@email.com"></label>
+          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email"></label>
         <div><label for="r-wish" style="margin-bottom:6px">A birthday wish for Bala (optional)</label>
           <div class="wishes" id="wishPick" aria-label="Tap a wish to use it">
             <button type="button">Happy 50th, Bala! 🎉</button>
@@ -755,6 +758,11 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
     <p class="note" id="md-msg">Guests who check in at the door get the wall on their phone. After the surprise, share this link in the guests' WhatsApp group too.</p>
   </div>
+  <div class="mode" id="notifyBox" hidden>
+    <div class="mode-h"><b>Tell me about new registrations</b><span class="note" id="n-state"></span></div>
+    <div class="addrow" style="display:grid;grid-template-columns:1fr auto auto;gap:8px"><input id="n-email" type="email" placeholder="Your email for alerts" aria-label="Email for alerts"><button class="btn sm" type="button" id="n-save">Save</button><button class="btn sm ghost" type="button" id="n-test">Send a test</button></div>
+    <p class="note" id="n-msg">Each new sign-up sends you an email with their name, mobile and wish. If the test doesn't arrive, check Spam and mark it "Not spam".</p>
+  </div>
   <div class="mode" id="helpersBox" hidden>
     <div class="mode-h"><b>Organisers and helpers</b><span class="note">Each helper gets their own private link. Remove one and only their link stops working.</span></div>
     <div class="addrow" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="h-name" placeholder="Helper's name, e.g. Kavin" aria-label="Helper's name" maxlength="60"><button class="btn sm" type="button" id="h-add">Make a link</button></div>
@@ -861,7 +869,9 @@ try{pin=localStorage.getItem("otonus-pin-"+location.pathname)||""}catch(_){}
 const savePin=p=>{pin=p;try{p?localStorage.setItem("otonus-pin-"+location.pathname,p):localStorage.removeItem("otonus-pin-"+location.pathname)}catch(_){}};
 /* organiser link: ?org=CODE signs this phone in, then the code is taken out of the address bar */
 {const oc=new URLSearchParams(location.search).get("org");if(oc&&/^[a-f0-9]{24,64}$/i.test(oc)){savePin(oc.toLowerCase());history.replaceState(null,"",location.pathname+"#desk")}}
-let me=null,helpers=[];
+let me=null,helpers=[],seenGuests=null;
+function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.textContent="✓ "+t;el.className="show";clearTimeout(el._t);el._t=setTimeout(()=>el.className="",6000)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const digits=s=>String(s).replace(/\D/g,"");
 const toMin=t=>{const[h,m]=(t||"0:0").split(":").map(Number);return h*60+m};
@@ -943,6 +953,8 @@ $("#h-add").addEventListener("click",async()=>{const n=$("#h-name").value.trim()
   const box=$("#h-new");box.innerHTML=`<div class="hnew"><b>Link for ${esc(nh.name)}. Send it now: it is shown only once.</b><code>${esc(url)}</code>
     <div class="cta"><button class="chip" type="button" id="h-copy">Copy link</button><a class="chip" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send on WhatsApp</a></div><span class="note" id="h-copied"></span></div>`;box.hidden=false;
   $("#h-copy").addEventListener("click",()=>{try{navigator.clipboard.writeText(url).then(()=>$("#h-copied").textContent="Copied.",()=>$("#h-copied").textContent="Press and hold the link to copy it.")}catch(_){$("#h-copied").textContent="Press and hold the link to copy it."}})});
+$("#n-save").addEventListener("click",async()=>{const j=await org("notify_set",{email:$("#n-email").value.trim()});$("#n-msg").textContent=j.ok?(j.notify?"✓ Saved. Tap Send a test to check it arrives.":"Alerts are off."):j.error});
+$("#n-test").addEventListener("click",async()=>{$("#n-msg").textContent="Sending...";const j=await org("notify_test",{});$("#n-msg").textContent=j.ok?"✓ Sent. Check your inbox, and Spam, in a minute.":j.error});
 $("#h-list").addEventListener("click",e=>{const b=e.target.closest("[data-hdel]");if(!b)return;twoStep(b,"Tap again to remove",()=>{org("helper_del",{id:b.dataset.hdel});$("#h-new").hidden=true})});
 async function unlock(p){
   const j=await api("desk",{pin:p});
@@ -962,15 +974,15 @@ $("#rsvpForm").addEventListener("submit",async e=>{e.preventDefault();
   btn.disabled=false;btn.textContent="Register me";
   if(!j.ok){err.textContent=j.error;err.hidden=false;return}
   saveName(nm);const g=j.guest,ok=$("#rsvpOk");ok.hidden=false;
-  ok.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ You're on the secret list, ${esc(nm.split(" ")[0])}! Be there by ${esc(fmtTime(EVENT.arrive))}. Take a screenshot of your ticket.</div>`+ticket(g,false);
-  qr($("#ok-qr"),"OTONUS-EVT|"+g.code,192);ok.scrollIntoView({behavior:"smooth",block:"center"});
+  ok.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ You're on the secret list, ${esc(nm.split(" ")[0])}! Be there by ${esc(fmtTime(EVENT.arrive))}. At the door, just check in with your mobile number.</div>`+ticket(g,false);
+  ok.scrollIntoView({behavior:"smooth",block:"center"});
 });
 function ticket(g,here){
   return `<div class="pass"><div class="pass-main"><div class="pass-head"><img src="${$("#logo").src}" alt="">${here?"Checked in":"Your party ticket"}</div>
   <h3>${esc(g.name)}</h3>
   <dl><div><dt>Ticket</dt><dd>${esc(g.code)}</dd></div><div><dt>Party</dt><dd>${g.adults+g.kids}</dd></div><div><dt>${here?"Arrived":"Arrive by"}</dt><dd>${here?fmtTime(fromMin(new Date().getHours()*60+new Date().getMinutes())):esc(fmtTime(EVENT.arrive))}</dd></div></dl>
   <div class="hide-spot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a7410" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6c0 4 6 11 6 11s6-7 6-11a6 6 0 0 0-6-6z"/><circle cx="12" cy="9" r="2"/></svg><div><b>${here?"Find your seat and stay quiet":"Park out of sight"}</b><span>${here?"Wait for the signal before you shout.":esc(EVENT.parking)}</span></div></div></div>
-  <div class="pass-side"><div class="qr" id="${here?"pass-qr":"ok-qr"}"></div><small>${esc(g.code)}</small></div></div>`;
+  </div>`;
 }
 function qr(el,text,size){if(!el)return;el.innerHTML="";if(window.QRCode)new QRCode(el,{text,width:size,height:size,colorDark:"#1f3412",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else el.innerHTML='<div class="empty">QR</div>'}
 /* wish picker: tap to fill, tap again to clear, or type your own */
@@ -997,11 +1009,13 @@ $("#signForm").addEventListener("submit",async e=>{e.preventDefault();const err=
   if(!j.ok){err.textContent=j.error;err.hidden=false;return}
   if(j.mkey)setKey(j.mkey);saveName(j.guest.name);
   $("#signForm").hidden=true;const box=$("#sPass");box.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ Checked in. Welcome!</div>`+ticket(j.guest,true)+(j.mkey?`<p class="note" style="margin-top:10px">After the surprise, tap <b>Memories</b> at the top to share your photos and wishes.</p>`:"");box.hidden=false;
-  qr($("#pass-qr"),"OTONUS-EVT|"+j.guest.code,192);
 });
 $("#sReset").addEventListener("click",()=>{$("#signForm").reset();$("#signForm").hidden=false;$("#sPass").hidden=true;$("#sFound").hidden=true;$("#sExtra").hidden=false;$("#sBtn").textContent="Check me in";match=null;$("#s-phone").focus()});
 /* organiser data */
-function load(j){if(j.me)me=j.me;if(j.helpers)helpers=j.helpers;helpersBox();guests=j.guests||[];invites=j.invites||[];mode=j.mode||mode;hasPoster=!!j.poster;Object.assign(EVENT,j.settings||{});
+function load(j){if(j.me)me=j.me;if(j.helpers)helpers=j.helpers;helpersBox();
+  if(me&&me.role==="admin"){$("#notifyBox").hidden=false;const ne=$("#n-email");if(document.activeElement!==ne)ne.value=j.notify||"";$("#n-state").textContent=j.notify?"On":"Off"}
+  if(j.guests&&seenGuests!==null&&j.guests.length>seenGuests){const nw=j.guests.slice(seenGuests).map(g=>g.name.split(" ")[0]);toast(`New registration: ${nw.slice(0,3).join(", ")}${nw.length>3?" and more":""}`)}
+  if(j.guests)seenGuests=j.guests.length;guests=j.guests||[];invites=j.invites||[];mode=j.mode||mode;hasPoster=!!j.poster;Object.assign(EVENT,j.settings||{});
   $$("#modes button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===mode));fields();desk();setupForm();statusBar()}
 async function org(a,body){const j=await api(a,Object.assign({pin},body||{}));if(j.ok){load(j);return j}
   if(j.error==="bad_pin"){orgOpen=false;savePin("");want=location.hash.slice(1)||"desk";showLock("This organiser link doesn't work any more. Ask SURESH for a new one.")}return j}

@@ -86,6 +86,19 @@ function poster_file() {
   return null;
 }
 
+// New-registration email to the organiser's own address (set on the desk, kept outside the repo).
+function notify_mail($to, $subject, $body) {
+  $headers = "From: Otonus Events <noreply@otonus.ai>\r\nReply-To: noreply@otonus.ai\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-fnoreply@otonus.ai');
+}
+function notify_new($to, $g, $total) {
+  $host = in_array($_SERVER['HTTP_HOST'] ?? '', ['events.otonus.ai', 'otonus.ai'], true) ? $_SERVER['HTTP_HOST'] : 'otonus.ai';
+  $path = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/bala-birthday/api.php'), '/');
+  $body = "New registration for the party:\n\n" . $g['name'] . "\nMobile: " . $g['phone'] . ($g['email'] !== '' ? "\nEmail: " . $g['email'] : '')
+    . ($g['wish'] !== '' ? "\nWish: " . $g['wish'] : '') . "\n\nRegistered so far: $total\nOrganiser desk: https://$host$path/#desk\n";
+  notify_mail($to, 'New registration: ' . $g['name'] . " ($total total)", $body);
+}
+
 // Organiser access: a private link with a long random code (128 bits, so guessing is hopeless).
 // The admin code is SURESH's; helper codes are made and removed from the desk. Only hashes are stored.
 function helpers_file() { return data_dir() . '/helpers.json'; }
@@ -150,9 +163,10 @@ case 'register':
     'gift' => !empty($in['gift']), 'secret' => !empty($in['secret']),
     'wish' => mb_substr(trim((string)($in['wish'] ?? '')), 0, 500), 'rsvp' => true];
   $code = strtoupper(str_in($in, 'code', 10));
-  out(with_db(function (&$db) use ($g, $code) {
+  $r = with_db(function (&$db) use ($g, $code) {
     if (!rate_ok($db)) return ['ok' => false, 'error' => 'Too many tries. Please wait a little and try again.'];
     $i = find_guest($db, 'phone', $g['phone']);
+    $isNew = $i < 0;
     if ($i < 0 && preg_match('/^BD-\d{3,4}$/', $code)) {
       $isInvite = false;
       foreach ($db['invites'] as $inv) if ($inv['code'] === $code) $isInvite = true;
@@ -166,8 +180,12 @@ case 'register':
       $db['guests'][] = $g;
       $i = count($db['guests']) - 1;
     }
-    return ['ok' => true, 'guest' => public_guest($db['guests'][$i])];
-  }));
+    $res = ['ok' => true, 'guest' => public_guest($db['guests'][$i])];
+    if ($isNew && !empty($db['notify'])) $res['_notify'] = [$db['notify'], $db['guests'][$i], count($db['guests'])];
+    return $res;
+  });
+  if (!empty($r['_notify'])) { notify_new(...$r['_notify']); unset($r['_notify']); }
+  out($r);
 
 case 'lookup':
   $phone = digits($_GET['phone'] ?? '');
@@ -223,6 +241,19 @@ $me = require_pin($in);
 
 // Helper links: only the admin can make or remove them. A new link's code is shown once and never stored.
 $newHelper = null;
+if ($a === 'notify_set' || $a === 'notify_test') {
+  if ($me['role'] !== 'admin') fail('Only the main organiser can change this.', 403);
+  if ($a === 'notify_set') {
+    $to = str_in($in, 'email', 120);
+    if ($to !== '' && !filter_var($to, FILTER_VALIDATE_EMAIL)) fail('That email does not look right.');
+    with_db(function (&$db) use ($to) { $db['notify'] = $to; });
+  } else {
+    $to = with_db(function (&$db) { return $db['notify'] ?? ''; });
+    if ($to === '') fail('Save an email first.');
+    if (!notify_mail($to, 'Test: party registration alerts work', "This is a test from your party page. New registrations will arrive like this.\n")) fail('The server could not send the email.', 500);
+  }
+  $a = 'desk';
+}
 if ($a === 'helper_add' || $a === 'helper_del') {
   if ($me['role'] !== 'admin') fail('Only the main organiser can change helper links.', 403);
   $list = helpers_list();
@@ -276,6 +307,7 @@ $res = with_db(function (&$db) use ($a, $in) {
 if (!empty($res['ok'])) {
   $res['me'] = ['role' => $me['role'], 'name' => $me['name']];
   if ($me['role'] === 'admin') {
+    $res['notify'] = with_db(function (&$db) { return $db['notify'] ?? ''; });
     $res['helpers'] = array_map(function ($o) { return ['id' => $o['id'], 'name' => $o['name'], 'created' => $o['created']]; }, helpers_list());
     if ($newHelper) $res['newHelper'] = $newHelper;
   }

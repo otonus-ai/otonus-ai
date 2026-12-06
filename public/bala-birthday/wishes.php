@@ -219,8 +219,8 @@ out(with_mem(function (&$m) use ($a, $in) {
   $list = []; $stuck = [];
   foreach (array_reverse($m['vw']) as $w) {
     if ($w['done']) $list[] = w_public($w, true);
-    elseif (!empty($w['err']) || strtotime($w['t']) < time() - 1800)
-      $stuck[] = ['name' => $w['name'], 'kind' => $w['kind'], 'fname' => $w['fname'] ?? '', 'mb' => round($w['size'] / 1048576, 1), 'pct' => $w['size'] ? (int)floor($w['got'] * 100 / $w['size']) : 0, 'why' => $w['err'] ?? '', 't' => $w['ft'] ?? $w['t']];
+    else
+      $stuck[] = ['live' => empty($w['err']) && strtotime($w['t']) > time() - 1800, 'name' => $w['name'], 'kind' => $w['kind'], 'fname' => $w['fname'] ?? '', 'mb' => round($w['size'] / 1048576, 1), 'pct' => $w['size'] ? (int)floor($w['got'] * 100 / $w['size']) : 0, 'why' => $w['err'] ?? '', 't' => $w['ft'] ?? $w['t']];
   }
   return ['ok' => true, 'wishes' => $list, 'stuck' => array_slice($stuck, 0, 20)];
 }));

@@ -176,7 +176,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wi span{color:var(--muted);font-size:14px}
 .wi span b{font:700 14px/1.3 var(--f-body);color:var(--ink)}
 .map{position:relative;min-height:260px;background:#efe6cc}
-.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mapcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:22px 16px;text-align:center;text-decoration:none;color:#1f3412;
+  background:linear-gradient(90deg,transparent 46%,rgba(255,255,255,.85) 46% 50%,transparent 50%) 0 0/120px 100%,linear-gradient(0deg,transparent 58%,rgba(255,255,255,.85) 58% 62%,transparent 62%) 0 0/100% 110px,linear-gradient(160deg,#e9efd6,#dfe8c6 50%,#efe6cc)}
+.mapcard .mpin{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(140deg,#d6404f,#8a2433);box-shadow:0 0 0 8px rgba(214,64,79,.16),0 12px 22px -10px rgba(110,26,38,.8);margin-bottom:8px}
+.mapcard b{font:800 19px/1.2 var(--f-display)}
+.mapcard small{font:500 14px/1.3 var(--f-body);color:#4c5a37}
+.mapcard em{margin-top:8px;padding:9px 18px;border-radius:999px;background:#fff;font:700 14.5px/1 var(--f-body);font-style:normal;color:#2f5a17;box-shadow:0 6px 14px -8px rgba(40,60,20,.6)}
 .more{display:grid;gap:10px;align-content:start;align-items:start;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .regwrap{margin:12px 0 0}
 /* date and time dashboard */
@@ -276,7 +281,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wpA .wsec{margin-top:18px}
 #v-wish .wshare,#v-wish #wMine{padding:0 6px}
 .bk-count{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:7px 14px;border-radius:999px;background:rgba(255,248,230,.16);border:1px solid rgba(255,226,160,.45);font:700 14.5px/1.2 var(--f-body);color:#fff3dc}
-.bk-count b{font:800 18px/1 var(--f-display);color:#ffe2a0}
+.bk-count b{font:inherit;font-weight:800;color:#fff3dc}
 .wthanks{margin-top:12px;padding:16px;border-radius:18px;background:linear-gradient(170deg,#fff7e6,#ffe8c2);border:1px solid #f0c983;text-align:center}
 .wthanks h4{margin:0 0 4px;font:800 20px/1.2 var(--f-display);color:#6e1a26}
 .wthanks p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
@@ -778,7 +783,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <div class="wi"><span class="wk">Dress code</span><span data-f="attire"></span></div>
       <div class="cta"><a class="btn sm" id="mapBtn" href="#" target="_blank" rel="noopener">📍 Open in Google Maps</a></div>
     </div>
-    <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="map mapcard" id="mapCard" target="_blank" rel="noopener" href="#"><span class="mpin" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg></span><b data-f="venue"></b><small data-f="address"></small><em>Tap for directions ›</em></a>
   </div>
   </div></details>
   <a class="wgo" href="wishes/"><i class="ico" aria-hidden="true"><svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h34v20a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z"/><path d="M5 14h38v6H5z"/><path d="M24 14v29"/><path d="M24 14c-3-6-11-8-11-3 0 3 6 3 11 3zM24 14c3-6 11-8 11-3 0 3-6 3-11 3z"/></svg></i><span><b><span data-f="bankName"></span></b><small>Add photos, videos or a voice wish for <span data-f="honoree"></span></small></span><em aria-hidden="true">›</em></a>
@@ -1234,8 +1239,8 @@ function fields(){
   {const d=dateObj(),ok=!isNaN(d);$("#w-wd").textContent=ok?d.toLocaleDateString("en-CA",{weekday:"short"}).replace(".",""):"Date";$("#w-day").textContent=ok?d.getDate():"?";$("#w-mon").textContent=ok?d.toLocaleDateString("en-CA",{month:"short"}).replace(".",""):"TBC"}
   $("#sampleChip").hidden=!!surpriseT;
   document.title=(document.body.classList.contains("wishonly")?"Birthday wishes for ":"")+hon()+(document.body.classList.contains("wishonly")?"":"'s 50th birthday");
-  const q=[EVENT.venue,EVENT.address,"ON"].filter(Boolean).join(", "),mf=$("#mapFrame"),murl="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
-  $("#mapBtn").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);if(mf.dataset.u!==murl){mf.dataset.u=murl;mf.src=murl}
+  const q=[EVENT.venue,EVENT.address,"ON"].filter(Boolean).join(", "),mc=$("#mapCard");
+  $("#mapBtn").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);mc.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(q);
   $("#wShare").href=wShareURL();
   agenda();tick();poster();mail();
 }

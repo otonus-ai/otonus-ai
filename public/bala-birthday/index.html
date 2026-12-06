@@ -640,6 +640,18 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .hnew code{font:600 12.5px/1.3 var(--f-mono);overflow-wrap:anywhere}
 .hnew .cta{gap:6px}
 .memlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mbtabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+#mdBank{min-width:0;max-width:100%}
+.mbtabs button{flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 13.5px/1 var(--f-body);color:var(--ink);cursor:pointer}
+.mbtabs button b{margin-left:4px;color:#b0621a}
+.mbtabs button[aria-pressed="true"]{background:#1f3412;border-color:#1f3412;color:#fff}.mbtabs button[aria-pressed="true"] b{color:#f3d48a}
+.mbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mbi{padding:9px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px;min-width:0}
+.mbi.off{opacity:.55}
+.mbh{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}.mbh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbh span{color:var(--muted);flex:none}
+.mbi img,.mbi video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#f3ecd9}
+.mbi audio{width:100%}
+.mbi p{margin:6px 0 0;white-space:pre-line}
 .wstuck{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff4e5;border:1px solid #f2c98a;font-size:14px}
 .wstuck>div{margin-top:4px}
 .memlink code{font:600 12.5px/1.3 var(--f-mono);background:var(--frost);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;flex:1 1 220px}
@@ -1107,6 +1119,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     </div>
     <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm" type="button" data-show>▶ Slideshow for the big screen</button><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
     <p class="note" id="md-wish"></p>
+    <div id="mdBank" hidden><div class="mbtabs" id="mbTabs" role="group" aria-label="Show by type"></div><div class="mbl" id="mbList"></div></div>
     <p class="note" id="md-msg">Guests who check in at the door get the wall on their phone. After the surprise, share this link in the guests' WhatsApp group too.</p>
   </div>
   <div class="mode" id="notifyBox" hidden>
@@ -1758,6 +1771,21 @@ $("#bookPages").addEventListener("click",e=>{const d=e.target.closest("[data-wrm
 
 /* ===== slideshow: every wish, photo and video, one after another, for the hall screen ===== */
 let shList=[],shAt=-1,shT=null,shPaused=false,shUiT=null,shLoading=false;
+/* desk: everything in the bank, by type, with counts */
+const MB_T=[["all","All"],["photo","Photos"],["video","Videos"],["voice","Voice"],["words","Written"],["doc","Documents"]];
+let mbAll=[],mbTab="all",mbSig="";
+function mbType(w){const img=w.kind==="drawing"||(w.kind==="file"&&/^image\//.test(w.mime||""));return img?"photo":w.kind==="video"?"video":w.kind==="audio"?"voice":w.kind==="file"?"doc":"words"}
+function mbSet(list){mbAll=list||[];const sig=mbAll.map(w=>w.id+(w.hidden?"h":"")).join();if(sig===mbSig)return;mbSig=sig;mbRender()}
+function mbRender(){const box=$("#mdBank");box.hidden=!mbAll.length;if(!mbAll.length)return;
+  const n=t=>t==="all"?mbAll.length:t==="words"?mbAll.filter(w=>w.text).length:mbAll.filter(w=>mbType(w)===t).length;
+  $("#mbTabs").innerHTML=MB_T.map(([k,l])=>`<button type="button" data-mb="${k}" aria-pressed="${k===mbTab}">${l} <b>${n(k)}</b></button>`).join("");
+  const pick=mbTab==="all"?mbAll:mbTab==="words"?mbAll.filter(w=>w.text):mbAll.filter(w=>mbType(w)===mbTab);
+  const tm=t=>{try{return new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(_){return""}};
+  $("#mbList").innerHTML=pick.length?pick.map(w=>{const t=mbType(w),u=shOrgURL(w.id);
+    const media=mbTab==="words"?"":t==="photo"?(/hei[cf]/.test(w.mime||"")?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open photo</a>`:`<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Photo from ${esc(w.name)}"></a>`)
+      :t==="video"?`<video controls playsinline preload="none" src="${u}"></video>`:t==="voice"?`<audio controls preload="none" src="${u}"></audio>`:t==="doc"?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open ${esc(w.fname||"document")}</a>`:"";
+    return `<div class="mbi${w.hidden?" off":""}"><div class="mbh"><b>${esc(w.name)}</b><span>${esc(tm(w.t))}${w.hidden?" · hidden":""}</span></div>${media}${w.text?`<p>${esc(w.text)}</p>`:""}</div>`}).join(""):`<p class="note">Nothing here yet.</p>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mb]");if(!b)return;mbTab=b.dataset.mb;mbRender()});
 function shOrgURL(id){return API+"?a=w_media&id="+id+"&o="+encodeURIComponent(pin)}
 function shImgURL(p){return API+"?a=m_img&p="+p+"&o="+encodeURIComponent(pin)+(keyNow()?"&k="+encodeURIComponent(keyNow()):"")}
 async function shBuild(){
@@ -1814,7 +1842,7 @@ async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk
   $$("#memModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ms===j.state));
   $("#md-link").textContent=memLink();const vis=j.posts.filter(p=>!p.hidden);
   $("#md-count").textContent=`${j.photos} photos · ${vis.length} posts · ${j.view==="closed"?"closed for guests":j.view==="open"?"open for posts":"view only"}`;
-  const w=await api("w_desk",{pin});if(w.ok){const c=k=>w.wishes.filter(x=>x.kind===k).length;$("#md-wish").innerHTML=`🎙️ <b>${w.wishes.length} ${w.wishes.length===1?"wish":"wishes"} sent before the party</b> so far (${c("audio")} voice, ${c("video")} video, ${c("text")} written, ${c("drawing")} drawings, ${c("file")} attached). Guests can't see them until the wall opens. <a href="#book">Play them in the wishes book</a>.`+((w.stuck&&w.stuck.length)?`<div class="wstuck"><b>⚠️ Not finished yet (${w.stuck.length})</b>${w.stuck.map(s=>`<div>${esc(s.name)} · ${esc(W_WORD[s.kind]||s.kind)}${s.fname?" "+esc(s.fname):""} · ${s.mb} MB · got ${s.pct}%${s.live?" · uploading now":""}${s.why?" · "+esc(s.why):""}</div>`).join("")}<span class="note">They saw an error and were asked to send again. If they don't, message them.</span></div>`:"")}$("#memTab").hidden=false}
+  const w=await api("w_desk",{pin});if(w.ok){const c=k=>w.wishes.filter(x=>x.kind===k).length;$("#md-wish").innerHTML=`🎙️ <b>${w.wishes.length} ${w.wishes.length===1?"wish":"wishes"} sent before the party</b> so far (${c("audio")} voice, ${c("video")} video, ${c("text")} written, ${c("drawing")} drawings, ${c("file")} attached). Guests can't see them until the wall opens. <a href="#book">Play them in the wishes book</a>.`;mbSet(w.wishes);$("#md-wish").innerHTML+=``+((w.stuck&&w.stuck.length)?`<div class="wstuck"><b>⚠️ Not finished yet (${w.stuck.length})</b>${w.stuck.map(s=>`<div>${esc(s.name)} · ${esc(W_WORD[s.kind]||s.kind)}${s.fname?" "+esc(s.fname):""} · ${s.mb} MB · got ${s.pct}%${s.live?" · uploading now":""}${s.why?" · "+esc(s.why):""}</div>`).join("")}<span class="note">They saw an error and were asked to send again. If they don't, message them.</span></div>`:"")}$("#memTab").hidden=false}
 setInterval(()=>{if(orgOpen&&!$("#v-desk").hidden)memDesk()},15000);
 $$("#memModes button").forEach(b=>b.addEventListener("click",async()=>{const j=await api("m_state",{pin,state:b.dataset.ms});if(j.ok){memRev=0;memDesk()}}));
 $("#md-copy").addEventListener("click",()=>{const t=memLink();if(!t)return;const done=ok=>{$("#md-msg").textContent=ok?"Link copied. Paste it in the guests' WhatsApp group after the surprise.":"Couldn't copy here. Press and hold the link to copy it."};

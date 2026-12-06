@@ -44,6 +44,15 @@ function w_can_play($in) {
 }
 
 switch ($a) {
+case 'w_count':
+  // Public: only how many people have added to the bank (no names, no content), to encourage others.
+  out(with_mem(function (&$m) {
+    $m += ['vw' => []];
+    $who = [];
+    foreach ($m['vw'] as $w) if ($w['done'] && empty($w['hidden'])) $who[strtolower(preg_replace('/\s+/', ' ', trim($w['name'])))] = 1;
+    return ['ok' => true, 'people' => count($who)];
+  }));
+
 case 'w_new':
   // Start a wish. A written one is finished here; a recording then arrives in pieces (w_chunk).
   if (!$isPost) fail('method', 405);

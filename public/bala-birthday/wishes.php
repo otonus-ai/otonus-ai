@@ -9,12 +9,12 @@ if (strpos($a, 'w_') !== 0) return;
 
 const W_MAX = 600;
 const W_TYPES = ['audio/webm' => 'webm', 'audio/ogg' => 'ogg', 'audio/mp4' => 'm4a', 'audio/x-m4a' => 'm4a', 'audio/aac' => 'aac', 'audio/mpeg' => 'mp3',
-  'audio/wav' => 'wav', 'audio/x-wav' => 'wav', 'audio/3gpp' => '3gp', 'audio/amr' => 'amr',
+  'audio/wav' => 'wav', 'audio/opus' => 'opus', 'audio/x-wav' => 'wav', 'audio/3gpp' => '3gp', 'audio/amr' => 'amr',
   'video/webm' => 'webm', 'video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/3gpp' => '3gp', 'video/x-matroska' => 'mkv'];
 // Attached notes and documents, and drawings made in the page. No HTML or SVG, so nothing can run in the browser.
 const W_DOCS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/heic' => 'heic', 'image/heif' => 'heif',
   'application/pdf' => 'pdf', 'application/msword' => 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx', 'text/plain' => 'txt'];
-const W_MB = ['audio' => 25, 'video' => 120, 'file' => 25, 'drawing' => 8];
+const W_MB = ['audio' => 25, 'video' => 250, 'file' => 25, 'drawing' => 8];
 function w_type_ok($kind, $mime) {
   if ($kind === 'drawing') return $mime === 'image/png' ? 'png' : '';
   if ($kind === 'file') return W_DOCS[$mime] ?? '';
@@ -63,7 +63,7 @@ case 'w_new':
     $ext = w_type_ok($kind, $mime);
     if ($ext === '') fail($kind === 'file' ? 'Please attach a photo, a PDF, a Word document or a text file.' : ($kind === 'drawing' ? 'The drawing could not be saved. Please try again.' : 'This recording type is not supported. Try recording again, or choose a file from your phone.'));
     if ($size < 100) fail($kind === 'file' ? 'That file is empty.' : ($kind === 'drawing' ? 'Draw something first.' : 'The recording is empty. Please record again.'));
-    if ($size > W_MB[$kind] * 1024 * 1024) fail($kind === 'video' ? 'That video is too big. Please keep it under 2 minutes.' : ($kind === 'audio' ? 'That recording is too long. Please keep it under 5 minutes.' : 'That file is too big. Please keep it under ' . W_MB[$kind] . ' MB.'));
+    if ($size > W_MB[$kind] * 1024 * 1024) fail($kind === 'video' ? 'That video is too big. Please keep it under 250 MB.' : ($kind === 'audio' ? 'That recording is too long. Please keep it under 5 minutes.' : 'That file is too big. Please keep it under ' . W_MB[$kind] . ' MB.'));
   }
   out(with_mem(function (&$m) use ($name, $from, $text, $kind, $mime, $size, $ext, $fname) {
     $m += ['vw' => []];

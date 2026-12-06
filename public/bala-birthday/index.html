@@ -190,8 +190,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .fold.big summary::after{background:var(--grad);color:#fff;width:32px;height:32px}
 .fold.reg{box-shadow:var(--shadow),0 0 0 2px #e3c46e}
 .fold.wishc{box-shadow:var(--shadow),0 0 0 2px #cfe0a8}
-.wtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0}
-@media (max-width:520px){.wtabs{grid-template-columns:repeat(6,1fr)}.wtabs button{grid-column:span 2}.wtabs button:nth-child(n+4){grid-column:span 3}}
+.wtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0}
+.wtabs .wmain{grid-column:1/-1;font-size:16px;padding:13px 6px}
+.wtabs button:not(.wmain){font-size:13px;padding:9px 4px}
+@media (max-width:520px){.wtabs{grid-template-columns:1fr 1fr}}
+.wdocp .x{flex:none}
 .wdraw{display:grid;gap:8px}
 #w-cv{width:100%;display:block;border-radius:16px;background:#fff;border:1.5px solid var(--line);touch-action:none;cursor:crosshair;box-shadow:inset 0 2px 8px -4px rgba(90,70,20,.25)}
 .wtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -547,7 +550,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <p class="lede" data-f="lede"></p>
       <div class="cta">
         <a class="btn" href="#rsvp">I'm in, register me</a>
-        <a class="btn ghost" href="#wish">🎙️ Record a wish</a>
+        <a class="btn ghost" href="#wish">💌 Send a wish</a>
         <a class="btn ghost" href="#where">📍 Location</a>
       </div>
     </div>
@@ -598,12 +601,12 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
   </div></details>
-  <details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true">🎙️</i><span>Record a wish for <span data-f="honoree"></span><small>Voice, video, writing, a drawing or a note. Kept secret until the surprise.</small></span></summary><div class="fold-body">
-    <p class="sub" style="margin:0 0 12px">Leave a voice note, a short video, a written wish, a drawing (great for kids) or attach a letter or photo. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
+  <details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true">💌</i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
+    <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can also just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
     <form id="wForm" novalidate>
       <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
         <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
-      <div class="wtabs" id="wTabs" role="group" aria-label="Type of wish"><button type="button" data-k="audio" aria-pressed="true">🎙️ Voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Video</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button><button type="button" data-k="file" aria-pressed="false">📎 Attach</button></div>
+      <div class="wtabs" id="wTabs" role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
       <div class="wrec" id="wRec">
         <div class="wstage" id="wStage">
           <video id="w-live" playsinline muted hidden></video>
@@ -613,7 +616,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <div class="wtime" id="wTime" aria-live="polite">Tap Start, then speak</div>
         </div>
         <div class="wctl"><button type="button" class="btn" id="wStart">● Start recording</button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
-        <p class="note wfile">Recording not working? <span class="pick chip">Choose a file from your phone<input type="file" id="w-file" aria-label="Choose a recording from your phone"></span></p>
+        <p class="note wfile">Already have a video or voice note? Use <a href="#" id="wToPick">From my phone</a>.</p>
       </div>
       <div class="wdraw" id="wDraw" hidden>
         <canvas id="w-cv" aria-label="Drawing area. Draw with your finger."></canvas>
@@ -622,9 +625,9 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         </div><div class="wsz" id="wSz" role="group" aria-label="Brush size"><button type="button" data-s="4" aria-pressed="false" aria-label="Thin"><i style="width:5px;height:5px"></i></button><button type="button" data-s="9" aria-pressed="true" aria-label="Medium"><i style="width:9px;height:9px"></i></button><button type="button" data-s="18" aria-pressed="false" aria-label="Thick"><i style="width:15px;height:15px"></i></button></div>
         <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
       </div>
-      <div class="wdoc" id="wDoc" hidden>
-        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📎</span><b>Attach a photo, letter, card or document</b><span class="note">A photo of a handwritten note, a PDF or a Word file. Up to 25 MB.</span>
-          <span class="pick btn sm">Choose a file<input type="file" id="w-doc" accept="image/*,.pdf,.doc,.docx,.txt,application/pdf" aria-label="Choose a file to attach"></span></div>
+      <div class="wdoc" id="wDoc">
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Send videos, voice notes, photos or a letter from your phone</b><span class="note">Pick from your gallery or files. You can choose more than one. Videos up to 250 MB, other files up to 25 MB.</span>
+          <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt,.m4a,.mp3,.aac,.opus,.amr,.mov,.heic" aria-label="Choose files from your phone"></span></div>
         <div id="wDocPrev"></div>
       </div>
       <label for="w-text" id="wTextL">Add a short note (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
@@ -1326,11 +1329,13 @@ function wReset(){clearInterval(wTick);if(wRec&&wRec.state!=="inactive"){wRec.on
   ["#w-play","#w-aplay"].forEach(q=>{const m=$(q);m.pause&&m.pause();m.removeAttribute("src");m.hidden=true});
   const st=$("#wStage");st.classList.remove("on","vid");$("#wMic").hidden=wKind!=="audio";
   $("#wTime").textContent=wKind==="video"?"Tap Start, then smile and talk":"Tap Start, then speak";$("#wTime").hidden=false;
-  $("#wStart").hidden=false;$("#wStop").hidden=true;$("#wAgain").hidden=true;$("#w-file").value="";$("#w-doc").value="";$("#wDocPrev").innerHTML="";wName="";wErr("")}
+  $("#wStart").hidden=false;$("#wStop").hidden=true;$("#wAgain").hidden=true;wName="";wErr("")}
 function wSetKind(k){wKind=k;$$("#wTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
-  $("#wRec").hidden=k!=="audio"&&k!=="video";$("#wDraw").hidden=k!=="drawing";$("#wDoc").hidden=k!=="file";if(k==="drawing")requestAnimationFrame(cvSize);
-  $("#wTextL").firstChild.textContent=k==="text"?"Your wish":"Add a short note (optional)";
-  $("#w-file").accept=k==="video"?"video/*":"audio/*";wReset()}
+  $("#wRec").hidden=k!=="audio"&&k!=="video";$("#wDraw").hidden=k!=="drawing";$("#wDoc").hidden=k!=="pick";if(k==="drawing")requestAnimationFrame(cvSize);
+  $("#wTextL").firstChild.textContent=k==="text"?"Your wish":"Add a short note (optional)";$("#wSend").textContent=wSendLabel();
+  wReset()}
+$("#wToPick").addEventListener("click",e=>{e.preventDefault();wSetKind("pick")});
+function wSendLabel(){return wKind==="pick"&&wPicked.length>1?`Send my ${wPicked.length} files`:"Send my wish"}
 $("#wTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!wSending)wSetKind(b.dataset.k)});
 $("#wStart").addEventListener("click",async()=>{wErr("");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){wErr("This browser can't record here. Open the link in Chrome or Safari, or choose a file from your phone below.");return}
@@ -1351,23 +1356,25 @@ function wShowBlob(){const url=URL.createObjectURL(wBlob),isV=wBase(wBlob.type).
   const pl=$(isV?"#w-play":"#w-aplay");pl.src=url;pl.hidden=false;$("#wStage").classList.toggle("vid",isV);$("#wMic").hidden=true;
   $("#wTime").textContent="✓ Recorded"+(wBlob.size?" · "+(wBlob.size>1048576?(wBlob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(wBlob.size/1024))+" KB"):"")+". Play it back, then tap Send.";$("#wTime").hidden=isV;
   $("#wStart").hidden=true;$("#wStop").hidden=true;$("#wAgain").hidden=false}
-const W_EXT={webm:"",m4a:"audio/mp4",mp3:"audio/mpeg",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",amr:"audio/amr",mp4:"video/mp4",mov:"video/quicktime","3gp":"",mkv:"video/x-matroska"};
-$("#w-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;wReset();
-  let type=wBase(f.type);const ext=(f.name.split(".").pop()||"").toLowerCase();
-  if(!type)type=ext==="webm"||ext==="3gp"?wKind+"/"+ext.replace("3gp","3gpp"):(W_EXT[ext]||"");
-  if(type==="video/mp4"&&wKind==="audio")type="audio/mp4";
-  if(!type.startsWith(wKind+"/")){wErr(wKind==="video"?"That doesn't look like a video. Choose a video file.":"That doesn't look like a voice recording. Choose an audio file.");return}
-  wBlob=new Blob([f],{type});wName=f.name;wShowBlob()});
 const W_ICON={audio:"🎙️",video:"🎥",text:"✍️",drawing:"🎨",file:"📎"},W_WORD={audio:"voice",video:"video",text:"written",drawing:"drawing",file:"attachment"};
 /* attach a note or document */
-const W_DOCEXT={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif"};
-$("#w-doc").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];wBlob=null;wName="";$("#wDocPrev").innerHTML="";wErr("");if(!f)return;
-  const ext=(f.name.split(".").pop()||"").toLowerCase();let type=wBase(f.type);if(!Object.values(W_DOCEXT).includes(type))type=W_DOCEXT[ext]||"";
-  if(!type){wErr("Please attach a photo, a PDF, a Word document or a text file.");e.target.value="";return}
-  if(f.size>25*1048576){wErr("That file is too big. Please keep it under 25 MB.");e.target.value="";return}
-  wBlob=new Blob([f],{type});wName=f.name;const sz=f.size>1048576?(f.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f.size/1024))+" KB";
-  const showImg=type.startsWith("image/")&&!/hei[cf]/.test(type);
-  $("#wDocPrev").innerHTML=`<div class="wdocp">${showImg?`<img alt="" src="${URL.createObjectURL(f)}">`:'<span style="font-size:28px">📄</span>'}<b>${esc(f.name)}</b><span class="note">${sz}</span></div>`});
+const W_DOCEXT={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif",
+  mp4:"video/mp4",mov:"video/quicktime",m4v:"video/mp4",webm:"video/webm","3gp":"video/3gpp",mkv:"video/x-matroska",m4a:"audio/mp4",mp3:"audio/mpeg",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",amr:"audio/amr"};
+const W_OKTYPES=new Set(Object.values(W_DOCEXT).concat(["audio/webm","audio/x-m4a","audio/x-wav","audio/3gpp"]));
+let wPicked=[];
+function wFileInfo(f){const ext=(f.name.split(".").pop()||"").toLowerCase();let type=wBase(f.type);
+  if(type==="audio/m4a")type="audio/mp4";if(type==="audio/opus")type="audio/ogg";
+  if(!W_OKTYPES.has(type))type=W_DOCEXT[ext]||"";
+  if(type==="video/mp4"&&ext==="m4a")type="audio/mp4";
+  const kind=type.startsWith("video/")?"video":type.startsWith("audio/")?"audio":type?"file":"";
+  const max=(kind==="video"?250:25)*1048576;
+  return{f,type,kind,err:!type?"This kind of file can't be sent. Choose a video, voice note, photo, PDF or Word file.":f.size>max?`Too big. Please keep ${kind==="video"?"videos under 250 MB":"files under 25 MB"}.`:f.size<100?"This file is empty.":""}}
+const wSz=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+function wPickRender(){$("#wDocPrev").innerHTML=wPicked.map((x,i)=>{const img=x.type.startsWith("image/")&&!/hei[cf]/.test(x.type);
+    return `<div class="wdocp">${img?`<img alt="" src="${x.url||(x.url=URL.createObjectURL(x.f))}">`:`<span style="font-size:28px">${x.kind==="video"?"🎥":x.kind==="audio"?"🎙️":"📄"}</span>`}<b>${esc(x.f.name)}${x.err?`<br><span class="err" style="font-size:12.5px">${esc(x.err)}</span>`:""}</b><span class="note">${wSz(x.f.size)}</span><button type="button" class="chip x" data-wun="${i}" aria-label="Remove ${esc(x.f.name)}">✕</button></div>`}).join("");
+  $("#wSend").textContent=wSendLabel()}
+$("#w-doc").addEventListener("change",e=>{wErr("");[...(e.target.files||[])].slice(0,10).forEach(f=>wPicked.push(wFileInfo(f)));wPicked=wPicked.slice(0,10);e.target.value="";wPickRender()});
+$("#wDocPrev").addEventListener("click",e=>{const b=e.target.closest("[data-wun]");if(!b)return;wPicked.splice(+b.dataset.wun,1);wPickRender()});
 /* draw a wish: strokes are kept as points from 0 to 1, so the picture redraws at any size */
 const wcv=$("#w-cv");let wInk="#1f3412",wSize=9,wErasing=false,wStrokes=[],wCur=null;
 function paint(ctx,w,h){ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.lineCap="round";ctx.lineJoin="round";
@@ -1394,33 +1401,41 @@ function wMineRender(){const l=wMineList();$("#wMine").innerHTML=l.length?`<div 
 $("#wMine").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(!b)return;twoStep(b,"Tap again to remove",async()=>{const w=wMineList().find(x=>x.id===b.dataset.wdel);if(!w)return;
   const j=await api("w_del",{id:w.id,tok:w.tok});if(j.ok){lsSet(WMINE,wMineList().filter(x=>x.id!==w.id));wMineRender()}else wErr(j.error)})});
 function wProg(f,t){const p=$("#wProg");p.hidden=f===null;if(f===null)return;p.querySelector("i").style.width=Math.round(f*100)+"%";p.querySelector("span").textContent=t}
+async function wUpload(kind,blob,fname,meta,label){
+  const j=await api("w_new",{...meta,kind,mime:blob?blob.type:"",size:blob?blob.size:0,fname});
+  if(!j.ok)throw new Error((label?label+": ":"")+j.error);
+  if(blob){const n=Math.max(1,Math.ceil(blob.size/W_CHUNK));
+    for(let i=0;i<n;){wProg(i/n,`${label?label+" · ":""}Uploading ${Math.round(i/n*100)}%`);
+      const fd=new FormData();fd.append("id",j.id);fd.append("tok",j.tok);fd.append("i",i);if(i===n-1)fd.append("last","1");fd.append("c",blob.slice(i*W_CHUNK,(i+1)*W_CHUNK),"part");
+      let r=null;for(let t=0;t<4&&!(r&&r.ok);t++){if(t)await new Promise(z=>setTimeout(z,1500*t));r=await api("w_chunk",fd);if(r&&r.error==="restart"&&typeof r.next==="number")break}
+      if(r&&r.ok){i=typeof r.next==="number"?r.next:i+1;continue}
+      if(r&&r.error==="restart"&&typeof r.next==="number"){i=r.next;continue}
+      throw new Error((label?label+": ":"")+((r&&r.error)||"The upload stopped. Check your connection and tap Send again."))}
+    wProg(1,(label?label+" · ":"")+"Uploaded 100%")}
+  lsSet(WMINE,[{id:j.id,tok:j.tok,kind,name:meta.name},...wMineList()].slice(0,30));wMineRender();return j}
 $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)return;wErr("");
   const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=$("#w-text").value.trim();
   if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}
   if(wKind==="text"&&!text){wErr("Write your wish first.");return}
+  if(wKind==="pick"){if(!wPicked.length){wErr("Choose a video, voice note, photo or file from your phone first.");return}
+    if(wPicked.some(x=>x.err)){wErr("Remove the files marked in red, then tap Send.");return}}
   if(wKind==="drawing"){if(!wStrokes.length){wErr("Draw something first.");return}wBlob=await cvBlob()}
-  if(wKind==="file"&&!wBlob){wErr("Choose a file to attach first.");return}
-  if(wKind!=="text"&&!wBlob){wErr(wRec&&wRec.state==="recording"?"Tap Stop first, then Send.":"Record your "+(wKind==="video"?"video":"voice note")+" first, or choose a file.");return}
+  if((wKind==="audio"||wKind==="video")&&!wBlob){wErr(wRec&&wRec.state==="recording"?"Tap Stop first, then Send.":"Record your "+(wKind==="video"?"video":"voice note")+" first.");return}
   wSending=true;const btn=$("#wSend");btn.disabled=true;btn.textContent="Sending...";
+  const meta={name,from,text,website:$("#w-web").value};let sent=0;
   try{
-    const j=await api("w_new",{name,from,text,kind:wKind,mime:wBlob?wBlob.type:"",size:wBlob?wBlob.size:0,fname:wName,website:$("#w-web").value});
-    if(!j.ok)throw new Error(j.error);
-    if(wKind!=="text"){const n=Math.max(1,Math.ceil(wBlob.size/W_CHUNK));
-      for(let i=0;i<n;){wProg(i/n,`Uploading ${Math.round(i/n*100)}%`);
-        const fd=new FormData();fd.append("id",j.id);fd.append("tok",j.tok);fd.append("i",i);if(i===n-1)fd.append("last","1");fd.append("c",wBlob.slice(i*W_CHUNK,(i+1)*W_CHUNK),"part");
-        let r=null;for(let t=0;t<4&&!(r&&r.ok);t++){if(t)await new Promise(z=>setTimeout(z,1500*t));r=await api("w_chunk",fd);if(r&&r.error==="restart"&&typeof r.next==="number")break}
-        if(r&&r.ok){i=typeof r.next==="number"?r.next:i+1;continue}
-        if(r&&r.error==="restart"&&typeof r.next==="number"){i=r.next;continue}
-        throw new Error((r&&r.error)||"The upload stopped. Check your connection and tap Send again.")}
-      wProg(1,"Uploaded 100%")}
-    saveName(name);lsSet(WMINE,[{id:j.id,tok:j.tok,kind:wKind,name},...wMineList()].slice(0,20));wMineRender();
-    $("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
+    if(wKind==="pick"){const list=wPicked.slice();
+      for(let k=0;k<list.length;k++){const x=list[k];
+        await wUpload(x.kind,new Blob([x.f],{type:x.type}),x.f.name,{...meta,text:k===0?text:""},list.length>1?`File ${k+1} of ${list.length}`:"");
+        sent++;wPicked.splice(wPicked.indexOf(x),1);wPickRender()}}
+    else{await wUpload(wKind,wKind==="text"?null:wBlob,wName,meta,"");sent=1}
+    saveName(name);$("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
     $("#wTime").hidden=false;$("#wTime").textContent="";
-    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! Your wish is saved and stays secret until the surprise.`;
+    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! ${sent>1?`All ${sent} files are saved and stay`:"Your wish is saved and stays"} secret until the surprise.`;
     $("#wForm").after(ok);setTimeout(()=>ok.remove(),9000);ok.scrollIntoView({behavior:"smooth",block:"center"})
-  }catch(err){wProg(null);wErr(err.message||"Couldn't send it. Please try again.")}
-  finally{wSending=false;btn.disabled=false;btn.textContent="Send my wish"}});
-{const nm=lsGet(MNAME,"");if(nm)$("#w-name").value=nm;wSetKind("audio");wMineRender()}
+  }catch(err){wProg(null);wErr((sent?`${sent} sent. `:"")+(err.message||"Couldn't send it. Please try again."))}
+  finally{wSending=false;btn.disabled=false;btn.textContent=wSendLabel()}});
+{const nm=lsGet(MNAME,"");if(nm)$("#w-name").value=nm;wSetKind("pick");wMineRender()}
 /* wishes book: every wish (from registration and the wall) under the guest's name, with their photos */
 async function loadBook(){
   const [j,wl]=await Promise.all([orgOpen?api("m_book",{pin}):api("m_book",null,"&k="+encodeURIComponent(mkey)),orgOpen?api("w_list",{pin}):api("w_list",null,"&k="+encodeURIComponent(mkey))]);

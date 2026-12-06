@@ -301,6 +301,13 @@ body.wishonly .brand{pointer-events:none}
 .wishlink{display:flex;gap:10px;align-items:center;padding:11px 13px;border-radius:14px;background:linear-gradient(100deg,#fff6dc,#fdeccc);border:1px solid #ecd59a;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
 .wishlink>span:first-child{font-size:22px}
 #wishSlot{display:none}
+.nudge{display:flex;align-items:center;gap:12px;margin-top:12px;padding:13px 15px;border-radius:18px;text-decoration:none;color:#fff;
+  background:linear-gradient(150deg,#6e1a26,#8a2433 40%,#c9620f 85%,#f0a21a);box-shadow:0 16px 30px -18px rgba(94,20,32,.9)}
+.nudge .ni{font-size:26px;flex:none}
+.nudge b{display:block;font:800 17px/1.2 var(--f-display);color:#fff4d6}
+.nudge small{display:block;margin-top:3px;font:500 13.5px/1.35 var(--f-body);color:#ffe9c4}
+.nudge em{margin-left:auto;font:700 28px/1 var(--f-body);font-style:normal;color:#ffe2a0}
+.nudge.big{padding:18px 16px}.nudge.big b{font-size:20px}.nudge.big .ni{font-size:34px}
 .wgo{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#fff;scroll-margin-top:76px;
   background:radial-gradient(90% 90% at 90% 0,rgba(255,214,120,.5),transparent 60%),linear-gradient(150deg,#6e1a26,#8a2433 40%,#c9620f 85%,#f0a21a);box-shadow:0 16px 30px -18px rgba(94,20,32,.9)}
 .wgo .ico{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,#f5c04a,#e8891a 60%,#c9620f);box-shadow:inset 0 0 0 1.5px rgba(255,240,200,.6)}
@@ -1328,9 +1335,11 @@ $("#rsvpForm").addEventListener("submit",async e=>{e.preventDefault();
   btn.disabled=false;btn.textContent="Register me";
   if(!j.ok){err.textContent=j.error;err.hidden=false;return}
   saveName(nm);const g=j.guest,ok=$("#rsvpOk");ok.hidden=false;
-  ok.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ You're on the secret list, ${esc(nm.split(" ")[0])}! Be there by ${esc(fmtTime(EVENT.arrive))}. At the door, just check in with your mobile number.</div>`+ticket(g,false);
+  ok.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ You're on the secret list, ${esc(nm.split(" ")[0])}! Be there by ${esc(fmtTime(EVENT.arrive))}. At the door, just check in with your mobile number.</div>`+ticket(g,false)+bankNudge(false);
   ok.scrollIntoView({behavior:"smooth",block:"center"});
 });
+/* after check-in or registering: one warm line and one button to the bank, where tonight's photos and videos go */
+function bankNudge(here){return `<a class="nudge${here?" big":""}" href="wishes/"><span class="ni" aria-hidden="true">📸</span><span><b>${here?"Capture the moments tonight!":"Have photos or a wish for "+esc(hon())+"?"}</b><small>${here?"Add your photos and videos to "+esc(hon())+"'s Wishes &amp; Memories Bank. We'll share them all in the slideshow.":"Add them to the Wishes &amp; Memories Bank, any time before or during the party."}</small></span><em aria-hidden="true">›</em></a>`}
 function ticket(g,here){
   return `<div class="pass"><div class="pass-main"><div class="pass-head"><img src="${$("#logo").src}" alt="">${here?"Checked in":"Your party ticket"}</div>
   <h3>${esc(g.name)}</h3>
@@ -1362,7 +1371,7 @@ $("#signForm").addEventListener("submit",async e=>{e.preventDefault();const err=
   $("#sBtn").disabled=false;
   if(!j.ok){err.textContent=j.error;err.hidden=false;return}
   if(j.mkey)setKey(j.mkey);saveName(j.guest.name);
-  $("#signForm").hidden=true;const box=$("#sPass");box.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ Checked in. Welcome!</div>`+ticket(j.guest,true)+(j.mkey?`<p class="note" style="margin-top:10px">After the surprise, tap <b>Memories</b> at the top to share your photos and wishes.</p>`:"");box.hidden=false;
+  $("#signForm").hidden=true;const box=$("#sPass");box.innerHTML=`<div class="okmsg" style="margin-bottom:10px">✓ Checked in. Welcome!</div>`+ticket(j.guest,true)+bankNudge(true);box.hidden=false;
 });
 $("#sReset").addEventListener("click",()=>{$("#signForm").reset();$("#signForm").hidden=false;$("#sPass").hidden=true;$("#sFound").hidden=true;$("#sExtra").hidden=false;$("#sBtn").textContent="Check me in";match=null;$("#s-phone").focus()});
 /* organiser data */

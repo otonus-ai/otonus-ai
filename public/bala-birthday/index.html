@@ -189,6 +189,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .fold.big summary .ico{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:21px;background:linear-gradient(150deg,#fff6d8,#f0dc9c);box-shadow:inset 0 0 0 1px #e3c46e}
 .fold.big summary::after{background:var(--grad);color:#fff;width:32px;height:32px}
 .fold.reg{box-shadow:var(--shadow),0 0 0 2px #e3c46e}
+.wish-top{text-align:center;padding:22px 18px 18px;border-radius:26px;background:radial-gradient(120% 120% at 100% 0,rgba(255,226,140,.45),transparent 55%),linear-gradient(170deg,#fffdf6,#f6edd3);box-shadow:var(--shadow);border:1px solid #fff}
+.wish-top .hello{margin:0}
+.wish-top h1{font-size:clamp(34px,7vw,48px);margin:2px 0 8px}
+.wish-top p:last-child{color:var(--muted);margin:0 auto;max-width:520px;font-size:15.5px}
+#v-wish{max-width:760px}
+#v-wish .fold.wishc>summary{display:none}
+#v-wish .fold.wishc>.fold-body{padding-top:16px}
+#v-wish .fold.wishc .sub{display:none}
+body.wishonly .tabs{display:none}
+body.wishonly .brand{pointer-events:none}
 .fold.wishc{box-shadow:var(--shadow),0 0 0 2px #cfe0a8}
 .wtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0}
 .wtabs .wmain{grid-column:1/-1;font-size:16px;padding:13px 6px}
@@ -550,7 +560,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <p class="lede" data-f="lede"></p>
       <div class="cta">
         <a class="btn" href="#rsvp">I'm in, register me</a>
-        <a class="btn ghost" href="#wish">💌 Send a wish</a>
+        <a class="btn ghost" href="#send">💌 Send a wish</a>
         <a class="btn ghost" href="#where">📍 Location</a>
       </div>
     </div>
@@ -601,7 +611,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
   </div></details>
-  <details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true">💌</i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
+  <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true">💌</i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
     <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can also just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
     <form id="wForm" novalidate>
       <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
@@ -638,7 +648,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     </form>
     <div id="wMine"></div>
     <div class="wshare"><span>Know someone who should send one? Share this page with them.</span><a class="chip" id="wShare" href="#" target="_blank" rel="noopener" style="text-decoration:none">Share on WhatsApp</a></div>
-  </div></details>
+  </div></details></div>
   <div class="more">
       <details class="fold"><summary><span>How the night works<small>Register, come in, take a seat</small></span></summary><div class="fold-body">
         <ul class="feature-list">
@@ -846,6 +856,16 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   </div>
 </section>
 
+<!-- WISHES ONLY: the link to share with anyone, no party details -->
+<section class="view wrap" id="v-wish" hidden>
+  <div class="wish-top">
+    <p class="hello">Birthday wishes for</p>
+    <h1><span class="grad"><span data-f="honoree"></span>'s <span data-f="ageTh"></span></span></h1>
+    <p>Send a video, a voice note, a photo or a few words. Please sign it with your name. Every wish is kept private and given to <span data-f="honoree"></span> on his birthday.</p>
+  </div>
+  <div id="wishHome"></div>
+</section>
+
 <!-- DESK -->
 <section class="view wrap" id="v-desk" hidden>
   <div class="sechead" style="margin-top:4px"><h2>Organiser desk</h2><span class="note">Private, organisers only · <span id="meLine"></span> · updates every 15 seconds <button class="chip" type="button" id="lockOut">Sign out</button></span></div>
@@ -1018,7 +1038,7 @@ function fields(){
   $("#boardDate").textContent=dateLong().toUpperCase();
   {const d=dateObj(),ok=!isNaN(d);$("#w-wd").textContent=ok?d.toLocaleDateString("en-CA",{weekday:"short"}).replace(".",""):"Date";$("#w-day").textContent=ok?d.getDate():"?";$("#w-mon").textContent=ok?d.toLocaleDateString("en-CA",{month:"short"}).replace(".",""):"TBC"}
   $("#sampleChip").hidden=!!surpriseT;
-  document.title="Surprise party for "+hon();
+  document.title=(document.body.classList.contains("wishonly")?"Birthday wishes for ":"Surprise party for ")+hon();
   const q=[EVENT.venue,EVENT.address,"ON"].filter(Boolean).join(", "),mf=$("#mapFrame"),murl="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
   $("#mapBtn").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);if(mf.dataset.u!==murl){mf.dataset.u=murl;mf.src=murl}
   $("#wShare").href="https://wa.me/?text="+encodeURIComponent(`We're collecting secret birthday wishes for ${hon()}'s ${ageTh()||""} birthday. Record a short voice or video message here. It stays secret until the surprise: ${BASE}#wish`.replace("  "," "));
@@ -1039,17 +1059,22 @@ function agenda(){
 }
 function showPoster(){if(!hasPoster)return;const img=$("#posterImg");img.src=API+"?a=poster&t="+Date.now();img.hidden=false;$("#icard").hidden=true}
 /* routing: guests see Invite and Check in; organiser views need the PIN */
-const VIEWS=["event","signin","memories","book","email","poster","desk","setup"],ORG=["email","poster","desk","setup"];
+const VIEWS=["event","wish","signin","memories","book","email","poster","desk","setup"],ORG=["email","poster","desk","setup"];
 let orgOpen=false,want="desk";
-document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#wish"]');if(!a)return;const id=a.getAttribute("href").slice(1);
-  if(location.hash==="#"+id){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#send"]');if(!a)return;const h=a.getAttribute("href").slice(1),id=h==="send"?"wish":h;
+  if(location.hash==="#"+h){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
 function route(){
-  let v=location.hash.slice(1);
-  if(v==="where"||v==="rsvp"||v==="wish"){show("event");$("#"+v).open=true;setTimeout(()=>$("#"+v).scrollIntoView({behavior:"smooth",block:"start"}),30);return}
+  let v=location.hash.slice(1);wishOnly(v==="wish");
+  if(v==="wish"){show("wish");$("#wish").open=true;window.scrollTo(0,0);return}
+  if(v==="send")v="wish-in";
+  if(v==="where"||v==="rsvp"||v==="wish-in"){const id=v==="wish-in"?"wish":v;show("event");$("#"+id).open=true;setTimeout(()=>$("#"+id).scrollIntoView({behavior:"smooth",block:"start"}),30);return}
   if(!VIEWS.includes(v))v="event";
   if(ORG.includes(v)&&!orgOpen){want=v;showLock();return}
   show(v);window.scrollTo(0,0);
 }
+/* the #wish link shows only the wishes card: no venue, time or guest pages */
+function wishOnly(on){document.body.classList.toggle("wishonly",on);const w=$("#wish"),to=on?$("#wishHome"):$("#wishSlot");if(w.parentNode!==to)to.appendChild(w);
+  document.title=on?"Birthday wishes for "+hon():"Surprise party for "+hon()}
 function show(v){
   $("#v-lock").hidden=true;VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);
   $$(".tabs a").forEach(a=>{a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
@@ -1431,7 +1456,7 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
     else{await wUpload(wKind,wKind==="text"?null:wBlob,wName,meta,"");sent=1}
     saveName(name);$("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
     $("#wTime").hidden=false;$("#wTime").textContent="";
-    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! ${sent>1?`All ${sent} files are saved and stay`:"Your wish is saved and stays"} secret until the surprise.`;
+    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! ${sent>1?`All ${sent} files are saved`:"Your wish is saved"}. We'll give ${sent>1?"them":"it"} to ${hon()} at his party.`;
     $("#wForm").after(ok);setTimeout(()=>ok.remove(),9000);ok.scrollIntoView({behavior:"smooth",block:"center"})
   }catch(err){wProg(null);wErr((sent?`${sent} sent. `:"")+(err.message||"Couldn't send it. Please try again."))}
   finally{wSending=false;btn.disabled=false;btn.textContent=wSendLabel()}});

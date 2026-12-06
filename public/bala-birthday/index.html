@@ -586,6 +586,35 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 #wSend{background:linear-gradient(100deg,#8a2433,#c9620f 55%,#f0a21a);box-shadow:0 12px 26px -12px rgba(160,60,15,.85)}
 .wshare .chip{border-color:#ecd3b8;color:#6e1a26}
 #v-wish .wmem{display:none}
+
+/* slideshow on the big screen */
+#show{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(80% 70% at 85% 0,rgba(240,162,26,.28),transparent 60%),radial-gradient(70% 60% at 0 100%,rgba(123,63,176,.3),transparent 60%),linear-gradient(155deg,#2a070d,#4a0f19 55%,#2a1205);color:#fff;overflow:hidden;cursor:none}
+#show.ui{cursor:default}
+.sh-stage,.sh-slide{position:absolute;inset:0}
+.sh-slide{display:grid;place-items:center;opacity:0;transition:opacity .7s ease}
+.sh-slide.on{opacity:1}
+.sh-slide .bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(36px) brightness(.45) saturate(1.2)}
+.sh-slide img.main,.sh-slide video{position:relative;max-width:94vw;max-height:84vh;object-fit:contain;border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.sh-text{position:relative;max-width:min(1100px,88vw);text-align:center;padding:5vh 5vw;border-radius:32px;background:linear-gradient(160deg,rgba(255,248,230,.97),rgba(255,231,176,.95));color:#4a0f19;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.sh-text q{display:block;font:600 clamp(26px,4.2vw,64px)/1.3 var(--f-display);quotes:"“" "”"}
+.sh-text .who{display:block;margin-top:3vh;font:400 clamp(28px,3.6vw,56px)/1 var(--f-script);color:#c9620f}
+.sh-title{position:relative;text-align:center}
+.sh-title .ev{font:400 clamp(40px,6vw,96px)/1.1 var(--f-script);color:#ffe7b0}
+.sh-title h2{font:800 clamp(44px,7vw,120px)/1.02 var(--f-display);margin:1vh 0 2vh;background:linear-gradient(180deg,#fff,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh-title p{font:500 clamp(18px,2vw,30px)/1.3 var(--f-body);color:#ffe9c4;margin:0}
+.sh-audio{position:relative;text-align:center}
+.sh-audio .mic{font-size:clamp(70px,10vw,150px)}
+.sh-cap{position:absolute;left:4vw;bottom:5vh;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 14px rgba(0,0,0,.8);pointer-events:none;transition:opacity .5s}
+.sh-cap b{font:700 clamp(26px,3vw,48px)/1.1 var(--f-display);color:#ffe2a0}
+.sh-cap span{font:500 clamp(16px,1.6vw,26px)/1.2 var(--f-body);color:#fff3dc}
+.sh-cap:empty,.sh-cap.off{opacity:0}
+.sh-bar{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:999px;background:rgba(20,5,8,.72);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s;font:600 14px/1 var(--f-body)}
+#show.ui .sh-bar{opacity:1}
+.sh-bar button,.sh-mus{border:0;border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.12);color:#fff;font:inherit;cursor:pointer;position:relative;overflow:hidden}
+.sh-mus input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sh-mus{display:inline-flex;gap:6px;align-items:center}
+.sh-slide video{width:94vw;height:84vh;background:#000}
+#shPos{color:#f3dcb0;padding:0 6px}
 </style>
 </head>
 <body>
@@ -923,7 +952,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <p class="hello">With love, from all of us</p>
       <h2>Birthday wishes for <span class="grad" data-f="honoree"></span></h2>
       <p id="bookSub">Every wish, under each guest's name, with their photos from the night.</p>
-      <div class="cta"><button class="btn sm" type="button" id="bookPrint">Print or save as PDF</button><a class="btn sm ghost" href="#memories">Back to memories</a></div>
+      <div class="cta"><button class="btn sm" type="button" data-show hidden id="bookShow">▶ Slideshow</button><button class="btn sm" type="button" id="bookPrint">Print or save as PDF</button><a class="btn sm ghost" href="#memories">Back to memories</a></div>
     </div>
     <div class="panel mem-closed" id="bookClosed" hidden><div class="big" aria-hidden="true">💌</div><h3>The wishes book opens after the surprise</h3><p class="sub">Come back once the party has started.</p></div>
     <div class="pages" id="bookPages"></div>
@@ -969,7 +998,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <button type="button" data-ms="archive" aria-pressed="false">Archive<small>View only, kept as the event album</small></button>
       <button type="button" data-ms="off" aria-pressed="false">Closed<small>Guests can't see it</small></button>
     </div>
-    <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
+    <div class="memlink"><code id="md-link">Loading...</code><button class="chip" type="button" id="md-copy">Copy link</button><a class="chip" href="#memories" style="text-decoration:none">Open wall</a><a class="chip" href="#book" style="text-decoration:none">Wishes book</a><button class="btn sm" type="button" data-show>▶ Slideshow for the big screen</button><button class="btn sm ghost" type="button" id="md-zip">Download everything (.zip)</button></div>
     <p class="note" id="md-wish"></p>
     <p class="note" id="md-msg">Guests who check in at the door get the wall on their phone. After the surprise, share this link in the guests' WhatsApp group too.</p>
   </div>
@@ -1059,6 +1088,18 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 </main>
 
 <footer><div class="wrap"><span><img class="lg" alt="">Powered by <b>Otonus Events</b> · Integrate. Automate. Evolve.</span><span>Questions: 437-535-3926</span></div></footer>
+
+<!-- SLIDESHOW: organisers play every wish, photo and video on the hall screen -->
+<div id="show" hidden role="dialog" aria-label="Slideshow">
+  <div class="sh-stage" id="shStage"></div>
+  <div class="sh-cap" id="shCap"><b id="shName"></b><span id="shFrom"></span></div>
+  <div class="sh-bar" id="shBar">
+    <button type="button" id="shPrev" aria-label="Previous">⏮</button><button type="button" id="shPlay" aria-label="Pause">⏸</button><button type="button" id="shNext" aria-label="Next">⏭</button>
+    <label class="sh-mus">🎵 <span id="shMusL">Add music</span><input type="file" id="shMus" accept="audio/*"></label>
+    <span id="shPos"></span><button type="button" id="shFull">⛶ Full screen</button><button type="button" id="shExit">✕ Close</button>
+  </div>
+  <audio id="shMusic" loop></audio>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1551,6 +1592,7 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
 {const nm=lsGet(MNAME,"");if(nm)$("#w-name").value=nm;wSetKind("pick");wMineRender()}
 /* wishes book: every wish (from registration and the wall) under the guest's name, with their photos */
 async function loadBook(){
+  $("#bookShow").hidden=!orgOpen;
   const [j,wl]=await Promise.all([orgOpen?api("m_book",{pin}):api("m_book",null,"&k="+encodeURIComponent(mkey)),orgOpen?api("w_list",{pin}):api("w_list",null,"&k="+encodeURIComponent(mkey))]);
   const closed=!j.ok;$("#bookClosed").hidden=!closed;if(closed){$("#bookPages").innerHTML="";return}
   if(!mdesk&&j.key)mdesk={key:j.key};
@@ -1577,6 +1619,60 @@ function recHTML(r){const img=r.kind==="drawing"||(r.kind==="file"&&/^image\//.t
   ${orgOpen?`<div class="orgx">${r.kind!=="text"?`<a class="chip" style="text-decoration:none" href="${wURL(r.id,1)}">Download</a> `:""}<button class="chip" type="button" data-wrm="${esc(r.id)}">Delete</button>${r.hidden?' <span class="note">Hidden</span>':""}</div>`:""}</div>`}
 $("#bookPrint").addEventListener("click",()=>{document.body.classList.add("pbook");print();setTimeout(()=>document.body.classList.remove("pbook"),500)});
 $("#bookPages").addEventListener("click",e=>{const d=e.target.closest("[data-wrm]");if(d){twoStep(d,"Tap again to delete",async()=>{await api("w_rm",{pin,id:d.dataset.wrm});loadBook()});return}const l=e.target.closest("[data-lb]");if(l)openLb(+l.dataset.lb)});
+
+/* ===== slideshow: every wish, photo and video, one after another, for the hall screen ===== */
+let shList=[],shAt=-1,shT=null,shPaused=false,shUiT=null,shLoading=false;
+function shOrgURL(id){return API+"?a=w_media&id="+id+"&o="+encodeURIComponent(pin)}
+function shImgURL(p){return API+"?a=m_img&p="+p+"&o="+encodeURIComponent(pin)+(keyNow()?"&k="+encodeURIComponent(keyNow()):"")}
+async function shBuild(){
+  const [j,wl]=await Promise.all([api("m_book",{pin}),api("w_list",{pin})]);
+  const out=[{t:"title"}];
+  if(j.ok&&j.key&&!mdesk)mdesk={key:j.key};
+  ((wl&&wl.wishes)||[]).forEach(r=>{if(r.hidden)return;const cap={name:r.name,from:r.from||""},img=r.kind==="drawing"||(r.kind==="file"&&/^image\//.test(r.mime)&&!/hei[cf]/.test(r.mime));
+    if(r.kind==="video")out.push({t:"video",src:shOrgURL(r.id),...cap,text:r.text||""});
+    else if(r.kind==="audio")out.push({t:"audio",src:shOrgURL(r.id),...cap,text:r.text||""});
+    else if(img)out.push({t:"img",src:shOrgURL(r.id),...cap,text:r.text||""});
+    if(r.text&&!(r.kind==="video"||r.kind==="audio"||img))out.push({t:"text",text:r.text,...cap})});
+  if(j.ok){(j.wishes||[]).forEach(w=>out.push({t:"text",text:w.wish,name:w.name,from:""}));
+    (j.posts||[]).forEach(p=>{(p.ph||[]).forEach(ph=>out.push({t:"img",src:shImgURL(ph),name:p.name,from:"",text:p.ph.length===1?p.text:""}));if(p.text&&(p.ph||[]).length!==1)out.push({t:"text",text:p.text,name:p.name,from:""})})}
+  return out}
+function shMusicDuck(on){const m=$("#shMusic");if(m.src)m.volume=on?0.06:0.6}
+function shShow(i){
+  clearTimeout(shT);if(!shList.length)return;
+  if(i>=shList.length){shRefill();return}
+  shAt=(i+shList.length)%shList.length;const x=shList[shAt],st=$("#shStage");
+  st.querySelectorAll("video,audio").forEach(m=>{m.pause();m.removeAttribute("src");m.load()});
+  const el=document.createElement("div");el.className="sh-slide";let dur=7000;
+  if(x.t==="title"){el.innerHTML=`<div class="sh-title"><div class="ev">${esc(fields_eventTitle())}</div><h2>${esc(EVENT.bankName||"Wishes & Memories Bank")}</h2><p>${shList.length-1} wishes and memories from family and friends</p></div>`;dur=6000}
+  else if(x.t==="img"){el.innerHTML=`<img class="bg" alt="" src="${x.src}"><img class="main" alt="Photo from ${esc(x.name)}" src="${x.src}">`;el.querySelector(".main").onerror=()=>{if(shList[shAt]===x)shShow(shAt+1)}}
+  else if(x.t==="text"){el.innerHTML=`<div class="sh-text"><q>${esc(x.text)}</q><span class="who">${esc(x.name)}</span></div>`;dur=Math.min(14000,6000+x.text.length*45)}
+  else if(x.t==="video"){el.innerHTML=`<video playsinline src="${x.src}"></video>`;dur=0}
+  else if(x.t==="audio"){el.innerHTML=`<div class="sh-audio"><div class="mic">🎙️</div><div class="sh-text" style="margin-top:3vh"><q>${esc(x.text||"A voice wish")}</q><span class="who">${esc(x.name)}</span></div></div><audio src="${x.src}"></audio>`;dur=0}
+  const old=[...st.children];st.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));setTimeout(()=>old.forEach(o=>o.remove()),800);
+  const showCap=x.t==="img"||x.t==="video";$("#shName").textContent=showCap?x.name:"";$("#shFrom").textContent=showCap?[x.from&&"From "+x.from,x.text].filter(Boolean).join(" · "):"";$("#shCap").classList.toggle("off",!showCap);
+  $("#shPos").textContent=`${shAt+1} / ${shList.length}`;
+  const m=el.querySelector("video,audio");shMusicDuck(!!m);
+  if(m){const go=()=>{if(shList[shAt]===x&&!shPaused)shShow(shAt+1)};m.onended=go;m.onerror=()=>setTimeout(go,800);m.play().catch(()=>{m.muted=true;m.play().catch(go)});return}
+  if(!shPaused)shT=setTimeout(()=>shShow(shAt+1),dur);
+  const nx=shList[(shAt+1)%shList.length];if(nx&&nx.t==="img"){const im=new Image();im.src=nx.src}}
+async function shRefill(){if(shLoading)return;shLoading=true;try{const l=await shBuild();if(l.length>1)shList=l}finally{shLoading=false}shShow(0)}
+function fields_eventTitle(){return EVENT.title||`${hon()}'s ${ageTh()?ageTh()+" ":""}Birthday`}
+async function shOpen(){
+  if(!orgOpen)return;const b=document.querySelectorAll("[data-show]");b.forEach(x=>x.disabled=true);
+  try{shList=await shBuild()}finally{b.forEach(x=>x.disabled=false)}
+  $("#show").hidden=false;document.body.style.overflow="hidden";shPaused=false;$("#shPlay").textContent="⏸";
+  try{await document.documentElement.requestFullscreen()}catch(_){}
+  shUi();shShow(0)}
+function shClose(){clearTimeout(shT);$("#show").hidden=true;document.body.style.overflow="";$("#shStage").querySelectorAll("video,audio").forEach(m=>m.pause());$("#shStage").innerHTML="";$("#shMusic").pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function shUi(){$("#show").classList.add("ui");clearTimeout(shUiT);shUiT=setTimeout(()=>$("#show").classList.remove("ui"),2500)}
+function shToggle(){shPaused=!shPaused;$("#shPlay").textContent=shPaused?"▶":"⏸";const m=$("#shStage .sh-slide:last-child video, #shStage .sh-slide:last-child audio");
+  if(shPaused){clearTimeout(shT);if(m)m.pause();$("#shMusic").pause()}else{if(m)m.play().catch(()=>{});else shShow(shAt+1);if($("#shMusic").src)$("#shMusic").play().catch(()=>{})}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-show]"))shOpen()});
+$("#shPrev").onclick=()=>shShow(shAt-1);$("#shNext").onclick=()=>shShow(shAt+1);$("#shPlay").onclick=shToggle;$("#shExit").onclick=shClose;
+$("#shFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>{})};
+$("#show").addEventListener("mousemove",shUi);$("#show").addEventListener("touchstart",shUi,{passive:true});
+$("#shMus").onchange=e=>{const f=e.target.files[0];if(!f)return;const m=$("#shMusic");m.src=URL.createObjectURL(f);m.volume=0.6;$("#shMusL").textContent=f.name.replace(/\.[^.]+$/,"").slice(0,24);if(!shPaused)m.play().catch(()=>{});const cur=shList[shAt];shMusicDuck(cur&&(cur.t==="video"||cur.t==="audio"))};
+document.addEventListener("keydown",e=>{if($("#show").hidden)return;if(e.key==="ArrowRight")shShow(shAt+1);else if(e.key==="ArrowLeft")shShow(shAt-1);else if(e.key===" "){e.preventDefault();shToggle()}else if(e.key==="Escape"&&!document.fullscreenElement)shClose();shUi()});
 /* desk controls for the wall */
 async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk=j;
   $$("#memModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ms===j.state));

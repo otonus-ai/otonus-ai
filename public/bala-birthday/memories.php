@@ -113,6 +113,7 @@ case 'm_book':
 case 'm_img':
   $pid = preg_replace('/[^a-f0-9]/', '', (string)($_GET['p'] ?? ''));
   $ok = with_mem(function (&$m) use ($k) { return mem_key_ok($m, $k) && mem_view_state($m) !== 'closed'; });
+  if (!$ok && (string)($_GET['o'] ?? '') !== '') { require_pin(['pin' => (string)$_GET['o']]); $ok = true; } // organisers (slideshow) before the wall opens
   $f = mem_dir() . "/p/$pid" . (($_GET['s'] ?? '') === 't' ? '_t' : '') . '.jpg';
   if (!$ok || strlen($pid) !== 16 || !is_file($f)) fail('none', 404);
   header('Content-Type: image/jpeg');

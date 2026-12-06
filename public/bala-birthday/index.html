@@ -3,10 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Surprise Birthday Party</title>
+<title>Bala's 50th Birthday</title>
+<meta name="description" content="Sunday, December 6 at 6 PM, Mirage Banquet Hall. Tap to register and see the details.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Otonus Events">
+<meta property="og:title" content="You're invited · Bala's 50th Birthday">
+<meta property="og:description" content="Sunday, December 6 at 6 PM, Mirage Banquet Hall. Tap to register and see the details.">
+<meta property="og:url" content="https://otonus.ai/bala-birthday/">
+<meta property="og:image" content="https://otonus.ai/bala-birthday/og.jpg?v=1">
+<meta property="og:image:secure_url" content="https://otonus.ai/bala-birthday/og.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="You're invited to Bala's 50th Birthday">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://otonus.ai/bala-birthday/og.jpg?v=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Great+Vibes&family=JetBrains+Mono:wght@500;700&display=swap">
-<script>if(location.hash==="#wish")document.documentElement.classList.add("prewish")</script>
+<script>if(/^#wish(es)?$/.test(location.hash))document.documentElement.classList.add("prewish")</script>
 <style>
 /* Layout: light sky party scene (glossy balloons + cake with orbit ring over the Toronto skyline), "keep it secret" ribbon, ticket stubs, surprise-plan board, RSVP. Six views on one template. */
 :root{
@@ -590,6 +604,8 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .hnew code{font:600 12.5px/1.3 var(--f-mono);overflow-wrap:anywhere}
 .hnew .cta{gap:6px}
 .memlink{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wstuck{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff4e5;border:1px solid #f2c98a;font-size:14px}
+.wstuck>div{margin-top:4px}
 .memlink code{font:600 12.5px/1.3 var(--f-mono);background:var(--frost);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;flex:1 1 220px}
 @media (max-width:860px){.modes.four{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){
@@ -784,7 +800,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <div class="wmic" id="wMic" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="wtime" id="wTime" aria-live="polite">Tap Start, then speak</div>
         </div>
-        <div class="wctl"><button type="button" class="wmicbtn" id="wStart" aria-label="Tap to speak your wish"><span class="mc" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg></span><b>Tap to speak</b><small>Say your wish in your own voice</small></button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
+        <div class="wctl"><button type="button" class="wmicbtn" id="wStart" aria-label="Tap to speak your wish"><span class="mc" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg></span><b>Tap to speak</b><small>Say your wish in your own words · up to 30 seconds</small></button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
         <p class="note wfile" id="wToPickP">Already have a video or voice note? Use <a href="#" id="wToPick">From my phone</a>.</p>
       </div>
       <div class="wmsg">
@@ -1197,7 +1213,7 @@ const link=code=>BASE+(code?"?g="+code:"");
 async function api(a,body,opt){
   const o={method:body?"POST":"GET",headers:{}};
   if(body instanceof FormData){o.body=body}else if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
-  const r=await fetch(API+"?a="+a+(opt||""),o);let j={};try{j=await r.json()}catch(_){j={ok:false,error:"The server didn't answer. Check your connection and try again."}}
+  let r;try{r=await fetch(API+"?a="+a+(opt||""),o)}catch(_){return{ok:false,net:true,error:"The connection dropped."}}let j={};try{j=await r.json()}catch(_){j={ok:false,error:"The server didn't answer. Check your connection and try again."}}
   if(!r.ok&&!j.error)j.error="Something went wrong. Please try again.";return j;
 }
 /* fill text */
@@ -1213,7 +1229,7 @@ function fields(){
   $("#boardDate").textContent=dateLong().toUpperCase();
   {const d=dateObj(),ok=!isNaN(d);$("#w-wd").textContent=ok?d.toLocaleDateString("en-CA",{weekday:"short"}).replace(".",""):"Date";$("#w-day").textContent=ok?d.getDate():"?";$("#w-mon").textContent=ok?d.toLocaleDateString("en-CA",{month:"short"}).replace(".",""):"TBC"}
   $("#sampleChip").hidden=!!surpriseT;
-  document.title=(document.body.classList.contains("wishonly")?"Birthday wishes for ":"Surprise party for ")+hon();
+  document.title=(document.body.classList.contains("wishonly")?"Birthday wishes for ":"")+hon()+(document.body.classList.contains("wishonly")?"":"'s 50th birthday");
   const q=[EVENT.venue,EVENT.address,"ON"].filter(Boolean).join(", "),mf=$("#mapFrame"),murl="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
   $("#mapBtn").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);if(mf.dataset.u!==murl){mf.dataset.u=murl;mf.src=murl}
   $("#wShare").href=wShareURL();
@@ -1245,6 +1261,7 @@ let orgOpen=false,want="desk";
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#send"]');if(!a)return;const h=a.getAttribute("href").slice(1),id=h==="send"?"wish":h;
   if(location.hash==="#"+h){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
 function route(){
+  if(location.hash==="#wishes"){wishOnly(true);show("wish");$("#wish").open=true;document.documentElement.classList.remove("prewish");window.scrollTo(0,0);return}
   document.documentElement.classList.remove("prewish");
   let v=location.hash.slice(1);wishOnly(v==="wish");
   if(v==="wish"){show("wish");$("#wish").open=true;window.scrollTo(0,0);return}
@@ -1257,7 +1274,7 @@ function route(){
 /* the #wish link shows only the wishes card: no venue, time or guest pages */
 document.addEventListener("click",e=>{const a=e.target.closest(".bk-go");if(!a)return;e.preventDefault();($("#v-wish .wpA")||$("#wishHome")).scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#w-name").focus({preventScroll:true}),450)});
 function wishOnly(on){document.body.classList.toggle("wishonly",on);const w=$("#wish"),to=on?$("#wishHome"):$("#wishSlot");if(w.parentNode!==to)to.appendChild(w);
-  document.title=on?"Birthday wishes for "+hon():"Surprise party for "+hon()}
+  document.title=on?"Birthday wishes for "+hon():hon()+"'s 50th birthday"}
 function show(v){
   $("#v-lock").hidden=true;VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);
   $$(".tabs a").forEach(a=>{a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
@@ -1267,6 +1284,9 @@ function show(v){
   if(v==="poster")poster();if(v==="signin")pollStatus();if(v==="memories")loadMem();if(v==="book")loadBook();if(v==="desk"&&orgOpen)memDesk();
 }
 addEventListener("hashchange",route);
+/* the wishes link opens at the top (the bank card), not where the browser jumps to the #wish card */
+try{history.scrollRestoration="manual"}catch(_){}
+addEventListener("load",()=>{if(/^#wish(es)?$/.test(location.hash)){scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}});
 /* lock */
 function showLock(msg){VIEWS.forEach(x=>$("#v-"+x).hidden=true);$("#v-lock").hidden=false;$$(".tabs a").forEach(a=>a.removeAttribute("aria-current"));
   const m=$("#lockMsg");m.textContent=msg||"";m.hidden=!msg;if(pin&&!msg)unlock(pin)}
@@ -1524,7 +1544,7 @@ addEventListener("keydown",e=>{if($("#lb").hidden||$(".lb-nav").hidden&&e.key!==
 let tx=null;$("#lb").addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
 $("#lb").addEventListener("touchend",e=>{if(tx===null||$(".lb-nav").hidden)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50)openLb(lbAt+(dx<0?1:-1))});
 /* recorded wishes: voice, video or written, sent before the party and kept secret until the surprise */
-const WMINE="otonus-wish-"+location.pathname,W_LIMIT={audio:300,video:120},W_CHUNK=1024*1024;
+const WMINE="otonus-wish-"+location.pathname,W_LIMIT={audio:300,video:120,pick:30},W_CHUNK=1024*1024;
 let wKind="audio",wStream=null,wRec=null,wParts=[],wBlob=null,wMime="",wName="",wT0=0,wTick=null,wSending=false;
 function wPickMime(k){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return "";
   const c=k==="video"?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp8,opus","video/webm"]:["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
@@ -1559,8 +1579,8 @@ $("#wStart").addEventListener("click",async()=>{wErr("");
     wBlob=new Blob(wParts,{type});wName="";wStopStream();$("#wStage").classList.remove("on");wShowBlob()};
   if(wKind==="video"){const lv=$("#w-live");lv.srcObject=wStream;lv.hidden=false;$("#wStage").classList.add("vid");try{await lv.play()}catch(_){}}
   wRec.start(1000);wT0=Date.now();$("#wStage").classList.add("on");$("#wStart").hidden=true;$("#wStop").hidden=false;
-  $("#wStage").hidden=false;const lim=W_LIMIT[wKind]||W_LIMIT.audio;$("#wTime").textContent="0:00 / "+wFmt(lim);
-  wTick=setInterval(()=>{const t=(Date.now()-wT0)/1000;$("#wTime").textContent="On air · "+wFmt(t)+" / "+wFmt(lim);if(t>=lim)$("#wStop").click()},250)});
+  $("#wStage").hidden=false;const lim=W_LIMIT[wKind]||W_LIMIT.audio;$("#wTime").textContent=wKind==="pick"?"On air · "+wFmt(lim)+" left":"0:00 / "+wFmt(lim);
+  wTick=setInterval(()=>{const t=(Date.now()-wT0)/1000;$("#wTime").textContent=wKind==="pick"?"On air · "+wFmt(Math.max(0,Math.ceil(lim-t)))+" left":"On air · "+wFmt(t)+" / "+wFmt(lim);if(t>=lim)$("#wStop").click()},250)});
 $("#wStop").addEventListener("click",()=>{if(wRec&&wRec.state!=="inactive")wRec.stop()});
 $("#wAgain").addEventListener("click",wReset);
 function wShowBlob(){const url=URL.createObjectURL(wBlob),isV=wBase(wBlob.type).startsWith("video");
@@ -1619,10 +1639,12 @@ async function wUpload(kind,blob,fname,meta,label){
   if(blob){const n=Math.max(1,Math.ceil(blob.size/W_CHUNK));
     for(let i=0;i<n;){wProg(i/n,`${label?label+" · ":""}Uploading ${Math.round(i/n*100)}%`);
       const fd=new FormData();fd.append("id",j.id);fd.append("tok",j.tok);fd.append("i",i);if(i===n-1)fd.append("last","1");fd.append("c",blob.slice(i*W_CHUNK,(i+1)*W_CHUNK),"part");
-      let r=null;for(let t=0;t<4&&!(r&&r.ok);t++){if(t)await new Promise(z=>setTimeout(z,1500*t));r=await api("w_chunk",fd);if(r&&r.error==="restart"&&typeof r.next==="number")break}
+      let r=null;for(let t=0;t<6&&!(r&&r.ok);t++){if(t)await new Promise(z=>setTimeout(z,2000*t));r=await api("w_chunk",fd);if(r&&r.error==="restart"&&typeof r.next==="number")break}
       if(r&&r.ok){i=typeof r.next==="number"?r.next:i+1;continue}
       if(r&&r.error==="restart"&&typeof r.next==="number"){i=r.next;continue}
-      throw new Error((label?label+": ":"")+((r&&r.error)||"The upload stopped. Check your connection and tap Send again."))}
+      const why=(r&&r.error&&!r.net&&r.error!=="storage")?r.error:"The upload stopped part way ("+Math.round(i/n*100)+"%). It did NOT go through.";
+      api("w_fail",{id:j.id,tok:j.tok,why}).catch(()=>{});
+      throw new Error((label?label+": ":"")+why+(kind==="video"&&blob.size>60*1048576?" This video is large ("+wSz(blob.size)+"). On mobile data, try Wi-Fi or send a shorter clip.":" Check your connection and tap Send to try again."))}
     wProg(1,(label?label+" · ":"")+"Uploaded 100%")}
   lsSet(WMINE,[{id:j.id,tok:j.tok,kind,name:meta.name},...wMineList()].slice(0,30));wMineRender();return j}
 $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)return;wErr("");
@@ -1651,8 +1673,9 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
     wErr("");$$(".wthanks").forEach(x=>x.remove());const ok=document.createElement("div");ok.className="wthanks";
     ok.innerHTML=`<h4>Thank you, ${esc(name.split(" ")[0])}! 🎉</h4><p>${sent>2?`All ${sent} are`:sent===2?"Both are":"Your wish is"} safe in the bank. We'll give ${sent>1?"them":"it"} to ${esc(hon())} at his party.</p><div class="row"><button type="button" class="btn sm" data-wmore>Send another</button><a class="btn sm ghost" target="_blank" rel="noopener" style="text-decoration:none" href="${esc(wShareURL())}">Share with a friend</a></div>`;
     $("#wForm").after(ok);ok.scrollIntoView({behavior:"smooth",block:"center"});wCountLoad()
-  }catch(err){wProg(null);wErr((sent?`${sent} sent. `:"")+(err.message||"Couldn't send it. Please try again."))}
+  }catch(err){wProg(null);wErr((sent?`${sent} sent. `:"")+(err.message||"Couldn't send it. Please try again."));const eb=$("#wErr");if(eb&&eb.scrollIntoView)eb.scrollIntoView({behavior:"smooth",block:"center"})}
   finally{wSending=false;btn.disabled=false;btn.textContent=wSendLabel()}});
+addEventListener("beforeunload",e=>{if(wSending){e.preventDefault();e.returnValue=""}});
 {const nm=lsGet(MNAME,"");if(nm)$("#w-name").value=nm;wSetKind("pick");wMineRender();wCountLoad()}
 /* wishes book: every wish (from registration and the wall) under the guest's name, with their photos */
 async function loadBook(){
@@ -1742,7 +1765,7 @@ async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk
   $$("#memModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ms===j.state));
   $("#md-link").textContent=memLink();const vis=j.posts.filter(p=>!p.hidden);
   $("#md-count").textContent=`${j.photos} photos · ${vis.length} posts · ${j.view==="closed"?"closed for guests":j.view==="open"?"open for posts":"view only"}`;
-  const w=await api("w_desk",{pin});if(w.ok){const c=k=>w.wishes.filter(x=>x.kind===k).length;$("#md-wish").innerHTML=`🎙️ <b>${w.wishes.length} ${w.wishes.length===1?"wish":"wishes"} sent before the party</b> so far (${c("audio")} voice, ${c("video")} video, ${c("text")} written, ${c("drawing")} drawings, ${c("file")} attached). Guests can't see them until the wall opens. <a href="#book">Play them in the wishes book</a>.`}$("#memTab").hidden=false}
+  const w=await api("w_desk",{pin});if(w.ok){const c=k=>w.wishes.filter(x=>x.kind===k).length;$("#md-wish").innerHTML=`🎙️ <b>${w.wishes.length} ${w.wishes.length===1?"wish":"wishes"} sent before the party</b> so far (${c("audio")} voice, ${c("video")} video, ${c("text")} written, ${c("drawing")} drawings, ${c("file")} attached). Guests can't see them until the wall opens. <a href="#book">Play them in the wishes book</a>.`+((w.stuck&&w.stuck.length)?`<div class="wstuck"><b>⚠️ Didn't finish uploading (${w.stuck.length})</b>${w.stuck.map(s=>`<div>${esc(s.name)} · ${esc(W_WORD[s.kind]||s.kind)}${s.fname?" "+esc(s.fname):""} · ${s.mb} MB · got ${s.pct}%${s.why?" · "+esc(s.why):""}</div>`).join("")}<span class="note">They saw an error and were asked to send again. If they don't, message them.</span></div>`:"")}$("#memTab").hidden=false}
 setInterval(()=>{if(orgOpen&&!$("#v-desk").hidden)memDesk()},15000);
 $$("#memModes button").forEach(b=>b.addEventListener("click",async()=>{const j=await api("m_state",{pin,state:b.dataset.ms});if(j.ok){memRev=0;memDesk()}}));
 $("#md-copy").addEventListener("click",()=>{const t=memLink();if(!t)return;const done=ok=>{$("#md-msg").textContent=ok?"Link copied. Paste it in the guests' WhatsApp group after the surprise.":"Couldn't copy here. Press and hold the link to copy it."};

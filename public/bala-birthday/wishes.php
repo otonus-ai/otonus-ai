@@ -88,6 +88,31 @@ case 'w_new':
     return ['ok' => true, 'id' => $w['id'], 'tok' => $tok, 'done' => $w['done']];
   }));
 
+case 'w_fail':
+  // The sender's page reports an upload that did not finish, so the organiser sees it on the desk and by email.
+  if (!$isPost) fail('method', 405);
+  $id = preg_replace('/[^a-f0-9]/', '', (string)($in['id'] ?? ''));
+  $tok = (string)($in['tok'] ?? '');
+  $why = mem_clean_text($in['why'] ?? '', 200);
+  $r = with_mem(function (&$m) use ($id, $tok, $why) {
+    $m += ['vw' => []];
+    $x = w_find($m, $id);
+    if ($x < 0 || !hash_equals($m['vw'][$x]['tok'], hash('sha256', $tok)) || $m['vw'][$x]['done']) return ['ok' => true];
+    $w = &$m['vw'][$x];
+    $first = empty($w['err']);
+    $w['err'] = $why; $w['ft'] = date('c');
+    return ['ok' => true, '_mail' => $first ? $w : null];
+  });
+  if (!empty($r['_mail'])) {
+    $w = $r['_mail'];
+    $to = with_db(function (&$db) { return $db['notify'] ?? ''; });
+    if ($to !== '') notify_mail($to, 'Wish upload did not finish: ' . $w['name'],
+      "A wish did not finish uploading.\n\nFrom: " . $w['name'] . "\nType: " . $w['kind'] . ($w['fname'] !== '' ? ' (' . $w['fname'] . ')' : '')
+      . "\nSize: " . round($w['size'] / 1048576, 1) . " MB, received " . round($w['got'] / 1048576, 1) . " MB\nReason shown to them: " . $w['err']
+      . "\n\nThey were asked to try again. It also shows on the organiser desk.\n");
+  }
+  out(['ok' => true]);
+
 case 'w_chunk':
   if (!$isPost) fail('method', 405);
   $id = preg_replace('/[^a-f0-9]/', '', (string)($_POST['id'] ?? ''));
@@ -191,7 +216,11 @@ out(with_mem(function (&$m) use ($a, $in) {
   if ($a === 'w_hide' && $x >= 0) { $m['vw'][$x]['hidden'] = empty($m['vw'][$x]['hidden']); $m['rev']++; }
   elseif ($a === 'w_rm' && $x >= 0) { @unlink(w_file($m['vw'][$x])); array_splice($m['vw'], $x, 1); $m['rev']++; }
   elseif ($a !== 'w_desk') return ['ok' => false, 'error' => 'unknown'];
-  $list = [];
-  foreach (array_reverse($m['vw']) as $w) if ($w['done']) $list[] = w_public($w, true);
-  return ['ok' => true, 'wishes' => $list];
+  $list = []; $stuck = [];
+  foreach (array_reverse($m['vw']) as $w) {
+    if ($w['done']) $list[] = w_public($w, true);
+    elseif (!empty($w['err']) || strtotime($w['t']) < time() - 1800)
+      $stuck[] = ['name' => $w['name'], 'kind' => $w['kind'], 'fname' => $w['fname'] ?? '', 'mb' => round($w['size'] / 1048576, 1), 'pct' => $w['size'] ? (int)floor($w['got'] * 100 / $w['size']) : 0, 'why' => $w['err'] ?? '', 't' => $w['ft'] ?? $w['t']];
+  }
+  return ['ok' => true, 'wishes' => $list, 'stuck' => array_slice($stuck, 0, 20)];
 }));

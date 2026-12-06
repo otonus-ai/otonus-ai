@@ -532,6 +532,7 @@ body.wishonly .wshare{display:none}
 .glist td{padding:10px 14px;border-top:1px solid #f2ecd9;font-size:14.5px;vertical-align:middle}
 .glist td.code{font:700 13px/1 var(--f-mono);color:var(--violet)}
 .glist td.wish{color:var(--muted);font-size:13px;max-width:220px}
+.glist .wclip{min-width:180px;max-width:240px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tag{font:700 10px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#9a6a00;background:#fff6d8;padding:3px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
 .tag.walk{color:#6b4f0a;background:#f3ead0}
 .tag.mail{color:#3f6b1f;background:#eef3dc}
@@ -653,7 +654,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .mbx .mbsave{font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#2f5a14;text-decoration:none}
 .mbx .mbyes{background:#a12a1f;color:#fff;border-color:#a12a1f}
 .mbx .err{display:inline;margin:0}
-.mbh{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}.mbh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbh span{color:var(--muted);flex:none}
+.mbh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;margin-bottom:6px}.mbh b{min-width:0;max-width:100%}.mbh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbh span{color:var(--muted);min-width:0}
 .mbi img,.mbi video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#f3ecd9}
 .mbi audio{width:100%}
 .mbi p{margin:6px 0 0;white-space:pre-line}
@@ -1438,7 +1439,7 @@ function desk(){
   const q=$("#d-search").value.trim().toLowerCase(),qd=digits(q);
   const rows=guests.filter(g=>(filter==="all"||(filter==="in")===!!g.arrived)&&(!q||g.name.toLowerCase().includes(q)||g.code.toLowerCase().includes(q)||(qd&&digits(g.phone).includes(qd))));
   const src={email:'<span class="tag mail">Email</span>',link:'<span class="tag walk">Link</span>',door:'<span class="tag walk">Walk-in</span>'};
-  $("#glist").innerHTML=rows.length?rows.map(g=>`<tr><td class="code">${esc(g.code)}</td><td><b>${esc(g.name)}</b>${src[g.src]||""}</td><td class="mono">${esc(g.phone)}</td><td>${+g.adults} + ${+g.kids}</td><td class="wish">${esc(g.wish||"")}</td>
+  $("#glist").innerHTML=rows.length?rows.map(g=>`<tr><td class="code">${esc(g.code)}</td><td><b>${esc(g.name)}</b>${src[g.src]||""}</td><td class="mono">${esc(g.phone)}</td><td>${+g.adults} + ${+g.kids}</td><td class="wish">${g.wish?`<div class="wclip" title="${esc(g.wish)}">${esc(g.wish)}</div>`:""}</td>
     <td>${g.arrived?'<span class="st go"><i></i>Here</span>':'<span class="st wait"><i></i>Expected</span>'}</td>
     <td><button class="btn sm ${g.arrived?"ghost":""}" data-code="${esc(g.code)}">${g.arrived?"Undo":"Check in"}</button></td></tr>`).join(""):`<tr><td colspan="7" class="empty">${guests.length?"No guests match.":"No registrations yet. Share the invite QR or email links to get started."}</td></tr>`;
 }
@@ -1780,16 +1781,17 @@ let shList=[],shAt=-1,shT=null,shPaused=false,shUiT=null,shLoading=false;
 const MB_T=[["all","All"],["photo","Photos"],["video","Videos"],["voice","Voice"],["words","Written"],["doc","Documents"]];
 let mbAll=[],mbTab="all",mbSig="";
 function mbType(w){const img=w.kind==="drawing"||(w.kind==="file"&&/^image\//.test(w.mime||""));return img?"photo":w.kind==="video"?"video":w.kind==="audio"?"voice":w.kind==="file"?"doc":"words"}
-function mbSet(list){mbAll=list||[];const sig=mbAll.map(w=>w.id+(w.hidden?"h":"")).join();if(sig===mbSig)return;mbSig=sig;mbRender()}
+function mbReg(){return (typeof guests!=="undefined"?guests:[]).filter(g=>(g.wish||"").trim()).map(g=>({id:"reg-"+g.code,name:g.name,text:g.wish,kind:"text",t:g.updated||g.created||"",reg:true}))}
+function mbSet(list){mbAll=(list||[]).concat(mbReg());const sig=mbAll.map(w=>w.id+(w.hidden?"h":"")+(w.reg?w.text.length:"")).join();if(sig===mbSig)return;mbSig=sig;mbRender()}
 function mbRender(){const box=$("#mdBank");box.hidden=!mbAll.length;if(!mbAll.length)return;
   const n=t=>t==="all"?mbAll.length:t==="words"?mbAll.filter(w=>w.text).length:mbAll.filter(w=>mbType(w)===t).length;
   $("#mbTabs").innerHTML=MB_T.map(([k,l])=>`<button type="button" data-mb="${k}" aria-pressed="${k===mbTab}">${l} <b>${n(k)}</b></button>`).join("");
   const pick=mbTab==="all"?mbAll:mbTab==="words"?mbAll.filter(w=>w.text):mbAll.filter(w=>mbType(w)===mbTab);
-  const tm=t=>{try{return new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(_){return""}};
+  const tm=t=>{if(!t)return"";try{return new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(_){return""}};
   $("#mbList").innerHTML=pick.length?pick.map(w=>{const t=mbType(w),u=shOrgURL(w.id);
     const media=mbTab==="words"?"":t==="photo"?(/hei[cf]/.test(w.mime||"")?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open photo</a>`:`<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Photo from ${esc(w.name)}"></a>`)
       :t==="video"?`<video controls playsinline preload="none" src="${u}"></video>`:t==="voice"?`<audio controls preload="none" src="${u}"></audio>`:t==="doc"?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open ${esc(w.fname||"document")}</a>`:"";
-    return `<div class="mbi${w.hidden?" off":""}"><div class="mbh"><b>${esc(w.name)}</b><span>${esc(tm(w.t))}${w.hidden?" · hidden":""}</span></div>${media}${w.text?`<p>${esc(w.text)}</p>`:""}<div class="mbx" data-mbx="${esc(w.id)}">${t!=="words"||!w.text?`<a class="mbsave" href="${u}&dl=1" download>⬇ Save</a>`:""}<button type="button" class="mbdel" data-mbdel>🗑 Delete</button></div></div>`}).join(""):`<p class="note">Nothing here yet.</p>`}
+    return `<div class="mbi${w.hidden?" off":""}"><div class="mbh"><b>${esc(w.name)}</b><span>${esc(tm(w.t))}${w.hidden?" · hidden":""}${w.reg?" · at registration":""}</span></div>${media}${w.text?`<p>${esc(w.text)}</p>`:""}${w.reg?"":`<div class="mbx" data-mbx="${esc(w.id)}">${t!=="words"||!w.text?`<a class="mbsave" href="${u}&dl=1" download>⬇ Save</a>`:""}<button type="button" class="mbdel" data-mbdel>🗑 Delete</button></div>`}</div>`}).join(""):`<p class="note">Nothing here yet.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mb]");if(!b)return;mbTab=b.dataset.mb;mbRender()});
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-mbx]");if(!x)return;const id=x.dataset.mbx;
   if(e.target.closest("[data-mbdel]")){x.innerHTML=`<span>Delete for good?</span><button type="button" class="mbyes" data-mbyes>Yes, delete</button><button type="button" data-mbno>No</button>`;return}

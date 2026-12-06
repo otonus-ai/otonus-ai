@@ -648,6 +648,10 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .mbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mbi{padding:9px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px;min-width:0}
 .mbi.off{opacity:.55}
+.mbx{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.mbx button{font:inherit;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#7a1f1f;cursor:pointer}
+.mbx .mbyes{background:#a12a1f;color:#fff;border-color:#a12a1f}
+.mbx .err{display:inline;margin:0}
 .mbh{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}.mbh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mbh span{color:var(--muted);flex:none}
 .mbi img,.mbi video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#f3ecd9}
 .mbi audio{width:100%}
@@ -1784,8 +1788,13 @@ function mbRender(){const box=$("#mdBank");box.hidden=!mbAll.length;if(!mbAll.le
   $("#mbList").innerHTML=pick.length?pick.map(w=>{const t=mbType(w),u=shOrgURL(w.id);
     const media=mbTab==="words"?"":t==="photo"?(/hei[cf]/.test(w.mime||"")?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open photo</a>`:`<a href="${u}" target="_blank" rel="noopener"><img loading="lazy" src="${u}" alt="Photo from ${esc(w.name)}"></a>`)
       :t==="video"?`<video controls playsinline preload="none" src="${u}"></video>`:t==="voice"?`<audio controls preload="none" src="${u}"></audio>`:t==="doc"?`<a class="chip" href="${u}" target="_blank" rel="noopener">Open ${esc(w.fname||"document")}</a>`:"";
-    return `<div class="mbi${w.hidden?" off":""}"><div class="mbh"><b>${esc(w.name)}</b><span>${esc(tm(w.t))}${w.hidden?" · hidden":""}</span></div>${media}${w.text?`<p>${esc(w.text)}</p>`:""}</div>`}).join(""):`<p class="note">Nothing here yet.</p>`}
+    return `<div class="mbi${w.hidden?" off":""}"><div class="mbh"><b>${esc(w.name)}</b><span>${esc(tm(w.t))}${w.hidden?" · hidden":""}</span></div>${media}${w.text?`<p>${esc(w.text)}</p>`:""}<div class="mbx" data-mbx="${esc(w.id)}"><button type="button" class="mbdel" data-mbdel>🗑 Delete</button></div></div>`}).join(""):`<p class="note">Nothing here yet.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mb]");if(!b)return;mbTab=b.dataset.mb;mbRender()});
+document.addEventListener("click",async e=>{const x=e.target.closest("[data-mbx]");if(!x)return;const id=x.dataset.mbx;
+  if(e.target.closest("[data-mbdel]")){x.innerHTML=`<span>Delete for good?</span><button type="button" class="mbyes" data-mbyes>Yes, delete</button><button type="button" data-mbno>No</button>`;return}
+  if(e.target.closest("[data-mbno]")){x.innerHTML=`<button type="button" class="mbdel" data-mbdel>🗑 Delete</button>`;return}
+  if(e.target.closest("[data-mbyes]")){x.innerHTML=`<span>Deleting...</span>`;const j=await api("w_rm",{pin,id});
+    if(j&&j.ok){mbSig="";memDesk()}else x.innerHTML=`<span class="err">Couldn't delete (${esc((j&&j.error)||"no connection")}). </span><button type="button" class="mbdel" data-mbdel>Try again</button>`}});
 function shOrgURL(id){return API+"?a=w_media&id="+id+"&o="+encodeURIComponent(pin)}
 function shImgURL(p){return API+"?a=m_img&p="+p+"&o="+encodeURIComponent(pin)+(keyNow()?"&k="+encodeURIComponent(keyNow()):"")}
 async function shBuild(){

@@ -1,6 +1,6 @@
 <?php
 // Share link for the Wishes & Memories Bank: gives WhatsApp, email and social apps a designed preview,
-// then opens the wishes-only page (../#wish) on the same cream colour as the page, so nothing flashes. No venue, time or guest details here.
+// then opens the wishes-only page (../#wishes) on the same cream colour as the page, so nothing flashes. No venue, time or guest details here.
 // For another event, change these settings and replace og.jpg (1200x630).
 $EV = [
   'title'  => "Bala's 50th Birthday",
@@ -39,11 +39,11 @@ header('Cache-Control: public, max-age=300');
 <meta name="twitter:title" content="<?= $h($EV['title'] . ' · ' . $EV['bank']) ?>">
 <meta name="twitter:description" content="<?= $h($EV['desc']) ?>">
 <meta name="twitter:image" content="<?= $h($img) ?>">
-<meta http-equiv="refresh" content="0; url=../#wish">
+<meta http-equiv="refresh" content="0; url=../#wishes">
 <style>html,body{background:#fbf5e6}body{margin:0;min-height:100vh;display:grid;place-items:center;color:#6e1a26;font:600 17px/1.4 system-ui,sans-serif;text-align:center}a{color:#8a2433}p{opacity:0;animation:show .3s 2s forwards}@keyframes show{to{opacity:1}}</style>
 </head>
 <body>
-<p>Opening the <?= $h($EV['bank']) ?>…<br><a href="../#wish">Tap here if it doesn't open</a></p>
-<script>location.replace("../#wish")</script>
+<p>Opening the <?= $h($EV['bank']) ?>…<br><a href="../#wishes">Tap here if it doesn't open</a></p>
+<script>location.replace("../#wishes")</script>
 </body>
 </html>

@@ -52,7 +52,7 @@ function mem_rate_ok(&$m, $cost = 1) {
   $now = time();
   foreach ($m['rl'] as $k => $r) if ($r[1] < $now - 3600) unset($m['rl'][$k]);
   $r = $m['rl'][$ip] ?? [0, $now];
-  if ($r[0] + $cost > 800) return false; // a whole hall can share one Wi-Fi address
+  if ($r[0] + $cost > 4000) return false; // a whole hall can share one Wi-Fi address
   $m['rl'][$ip] = [$r[0] + $cost, $r[1]];
   return true;
 }

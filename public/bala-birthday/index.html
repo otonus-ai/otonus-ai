@@ -179,12 +179,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wt small{font:600 13.5px/1.3 var(--f-body);color:#fff4d6}
 .wcd{display:grid;gap:6px;justify-items:center}
 .wcd small{font:700 10.5px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#ffe9a8}
-.when .flap{min-width:52px;perspective:220px;background:linear-gradient(180deg,#2f5fd0 0,#2552c0 50%,#1d45a8 50%,#183c96 100%);box-shadow:0 8px 16px -8px rgba(15,35,100,.8),inset 0 0 0 1px rgba(170,200,255,.45)}
-.when .flap:last-child{background:linear-gradient(180deg,#3b82f6 0,#2f6fe6 50%,#2560d4 50%,#1f53bd 100%);box-shadow:0 0 0 2px rgba(147,197,253,.55),0 8px 18px -6px rgba(37,99,235,.9)}
-.when .flap b{color:#fff;display:block;transform-origin:50% 50%;text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.when .flap span{color:#cfe0ff}
-.flap b.flip{animation:flip .38s cubic-bezier(.2,.8,.3,1)}
-@keyframes flip{0%{transform:rotateX(-90deg);opacity:.25;color:#bfdbfe}100%{transform:rotateX(0);opacity:1}}
+.when .flap{min-width:54px;padding:8px 8px 6px;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,rgba(18,40,10,.72),rgba(30,58,14,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:inset 0 0 0 1px rgba(255,226,150,.38),inset 0 1px 0 rgba(255,255,255,.18),0 0 18px -4px rgba(240,200,90,.45)}
+.when .flap::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.14) 48%,transparent 62%);pointer-events:none}
+.when .flap:last-child{box-shadow:inset 0 0 0 1.5px rgba(150,240,220,.75),inset 0 1px 0 rgba(255,255,255,.25),0 0 22px -2px rgba(110,231,205,.55),0 0 34px -8px rgba(240,200,90,.6)}
+.when .flap:last-child::after{animation:sheen 2.4s linear infinite}
+@keyframes sheen{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.when .flap b{display:flex;justify-content:center;height:24px;overflow:hidden;font:700 23px/24px var(--f-mono);font-variant-numeric:tabular-nums}
+.when .flap .dg{font-style:normal;position:relative;display:inline-block;width:.62em;height:24px}
+.when .flap .dg i{position:absolute;inset:0;font-style:normal;text-align:center;background:linear-gradient(180deg,#fffdf2,#ffe39a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,214,110,.55))}
+.when .flap:last-child .dg i{background:linear-gradient(180deg,#ffffff,#b8fff0);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 7px rgba(120,240,215,.8))}
+.when .flap .dg i.out{animation:rollOut .32s cubic-bezier(.3,.7,.2,1) forwards}
+.when .flap .dg i.in{animation:rollIn .32s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes rollOut{to{transform:translateY(-100%);opacity:0}}
+@keyframes rollIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.when .flap span{color:#f3e2b0;letter-spacing:.14em}
+@media (prefers-reduced-motion:reduce){.when .flap .dg i.out{display:none}.when .flap .dg i.in{animation:none}}
 @media (max-width:620px){.when{grid-template-columns:auto 1fr;gap:12px 14px;padding:14px}.cal{width:76px}.cal b{font-size:34px}
   .wcd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,240,190,.3);padding-top:10px}}
 /* register and location: folded cards that open on tap */
@@ -1055,10 +1065,15 @@ function fields(){
   $("#wShare").href="https://wa.me/?text="+encodeURIComponent(`We're collecting secret birthday wishes for ${hon()}'s ${ageTh()||""} birthday. Record a short voice or video message here. It stays secret until the surprise: ${BASE}#wish`.replace("  "," "));
   agenda();tick();poster();mail();
 }
+/* rolling digits: only the digit that changes rolls up, like an odometer */
+function roll(el,t){const was=el.dataset.v||"";if(was===t)return;el.dataset.v=t;
+  if(was.length!==t.length){el.innerHTML=[...t].map(c=>`<em class="dg"><i>${c}</i></em>`).join("");return}
+  [...t].forEach((c,i)=>{if(c===was[i])return;const dg=el.children[i];dg.innerHTML=`<i class="out">${was[i]}</i><i class="in">${c}</i>`;
+    clearTimeout(dg._t);dg._t=setTimeout(()=>{if(el.dataset.v[i]===c)dg.innerHTML=`<i>${c}</i>`},360)})}
 function tick(){
   let ms=new Date(EVENT.date+"T"+(EVENT.surprise||EVENT.arrive||"18:00"))-Date.now(); if(isNaN(ms)||ms<0)ms=0;
   const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
-  [["d",d],["h",h],["m",m],["s",sec]].forEach(([k,v])=>{const el=$("#cd-"+k),t=String(v).padStart(2,"0");if(el.textContent!==t){el.textContent=t;el.classList.remove("flip");void el.offsetWidth;el.classList.add("flip")}});
+  [["d",d],["h",h],["m",m],["s",sec]].forEach(([k,v])=>roll($("#cd-"+k),String(v).padStart(2,"0")));
   $("#cd-d").parentNode.hidden=d===0;
   $("#cdLabel").textContent=ms===0?"It's party time! 🎉":EVENT.surprise?"Surprise in":"Party starts in";
 }

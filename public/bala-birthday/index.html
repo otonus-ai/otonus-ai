@@ -236,6 +236,16 @@ body.wishonly .brand{pointer-events:none}
 #wErase[aria-pressed="true"]{background:var(--grad);color:#fff}
 .wdrop{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 14px;border-radius:18px;border:2px dashed var(--line);background:var(--frost)}
 .wdrop .big{font-size:30px}
+.wmem{display:flex;gap:10px;align-items:center;margin:0 0 14px;padding:13px 15px;border-radius:16px;background:linear-gradient(100deg,#fff1c9,#fde3a6);border:1.5px solid #e6bf5c;box-shadow:0 8px 18px -12px rgba(150,110,20,.7);font-size:16.5px;line-height:1.35;color:#2c3d12}
+.wmem>span{font-size:26px;flex:none}
+.wmsg{margin:12px 0 4px;border-radius:14px;border:1px solid var(--line);background:var(--frost)}
+.fold .wmsg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font:700 15.5px/1.3 var(--f-body);color:var(--ink)}
+.fold .wmsg:not([open])>summary::after,.fold .wmsg>summary::after{content:"+";width:26px;height:26px;background:#f3ead0;color:var(--violet)}
+.fold.big .wmsg:not([open])>summary::after{content:"+"}
+.fold.big .wmsg[open]>summary::after{content:"–"}
+.wmsg>summary::-webkit-details-marker{display:none}
+.wmsg[open]>summary{padding-bottom:4px}
+.wmsg>label{display:block;padding:0 14px 12px}
 .wdrop .pick{margin-top:4px}
 .wdocp{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f8e6;border:1px solid #d8e6b8;font-size:14px}
 .wdocp img{width:64px;height:64px;object-fit:cover;border-radius:10px}
@@ -633,8 +643,9 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   </div></details>
   <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span></span></summary><div class="fold-body">
     <form id="wForm" novalidate>
-      <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
-        <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
+      <p class="wmem"><span aria-hidden="true">📸</span><b>Have memories of <span data-f="honoree"></span>? Add your photos and videos here.</b></p>
+      <div><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
+        <label for="w-from" hidden>From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
       <div class="wtabs" id="wTabs" hidden role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
       <div class="wrec" id="wRec">
         <div class="wstage" id="wStage">
@@ -655,12 +666,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
       </div>
       <div class="wdoc" id="wDoc">
-        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Video, voice note or photo</b>
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Photos, videos or voice notes</b>
           <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt,.m4a,.mp3,.aac,.opus,.amr,.mov,.heic" aria-label="Choose files from your phone"></span></div>
         <div id="wDocPrev"></div>
       </div>
+      <details class="wmsg"><summary>✍️ Add a message (optional)</summary>
       <label for="w-pickmsg" class="wpm">Pick a ready message (optional)<select id="w-pickmsg"><option value="">Choose a wish, or type your own below</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
-      <label for="w-text" id="wTextL">Your message (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
+      <label for="w-text" id="wTextL">Your message (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label></details>
       <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="err" id="wErr" hidden></p>
       <div class="wprog" id="wProg" hidden><i></i><span></span></div>

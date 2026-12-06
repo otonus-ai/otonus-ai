@@ -382,9 +382,21 @@ body.wishonly .hshare{display:inline-flex;align-items:center;gap:6px;margin-left
 .wprog{height:30px;border-radius:999px;background:#f1ead3;position:relative;overflow:hidden}
 .wprog i{position:absolute;inset:0 auto 0 0;width:0;background:var(--grad);transition:width .2s}
 .wprog span{position:relative;display:grid;place-items:center;height:100%;font:700 13px/1 var(--f-body);color:var(--ink)}
-.wmine{display:grid;gap:6px;margin-top:12px}
-.wmine div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#f3f8e6;border:1px solid #d8e6b8;font-size:14px}
-.wmine b{flex:1;min-width:0}
+.wmine{margin-top:14px;border-radius:16px;background:#f3f8e6;border:1px solid #d8e6b8}
+.wmine summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14.5px;color:#2f5a17}
+.wmine summary::-webkit-details-marker{display:none}
+.wmine summary em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;color:#2f5a17}
+.wmine[open] summary em{visibility:hidden}
+.wml{display:grid;gap:4px;padding:0 10px 10px}
+.wml div{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#fff;font-size:14px}
+.wml b{flex:1;min-width:0;font-weight:700}
+.wml b small{margin-left:8px;font-weight:500;color:var(--muted)}
+.wx{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid #e3d6bd;background:#fff;color:#8a2433;font-size:13px;cursor:pointer}
+body.wishonly .wshare{display:none}
+.wml div.ask{background:#fff4ef;border:1px solid #f0c3b5}
+.wask{font-size:13.5px;color:#8a2433;font-weight:700}
+.wyes,.wno{padding:7px 13px;border-radius:999px;font:700 13.5px/1 var(--f-body);cursor:pointer;border:1px solid #e3d6bd;background:#fff;color:#5a4a30}
+.wyes{background:#b3263a;border-color:#b3263a;color:#fff}
 .wshare{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
 .page video{width:100%;max-height:60vh;border-radius:12px;background:#000;margin-top:8px}
 .page audio{width:100%;margin-top:8px}
@@ -1654,9 +1666,20 @@ $("#wClear").addEventListener("click",e=>twoStep(e.currentTarget,"Tap again to c
 function cvBlob(){const c=document.createElement("canvas");c.width=1200;c.height=900;paint(c.getContext("2d"),1200,900);return new Promise(r=>c.toBlob(b=>r(b),"image/png"))}
 /* a picked ready wish stays in the drop-down and is saved with the wish; the typing box stays the person's own words */
 function wMineList(){return lsGet(WMINE,[])}
-function wMineRender(){const l=wMineList();$("#wMine").innerHTML=l.length?`<div class="wmine"><span class="note">Sent from this phone:</span>${l.map(w=>`<div><span>${W_ICON[w.kind]||"✍️"}</span><b>${esc(w.name)}${w.kind==="text"?"":" · "+W_WORD[w.kind]}</b><button class="chip" type="button" data-wdel="${esc(w.id)}">Remove</button></div>`).join("")}</div>`:""}
-$("#wMine").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(!b)return;twoStep(b,"Tap again to remove",async()=>{const w=wMineList().find(x=>x.id===b.dataset.wdel);if(!w)return;
-  const j=await api("w_del",{id:w.id,tok:w.tok});if(j.ok){lsSet(WMINE,wMineList().filter(x=>x.id!==w.id));wMineRender()}else wErr(j.error)})});
+function wMineRender(){const l=wMineList();const lbl={file:"Photo",video:"Video",audio:"Voice wish",text:"Written wish",drawing:"Drawing"};
+  const tm=t=>t?new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+  $("#wMine").innerHTML=l.length?`<details class="wmine"><summary><span>✓ You've sent <b>${l.length}</b> ${l.length===1?"item":"items"} to the bank</span><em>See</em></summary><div class="wml">${l.map(w=>`<div><span aria-hidden="true">${W_ICON[w.kind]||"✍️"}</span><b>${lbl[w.kind]||"Wish"}${w.t?`<small>${esc(tm(w.t))}</small>`:""}</b><button class="wx" type="button" data-wdel="${esc(w.id)}" aria-label="Remove this ${esc((lbl[w.kind]||"wish").toLowerCase())}">✕</button></div>`).join("")}</div></details>`:""}
+/* remove: tap ✕, the row asks "Remove?", tap Yes; it is taken out of the bank on the server, then off this list */
+$("#wMine").addEventListener("click",async e=>{const row=e.target.closest(".wml>div");if(!row)return;
+  if(e.target.closest("[data-wno]")){wMineRender();$("#wMine details").open=true;return}
+  const b=e.target.closest("[data-wdel]");if(b){row.dataset.id=b.dataset.wdel;row.classList.add("ask");b.outerHTML=`<span class="wask">Remove?</span><button class="wyes" type="button" data-wyes>Yes</button><button class="wno" type="button" data-wno>No</button>`;return}
+  if(!e.target.closest("[data-wyes]"))return;
+  const w=wMineList().find(x=>x.id===row.dataset.id);if(!w){wMineRender();return}
+  row.querySelector(".wask").textContent="Removing...";row.querySelectorAll("button").forEach(x=>x.disabled=true);
+  const j=await api("w_del",{id:w.id,tok:w.tok});
+  if(j.ok){lsSet(WMINE,wMineList().filter(x=>x.id!==w.id));wMineRender();const d=$("#wMine details");if(d)d.open=true;wCountLoad()}
+  else{row.querySelector(".wask").textContent=(j.error||"Couldn't remove it.")+" Try again.";row.querySelectorAll("button").forEach(x=>x.disabled=false)}});
+addEventListener("pageshow",()=>wMineRender());
 function wProg(f,t){const p=$("#wProg");p.hidden=f===null;if(f===null)return;p.querySelector("i").style.width=Math.round(f*100)+"%";p.querySelector("span").textContent=t}
 async function wUpload(kind,blob,fname,meta,label){
   const j=await api("w_new",{...meta,kind,mime:blob?blob.type:"",size:blob?blob.size:0,fname});
@@ -1671,7 +1694,7 @@ async function wUpload(kind,blob,fname,meta,label){
       api("w_fail",{id:j.id,tok:j.tok,why}).catch(()=>{});
       throw new Error((label?label+": ":"")+why+(kind==="video"&&blob.size>60*1048576?" This video is large ("+wSz(blob.size)+"). On mobile data, try Wi-Fi or send a shorter clip.":" Check your connection and tap Send to try again."))}
     wProg(1,(label?label+" · ":"")+"Uploaded 100%")}
-  lsSet(WMINE,[{id:j.id,tok:j.tok,kind,name:meta.name},...wMineList()].slice(0,30));wMineRender();return j}
+  lsSet(WMINE,[{id:j.id,tok:j.tok,kind,name:meta.name,t:Date.now()},...wMineList()].slice(0,30));wMineRender();return j}
 $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)return;wErr("");
   const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=[$("#w-pickmsg").value.trim(),$("#w-text").value.trim()].filter(Boolean).join("\n");
   if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}

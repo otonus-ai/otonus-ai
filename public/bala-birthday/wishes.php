@@ -7,7 +7,7 @@
 if (!defined('SLUG')) { http_response_code(404); exit; }
 if (strpos($a, 'w_') !== 0) return;
 
-const W_MAX = 600;
+const W_MAX = 3000; // whole bank; raised for the party night (250 guests, several photos each)
 const W_TYPES = ['audio/webm' => 'webm', 'audio/ogg' => 'ogg', 'audio/mp4' => 'm4a', 'audio/x-m4a' => 'm4a', 'audio/aac' => 'aac', 'audio/mpeg' => 'mp3',
   'audio/wav' => 'wav', 'audio/opus' => 'opus', 'audio/x-wav' => 'wav', 'audio/3gpp' => '3gp', 'audio/amr' => 'amr',
   'video/webm' => 'webm', 'video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/3gpp' => '3gp', 'video/x-matroska' => 'mkv'];

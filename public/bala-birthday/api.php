@@ -42,12 +42,15 @@ function with_db(callable $fn) {
   $lock = fopen("$dir/db.lock", 'c');
   flock($lock, LOCK_EX);
   $db = is_file("$dir/db.json") ? json_decode(file_get_contents("$dir/db.json"), true) : null;
+  if (!is_array($db) && is_file("$dir/db.bak")) $db = json_decode(file_get_contents("$dir/db.bak"), true);
   if (!is_array($db)) $db = [];
   $db += ['guests' => [], 'invites' => [], 'mode' => 'ready', 'settings' => [], 'next' => 1, 'rl' => []];
   $before = json_encode($db);
   $result = $fn($db);
   if (json_encode($db) !== $before) {
-    file_put_contents("$dir/db.tmp", json_encode($db, JSON_PRETTY_PRINT));
+    $j = json_encode($db, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($j === false || file_put_contents("$dir/db.tmp", $j) !== strlen($j)) { flock($lock, LOCK_UN); fail('storage', 507); }
+    if (is_file("$dir/db.json") && filesize("$dir/db.json") > 2) @copy("$dir/db.json", "$dir/db.bak");
     rename("$dir/db.tmp", "$dir/db.json");
   }
   flock($lock, LOCK_UN);

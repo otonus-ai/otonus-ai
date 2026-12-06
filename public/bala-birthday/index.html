@@ -179,12 +179,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wt small{font:600 13.5px/1.3 var(--f-body);color:#fff4d6}
 .wcd{display:grid;gap:6px;justify-items:center}
 .wcd small{font:700 10.5px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#ffe9a8}
-.when .flap{min-width:52px;perspective:220px;background:linear-gradient(180deg,#2f5fd0 0,#2552c0 50%,#1d45a8 50%,#183c96 100%);box-shadow:0 8px 16px -8px rgba(15,35,100,.8),inset 0 0 0 1px rgba(170,200,255,.45)}
-.when .flap:last-child{background:linear-gradient(180deg,#3b82f6 0,#2f6fe6 50%,#2560d4 50%,#1f53bd 100%);box-shadow:0 0 0 2px rgba(147,197,253,.55),0 8px 18px -6px rgba(37,99,235,.9)}
-.when .flap b{color:#fff;display:block;transform-origin:50% 50%;text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.when .flap span{color:#cfe0ff}
-.flap b.flip{animation:flip .38s cubic-bezier(.2,.8,.3,1)}
-@keyframes flip{0%{transform:rotateX(-90deg);opacity:.25;color:#bfdbfe}100%{transform:rotateX(0);opacity:1}}
+.when .flap{min-width:54px;padding:8px 8px 6px;position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,rgba(18,40,10,.72),rgba(30,58,14,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:inset 0 0 0 1px rgba(255,226,150,.38),inset 0 1px 0 rgba(255,255,255,.18),0 0 18px -4px rgba(240,200,90,.45)}
+.when .flap::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.14) 48%,transparent 62%);pointer-events:none}
+.when .flap:last-child{box-shadow:inset 0 0 0 1.5px rgba(150,240,220,.75),inset 0 1px 0 rgba(255,255,255,.25),0 0 22px -2px rgba(110,231,205,.55),0 0 34px -8px rgba(240,200,90,.6)}
+.when .flap:last-child::after{animation:sheen 2.4s linear infinite}
+@keyframes sheen{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.when .flap b{display:flex;justify-content:center;height:24px;overflow:hidden;font:700 23px/24px var(--f-mono);font-variant-numeric:tabular-nums}
+.when .flap .dg{font-style:normal;position:relative;display:inline-block;width:.62em;height:24px}
+.when .flap .dg i{position:absolute;inset:0;font-style:normal;text-align:center;background:linear-gradient(180deg,#fffdf2,#ffe39a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(255,214,110,.55))}
+.when .flap:last-child .dg i{background:linear-gradient(180deg,#ffffff,#b8fff0);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 7px rgba(120,240,215,.8))}
+.when .flap .dg i.out{animation:rollOut .32s cubic-bezier(.3,.7,.2,1) forwards}
+.when .flap .dg i.in{animation:rollIn .32s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes rollOut{to{transform:translateY(-100%);opacity:0}}
+@keyframes rollIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+.when .flap span{color:#f3e2b0;letter-spacing:.14em}
+@media (prefers-reduced-motion:reduce){.when .flap .dg i.out{display:none}.when .flap .dg i.in{animation:none}}
 @media (max-width:620px){.when{grid-template-columns:auto 1fr;gap:12px 14px;padding:14px}.cal{width:76px}.cal b{font-size:34px}
   .wcd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,240,190,.3);padding-top:10px}}
 /* register and location: folded cards that open on tap */
@@ -196,7 +206,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .fold.reg{box-shadow:var(--shadow),0 0 0 2px #e3c46e}
 .wish-top{text-align:center;padding:22px 18px 18px;border-radius:26px;background:radial-gradient(120% 120% at 100% 0,rgba(255,226,140,.45),transparent 55%),linear-gradient(170deg,#fffdf6,#f6edd3);box-shadow:var(--shadow);border:1px solid #fff}
 .wish-top .hello{margin:0}
-.wish-top h1{font-size:clamp(34px,7vw,48px);margin:2px 0 8px}
+.wish-top h1{font-size:clamp(34px,7vw,48px);margin:2px 0 0}
 .wish-top p:last-child{color:var(--muted);margin:0 auto;max-width:520px;font-size:15.5px}
 #v-wish{max-width:760px}
 #v-wish .fold.wishc>summary{display:none}
@@ -226,6 +236,16 @@ body.wishonly .brand{pointer-events:none}
 #wErase[aria-pressed="true"]{background:var(--grad);color:#fff}
 .wdrop{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 14px;border-radius:18px;border:2px dashed var(--line);background:var(--frost)}
 .wdrop .big{font-size:30px}
+.wmem{display:flex;gap:10px;align-items:center;margin:0 0 14px;padding:13px 15px;border-radius:16px;background:linear-gradient(100deg,#fff1c9,#fde3a6);border:1.5px solid #e6bf5c;box-shadow:0 8px 18px -12px rgba(150,110,20,.7);font-size:16.5px;line-height:1.35;color:#2c3d12}
+.wmem>span{font-size:26px;flex:none}
+.wmsg{margin:12px 0 4px;border-radius:14px;border:1px solid var(--line);background:var(--frost)}
+.fold .wmsg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font:700 15.5px/1.3 var(--f-body);color:var(--ink)}
+.fold .wmsg:not([open])>summary::after,.fold .wmsg>summary::after{content:"+";width:26px;height:26px;background:#f3ead0;color:var(--violet)}
+.fold.big .wmsg:not([open])>summary::after{content:"+"}
+.fold.big .wmsg[open]>summary::after{content:"–"}
+.wmsg>summary::-webkit-details-marker{display:none}
+.wmsg[open]>summary{padding-bottom:4px}
+.wmsg>label{display:block;padding:0 14px 12px}
 .wdrop .pick{margin-top:4px}
 .wdocp{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f8e6;border:1px solid #d8e6b8;font-size:14px}
 .wdocp img{width:64px;height:64px;object-fit:cover;border-radius:10px}
@@ -621,11 +641,11 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
   </div></details>
-  <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
-    <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can add a message, or just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
+  <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span></span></summary><div class="fold-body">
     <form id="wForm" novalidate>
-      <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
-        <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
+      <p class="wmem"><span aria-hidden="true">📸</span><b>Have memories of <span data-f="honoree"></span>? Add your photos and videos here.</b></p>
+      <div><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
+        <label for="w-from" hidden>From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
       <div class="wtabs" id="wTabs" hidden role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
       <div class="wrec" id="wRec">
         <div class="wstage" id="wStage">
@@ -646,12 +666,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
       </div>
       <div class="wdoc" id="wDoc">
-        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Send videos, voice notes, photos or a letter from your phone</b><span class="note">Pick from your gallery or files. You can choose more than one. Videos up to 250 MB, other files up to 25 MB.</span>
-          <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt,.m4a,.mp3,.aac,.opus,.amr,.mov,.heic" aria-label="Choose files from your phone"></span></div>
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Photos and videos</b>
+          <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="image/*,video/*" aria-label="Choose files from your phone"></span></div>
         <div id="wDocPrev"></div>
       </div>
+      <details class="wmsg"><summary>✍️ Add a message (optional)</summary>
       <label for="w-pickmsg" class="wpm">Pick a ready message (optional)<select id="w-pickmsg"><option value="">Choose a wish, or type your own below</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
-      <label for="w-text" id="wTextL">Your message (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
+      <label for="w-text" id="wTextL">Your message (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label></details>
       <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="err" id="wErr" hidden></p>
       <div class="wprog" id="wProg" hidden><i></i><span></span></div>
@@ -872,7 +893,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   <div class="wish-top">
     <p class="hello">Birthday wishes for</p>
     <h1><span class="grad"><span data-f="honoree"></span>'s <span data-f="ageTh"></span></span></h1>
-    <p>Send a video, a voice note, a photo or a few words. Please sign it with your name. Every wish is kept private and given to <span data-f="honoree"></span> on his birthday.</p>
   </div>
   <div id="wishHome"></div>
 </section>
@@ -1055,10 +1075,15 @@ function fields(){
   $("#wShare").href="https://wa.me/?text="+encodeURIComponent(`We're collecting secret birthday wishes for ${hon()}'s ${ageTh()||""} birthday. Record a short voice or video message here. It stays secret until the surprise: ${BASE}#wish`.replace("  "," "));
   agenda();tick();poster();mail();
 }
+/* rolling digits: only the digit that changes rolls up, like an odometer */
+function roll(el,t){const was=el.dataset.v||"";if(was===t)return;el.dataset.v=t;
+  if(was.length!==t.length){el.innerHTML=[...t].map(c=>`<em class="dg"><i>${c}</i></em>`).join("");return}
+  [...t].forEach((c,i)=>{if(c===was[i])return;const dg=el.children[i];dg.innerHTML=`<i class="out">${was[i]}</i><i class="in">${c}</i>`;
+    clearTimeout(dg._t);dg._t=setTimeout(()=>{if(el.dataset.v[i]===c)dg.innerHTML=`<i>${c}</i>`},360)})}
 function tick(){
   let ms=new Date(EVENT.date+"T"+(EVENT.surprise||EVENT.arrive||"18:00"))-Date.now(); if(isNaN(ms)||ms<0)ms=0;
   const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
-  [["d",d],["h",h],["m",m],["s",sec]].forEach(([k,v])=>{const el=$("#cd-"+k),t=String(v).padStart(2,"0");if(el.textContent!==t){el.textContent=t;el.classList.remove("flip");void el.offsetWidth;el.classList.add("flip")}});
+  [["d",d],["h",h],["m",m],["s",sec]].forEach(([k,v])=>roll($("#cd-"+k),String(v).padStart(2,"0")));
   $("#cd-d").parentNode.hidden=d===0;
   $("#cdLabel").textContent=ms===0?"It's party time! 🎉":EVENT.surprise?"Surprise in":"Party starts in";
 }

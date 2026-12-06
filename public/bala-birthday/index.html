@@ -620,11 +620,11 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   </div>
   </div></details>
   <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
-    <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can also just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
+    <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can add a message, or just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
     <form id="wForm" novalidate>
       <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
         <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
-      <div class="wtabs" id="wTabs" role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
+      <div class="wtabs" id="wTabs" hidden role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
       <div class="wrec" id="wRec">
         <div class="wstage" id="wStage">
           <video id="w-live" playsinline muted hidden></video>
@@ -648,7 +648,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt,.m4a,.mp3,.aac,.opus,.amr,.mov,.heic" aria-label="Choose files from your phone"></span></div>
         <div id="wDocPrev"></div>
       </div>
-      <label for="w-text" id="wTextL">Add a short note (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
+      <label for="w-text" id="wTextL">Your message (optional)<textarea id="w-text" maxlength="1500" placeholder="Happy 50th, Bala!"></textarea></label>
       <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="err" id="wErr" hidden></p>
       <div class="wprog" id="wProg" hidden><i></i><span></span></div>
@@ -1366,7 +1366,7 @@ function wReset(){clearInterval(wTick);if(wRec&&wRec.state!=="inactive"){wRec.on
   $("#wStart").hidden=false;$("#wStop").hidden=true;$("#wAgain").hidden=true;wName="";wErr("")}
 function wSetKind(k){wKind=k;$$("#wTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
   $("#wRec").hidden=k!=="audio"&&k!=="video";$("#wDraw").hidden=k!=="drawing";$("#wDoc").hidden=k!=="pick";if(k==="drawing")requestAnimationFrame(cvSize);
-  $("#wTextL").firstChild.textContent=k==="text"?"Your wish":"Add a short note (optional)";$("#wSend").textContent=wSendLabel();
+  $("#wTextL").firstChild.textContent=k==="text"?"Your wish":"Your message (optional)";$("#wSend").textContent=wSendLabel();
   wReset()}
 $("#wToPick").addEventListener("click",e=>{e.preventDefault();wSetKind("pick")});
 function wSendLabel(){return wKind==="pick"&&wPicked.length>1?`Send my ${wPicked.length} files`:"Send my wish"}
@@ -1390,7 +1390,7 @@ function wShowBlob(){const url=URL.createObjectURL(wBlob),isV=wBase(wBlob.type).
   const pl=$(isV?"#w-play":"#w-aplay");pl.src=url;pl.hidden=false;$("#wStage").classList.toggle("vid",isV);$("#wMic").hidden=true;
   $("#wTime").textContent="✓ Recorded"+(wBlob.size?" · "+(wBlob.size>1048576?(wBlob.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(wBlob.size/1024))+" KB"):"")+". Play it back, then tap Send.";$("#wTime").hidden=isV;
   $("#wStart").hidden=true;$("#wStop").hidden=true;$("#wAgain").hidden=false}
-const W_ICON={audio:"🎙️",video:"🎥",text:"✍️",drawing:"🎨",file:"📎"},W_WORD={audio:"voice",video:"video",text:"written",drawing:"drawing",file:"attachment"};
+const W_ICON={audio:"🎙️",video:"🎥",text:"✍️",drawing:"🎨",file:"📎"},W_WORD={audio:"voice",video:"video",text:"written",drawing:"drawing",file:"photo or file"};
 /* attach a note or document */
 const W_DOCEXT={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",txt:"text/plain",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif",
   mp4:"video/mp4",mov:"video/quicktime",m4v:"video/mp4",webm:"video/webm","3gp":"video/3gpp",mkv:"video/x-matroska",m4a:"audio/mp4",mp3:"audio/mpeg",aac:"audio/aac",wav:"audio/wav",ogg:"audio/ogg",opus:"audio/ogg",amr:"audio/amr"};
@@ -1451,21 +1451,23 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
   const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=$("#w-text").value.trim();
   if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}
   if(wKind==="text"&&!text){wErr("Write your wish first.");return}
-  if(wKind==="pick"){if(!wPicked.length){wErr("Choose a video, voice note, photo or file from your phone first.");return}
+  if(wKind==="pick"&&!wPicked.length&&!text){wErr("Choose a video, voice note or photo from your phone, or write a message.");return}
+  if(wKind==="pick"){
     if(wPicked.some(x=>x.err)){wErr("Remove the files marked in red, then tap Send.");return}}
   if(wKind==="drawing"){if(!wStrokes.length){wErr("Draw something first.");return}wBlob=await cvBlob()}
   if((wKind==="audio"||wKind==="video")&&!wBlob){wErr(wRec&&wRec.state==="recording"?"Tap Stop first, then Send.":"Record your "+(wKind==="video"?"video":"voice note")+" first.");return}
   wSending=true;const btn=$("#wSend");btn.disabled=true;btn.textContent="Sending...";
   const meta={name,from,text,website:$("#w-web").value};let sent=0;
   try{
-    if(wKind==="pick"){const list=wPicked.slice();
+    if(wKind==="pick"&&!wPicked.length){await wUpload("text",null,"",meta,"");sent=1}
+    else if(wKind==="pick"){const list=wPicked.slice();
       for(let k=0;k<list.length;k++){const x=list[k];
         await wUpload(x.kind,new Blob([x.f],{type:x.type}),x.f.name,{...meta,text:k===0?text:""},list.length>1?`File ${k+1} of ${list.length}`:"");
         sent++;wPicked.splice(wPicked.indexOf(x),1);wPickRender()}}
     else{await wUpload(wKind,wKind==="text"?null:wBlob,wName,meta,"");sent=1}
     saveName(name);$("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
     $("#wTime").hidden=false;$("#wTime").textContent="";
-    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! ${sent>1?`All ${sent} files are saved`:"Your wish is saved"}. We'll give ${sent>1?"them":"it"} to ${hon()} at his party.`;
+    wErr("");const ok=document.createElement("div");ok.className="okmsg";ok.style.marginTop="10px";ok.textContent=`✓ Thank you, ${name.split(" ")[0]}! ${sent>2?`All ${sent} files are saved`:sent===2?"Both files are saved":"Your wish is saved"}. We'll give ${sent>1?"them":"it"} to ${hon()} at his party.`;
     $("#wForm").after(ok);setTimeout(()=>ok.remove(),9000);ok.scrollIntoView({behavior:"smooth",block:"center"})
   }catch(err){wProg(null);wErr((sent?`${sent} sent. `:"")+(err.message||"Couldn't send it. Please try again."))}
   finally{wSending=false;btn.disabled=false;btn.textContent=wSendLabel()}});

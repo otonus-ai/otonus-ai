@@ -177,6 +177,10 @@ case 'register':
       if ($isInvite && find_guest($db, 'code', $code) < 0) $g['code'] = $code;
     }
     if ($i >= 0) {
+      // Registering again must never wipe a wish written earlier: keep it, and add a new one under it.
+      $old = (string)($db['guests'][$i]['wish'] ?? '');
+      if ($g['wish'] === '') $g['wish'] = $old;
+      elseif ($old !== '' && mb_strpos($old, $g['wish']) === false) $g['wish'] = mb_substr($old . "\n\n" . $g['wish'], 0, 1500);
       $db['guests'][$i] = array_merge($db['guests'][$i], $g, ['updated' => date('c')]);
     } else {
       if (count($db['guests']) >= MAX_GUESTS) return ['ok' => false, 'error' => 'The list is full. Please contact the host.'];

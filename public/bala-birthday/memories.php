@@ -21,13 +21,17 @@ function with_mem(callable $fn) {
   $lock = fopen("$dir/mem.lock", 'c');
   flock($lock, LOCK_EX);
   $m = is_file("$dir/mem.json") ? json_decode(file_get_contents("$dir/mem.json"), true) : null;
+  if (!is_array($m) && is_file("$dir/mem.bak")) $m = json_decode(file_get_contents("$dir/mem.bak"), true);
   if (!is_array($m)) $m = [];
   $before = json_encode($m);
   $m += ['key' => '', 'state' => 'auto', 'posts' => [], 'rev' => 1, 'rl' => []];
   if ($m['key'] === '') $m['key'] = substr(bin2hex(random_bytes(8)), 0, 10);
   $result = $fn($m);
   if (json_encode($m) !== $before) {
-    file_put_contents("$dir/mem.tmp", json_encode($m));
+    // Never replace the good file with a half-written one (a full disk used to wipe the whole bank index).
+    $j = json_encode($m, JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($j === false || file_put_contents("$dir/mem.tmp", $j) !== strlen($j)) { flock($lock, LOCK_UN); fail('storage', 507); }
+    if (is_file("$dir/mem.json") && filesize("$dir/mem.json") > 2) @copy("$dir/mem.json", "$dir/mem.bak");
     rename("$dir/mem.tmp", "$dir/mem.json");
   }
   flock($lock, LOCK_UN);

@@ -216,6 +216,20 @@ out(with_mem(function (&$m) use ($a, $in) {
   if ($a === 'w_hide' && $x >= 0) { $m['vw'][$x]['hidden'] = empty($m['vw'][$x]['hidden']); $m['rev']++; }
   elseif ($a === 'w_rm' && $x >= 0) { @unlink(w_file($m['vw'][$x])); array_splice($m['vw'], $x, 1); $m['rev']++; }
   elseif ($a !== 'w_desk') return ['ok' => false, 'error' => 'unknown'];
+  // Bring back finished files whose entry was lost (the index was wiped by a full disk on party day).
+  $known = [];
+  foreach ($m['vw'] as $w) $known[$w['id']] = 1;
+  $exts = array_flip(array_merge(array_values(W_TYPES), array_values(W_DOCS)));
+  foreach (glob(w_dir() . '/*.*') ?: [] as $f) {
+    if (!preg_match('/^([a-f0-9]{12})\.([a-z0-9]{2,4})$/', basename($f), $mm) || isset($known[$mm[1]]) || !isset($exts[$mm[2]])) continue;
+    $mime = function_exists('mime_content_type') ? (string)@mime_content_type($f) : '';
+    $kind = strpos($mime, 'video/') === 0 ? 'video' : (strpos($mime, 'audio/') === 0 ? 'audio' : 'file');
+    if ($kind === 'file' && in_array($mm[2], ['mp4', 'mov', 'mkv', '3gp'], true)) { $kind = 'video'; $mime = $mime ?: 'video/mp4'; }
+    if (in_array($mm[2], ['m4a', 'mp3', 'aac', 'ogg', 'opus', 'wav', 'amr'], true)) { $kind = 'audio'; $mime = $mm[2] === 'm4a' ? 'audio/mp4' : str_replace('video/', 'audio/', $mime); }
+    $m['vw'][] = ['id' => $mm[1], 'name' => 'A guest (recovered)', 'from' => '', 'text' => '', 'kind' => $kind, 'mime' => $mime ?: 'application/octet-stream',
+      'ext' => $mm[2], 'fname' => '', 'size' => filesize($f), 'got' => filesize($f), 'n' => 0, 'done' => true, 't' => date('c', filemtime($f)), 'tok' => hash('sha256', bin2hex(random_bytes(12)))];
+    $known[$mm[1]] = 1;
+  }
   $list = []; $stuck = [];
   foreach (array_reverse($m['vw']) as $w) {
     if ($w['done']) $list[] = w_public($w, true);

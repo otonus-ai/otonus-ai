@@ -59,13 +59,15 @@ function str_in($in, $k, $max) {
   return mb_substr($v, 0, $max);
 }
 function digits($s) { return preg_replace('/\D/', '', (string)$s); }
+// Same person whether they type 416 555 1234, (416) 555-1234 or +1 416 555 1234.
+function phone_key($s) { $d = digits($s); return (strlen($d) === 11 && $d[0] === '1') ? substr($d, 1) : $d; }
 function int_in($in, $k, $min, $max, $def) {
   $v = isset($in[$k]) ? (int)$in[$k] : $def;
   return max($min, min($max, $v));
 }
 function new_code(&$db) { return sprintf('BD-%03d', $db['next']++); }
 function find_guest(&$db, $field, $value) {
-  foreach ($db['guests'] as $i => $g) if ($value !== '' && ($field === 'phone' ? digits($g['phone']) === $value : $g[$field] === $value)) return $i;
+  foreach ($db['guests'] as $i => $g) if ($value !== '' && ($field === 'phone' ? phone_key($g['phone']) === phone_key($value) : $g[$field] === $value)) return $i;
   return -1;
 }
 function public_guest($g) {
@@ -155,7 +157,7 @@ case 'register':
   if (!$isPost) fail('method', 405);
   if (!empty($in['website'])) out(['ok' => true, 'guest' => ['code' => 'BD-000', 'name' => '', 'adults' => 1, 'kids' => 0, 'arrived' => false]]);
   $name = str_in($in, 'name', 80);
-  $phone = digits($in['phone'] ?? '');
+  $phone = phone_key($in['phone'] ?? '');
   $email = str_in($in, 'email', 120);
   if ($name === '') fail('Add your name so we can put it on the list.');
   if (strlen($phone) < 10 || strlen($phone) > 15) fail('Enter a 10-digit mobile number. You will use it to check in at the door.');
@@ -201,7 +203,7 @@ case 'lookup':
 
 case 'checkin':
   if (!$isPost) fail('method', 405);
-  $phone = digits($in['phone'] ?? '');
+  $phone = phone_key($in['phone'] ?? '');
   if (strlen($phone) < 10 || strlen($phone) > 15) fail('Enter your 10-digit mobile number.');
   $name = str_in($in, 'name', 80);
   $adults = int_in($in, 'adults', 1, 10, 1);

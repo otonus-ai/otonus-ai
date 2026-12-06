@@ -747,14 +747,12 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <div class="flaps"><div class="flap"><b id="cd-d">00</b><span>days</span></div><div class="flap"><b id="cd-h">00</b><span>hrs</span></div><div class="flap"><b id="cd-m">00</b><span>min</span></div><div class="flap"><b id="cd-s">00</b><span>sec</span></div></div></div>
   </div>
 
-  <details class="fold big reg" id="rsvp"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.2"/></svg></i><span>Register for the party<small>Just your name and mobile. Tap to open.</small></span></summary><div class="fold-body">
+  <details class="fold big reg" id="rsvp"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.2"/></svg></i><span>Register for the party<small>Name, mobile and email. Tap to open.</small></span></summary><div class="fold-body">
       <form id="rsvpForm" novalidate>
         <label for="r-name">Your name<input id="r-name" required autocomplete="name"></label>
         <label for="r-phone">Mobile number<input id="r-phone" required inputmode="tel" autocomplete="tel"><small class="note" style="font-weight:500">You'll use it to check in at the door.</small></label>
-        <details class="opt" open><summary>More (optional): email</summary><div class="opt-body">
+        <label for="r-email">Email <span style="font-weight:500;color:var(--muted)">(optional)</span><input id="r-email" type="email" autocomplete="email" inputmode="email"></label>
         <input type="hidden" id="r-adults" value="1"><input type="hidden" id="r-kids" value="0">
-          <label for="r-email">Email (optional)<input id="r-email" type="email" autocomplete="email"></label>
-        <a class="wishlink" href="wishes/"><span aria-hidden="true">💌</span><span><b>Want to wish <span data-f="honoree"></span>?</b> Add photos, videos or a voice wish in the Wishes &amp; Memories Bank ›</span></a>
         <div hidden><label for="r-wish" style="margin-bottom:6px">A birthday wish for Bala (optional)</label>
           <div class="wishes" id="wishPick" aria-label="Tap a wish to use it">
             <button type="button">Happy 50th, Bala! 🎉</button>
@@ -769,11 +767,11 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <label for="r-gift"><input type="checkbox" id="r-gift" checked> Count me in for the group gift</label>
           <label for="r-secret"><input type="checkbox" id="r-secret"> I promise to keep it secret</label>
         </div>
-        </div></details>
         <p class="err" id="rsvpErr" hidden></p>
         <input id="r-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <button class="btn" type="submit" id="rsvpBtn">Register me</button>
         <div id="rsvpOk" hidden></div>
+        <a class="wishlink" href="wishes/"><span aria-hidden="true">💌</span><span><b>Want to wish <span data-f="honoree"></span>?</b> Add photos, videos or a voice wish in the Wishes &amp; Memories Bank ›</span></a>
       </form>
   </div></details>
   <details class="fold big" id="where"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></i><span>Location and dress code<small><span data-f="venue"></span>, <span data-f="address"></span></small></span></summary><div class="fold-body">
@@ -813,7 +811,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         <p class="note wfile" id="wToPickP">Already have a video or voice note? Use <a href="#" id="wToPick">From my phone</a>.</p>
       </div>
       <div class="wmsg">
-      <label for="w-pickmsg" class="wpm">Pick a ready wish<select id="w-pickmsg"><option value="">Choose a wish, or type your own below</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
+      <label for="w-pickmsg" class="wpm">Pick a ready wish<select id="w-pickmsg"><option value="">Choose a ready wish (optional)</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
       <label for="w-text" id="wTextL">Or type it<textarea id="w-text" maxlength="1500" placeholder="A few words for Bala"></textarea></label></div>
       </div><div class="wpart wpC">
       <h4 class="wsec" id="wSecA"><span aria-hidden="true">📸</span> Photos &amp; videos</h4>
@@ -834,7 +832,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   <div class="more">
       <details class="fold"><summary><span>How the night works<small>Register, come in, take a seat</small></span></summary><div class="fold-body">
         <ul class="feature-list">
-        <li><span class="fi">1</span><div><b>Register from this page</b><span>Just your name and mobile.</span></div></li>
+        <li><span class="fi">1</span><div><b>Register from this page</b><span>Your name and mobile, and email if you like.</span></div></li>
         <li><span class="fi">2</span><div><b>Come in like any party</b><span>Be there by <b data-f="arriveT"></b>, check in with your mobile and take a seat in the hall.</span></div></li>
         <li><span class="fi">3</span><div><b><span data-f="honoree"></span> comes in later</b><span>Once everyone is inside, a friend brings him into the hall, around 7 PM. All his friends are there to greet him.</span></div></li>
       </ul>
@@ -1636,7 +1634,7 @@ $("#wErase").addEventListener("click",()=>{wErasing=!wErasing;$("#wErase").setAt
 $("#wUndo").addEventListener("click",()=>{wStrokes.pop();redraw()});
 $("#wClear").addEventListener("click",e=>twoStep(e.currentTarget,"Tap again to clear",()=>{wStrokes=[];redraw()}));
 function cvBlob(){const c=document.createElement("canvas");c.width=1200;c.height=900;paint(c.getContext("2d"),1200,900);return new Promise(r=>c.toBlob(b=>r(b),"image/png"))}
-$("#w-pickmsg").addEventListener("change",e=>{const v=e.target.value;if(!v)return;const t=$("#w-text");t.value=t.value.trim()&&!t.value.includes(v)?t.value.trim()+"\n"+v:v;e.target.value="";t.focus()});
+/* a picked ready wish stays in the drop-down and is saved with the wish; the typing box stays the person's own words */
 function wMineList(){return lsGet(WMINE,[])}
 function wMineRender(){const l=wMineList();$("#wMine").innerHTML=l.length?`<div class="wmine"><span class="note">Sent from this phone:</span>${l.map(w=>`<div><span>${W_ICON[w.kind]||"✍️"}</span><b>${esc(w.name)}${w.kind==="text"?"":" · "+W_WORD[w.kind]}</b><button class="chip" type="button" data-wdel="${esc(w.id)}">Remove</button></div>`).join("")}</div>`:""}
 $("#wMine").addEventListener("click",e=>{const b=e.target.closest("[data-wdel]");if(!b)return;twoStep(b,"Tap again to remove",async()=>{const w=wMineList().find(x=>x.id===b.dataset.wdel);if(!w)return;
@@ -1657,11 +1655,11 @@ async function wUpload(kind,blob,fname,meta,label){
     wProg(1,(label?label+" · ":"")+"Uploaded 100%")}
   lsSet(WMINE,[{id:j.id,tok:j.tok,kind,name:meta.name},...wMineList()].slice(0,30));wMineRender();return j}
 $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)return;wErr("");
-  const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=$("#w-text").value.trim();
+  const name=$("#w-name").value.trim(),from=$("#w-from").value.trim(),text=[$("#w-pickmsg").value.trim(),$("#w-text").value.trim()].filter(Boolean).join("\n");
   if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}
   if(wKind==="text"&&!text){wErr("Write your wish first.");return}
   if(wKind==="pick"&&wRec&&wRec.state==="recording"){wErr("Tap Stop first, then Send.");return}
-  if(wKind==="pick"&&!wPicked.length&&!text&&!wBlob){wErr("Add a photo or video, or give your wish (speak or type). Either one is fine.");return}
+  if(wKind==="pick"&&!wPicked.length&&!text&&!wBlob){wErr("Add a photo or video, or give your wish (speak, pick or type). Any one is fine.");return}
   if(wKind==="pick"){
     if(wPicked.some(x=>x.err)){wErr("Remove the files marked in red, then tap Send.");return}}
   if(wKind==="drawing"){if(!wStrokes.length){wErr("Draw something first.");return}wBlob=await cvBlob()}
@@ -1677,7 +1675,7 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
         await wUpload(x.kind,new Blob([x.f],{type:x.type}),x.f.name,{...meta,text:k===0?tLeft:""},list.length>1?`File ${k+1} of ${list.length}`:"");
         sent++;wPicked.splice(wPicked.indexOf(x),1);wPickRender()}}
     else{await wUpload(wKind,wKind==="text"?null:wBlob,wName,meta,"");sent=1}
-    saveName(name);$("#w-text").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
+    saveName(name);$("#w-text").value="";$("#w-pickmsg").value="";if(wKind==="drawing"){wStrokes=[];redraw()}wReset();setTimeout(()=>wProg(null),1200);
     $("#wTime").hidden=false;$("#wTime").textContent="";$("#wStage").hidden=wKind==="pick";
     wErr("");$$(".wthanks").forEach(x=>x.remove());const ok=document.createElement("div");ok.className="wthanks";
     ok.innerHTML=`<h4>Thank you, ${esc(name.split(" ")[0])}! 🎉</h4><p>${sent>2?`All ${sent} are`:sent===2?"Both are":"Your wish is"} safe in the bank. We'll give ${sent>1?"them":"it"} to ${esc(hon())} at his party.</p><div class="row"><button type="button" class="btn sm" data-wmore>Send another</button><a class="btn sm ghost" target="_blank" rel="noopener" style="text-decoration:none" href="${esc(wShareURL())}">Share with a friend</a></div>`;

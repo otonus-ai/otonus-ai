@@ -206,7 +206,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .fold.reg{box-shadow:var(--shadow),0 0 0 2px #e3c46e}
 .wish-top{text-align:center;padding:22px 18px 18px;border-radius:26px;background:radial-gradient(120% 120% at 100% 0,rgba(255,226,140,.45),transparent 55%),linear-gradient(170deg,#fffdf6,#f6edd3);box-shadow:var(--shadow);border:1px solid #fff}
 .wish-top .hello{margin:0}
-.wish-top h1{font-size:clamp(34px,7vw,48px);margin:2px 0 8px}
+.wish-top h1{font-size:clamp(34px,7vw,48px);margin:2px 0 0}
 .wish-top p:last-child{color:var(--muted);margin:0 auto;max-width:520px;font-size:15.5px}
 #v-wish{max-width:760px}
 #v-wish .fold.wishc>summary{display:none}
@@ -631,8 +631,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <div class="map"><iframe id="mapFrame" title="Map to the venue" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
   </div></details>
-  <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span><small>Send videos, voice notes or photos from your phone. Kept secret until the surprise.</small></span></summary><div class="fold-body">
-    <p class="sub" style="margin:0 0 12px">Send a video, voice note or photo you already have on your phone, or a photo of a letter or a kid's drawing. You can add a message, or just write one. Nobody sees it before the party. We'll play them all for <span data-f="honoree"></span> after the surprise and keep them in his wishes book. Can't come? You can still send one.</p>
+  <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span></span></summary><div class="fold-body">
     <form id="wForm" novalidate>
       <div class="row2"><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
         <label for="w-from">From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
@@ -656,7 +655,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
       </div>
       <div class="wdoc" id="wDoc">
-        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Send videos, voice notes, photos or a letter from your phone</b><span class="note">Pick from your gallery or files. You can choose more than one. Videos up to 250 MB, other files up to 25 MB.</span>
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Video, voice note or photo</b>
           <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt,.m4a,.mp3,.aac,.opus,.amr,.mov,.heic" aria-label="Choose files from your phone"></span></div>
         <div id="wDocPrev"></div>
       </div>
@@ -882,7 +881,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   <div class="wish-top">
     <p class="hello">Birthday wishes for</p>
     <h1><span class="grad"><span data-f="honoree"></span>'s <span data-f="ageTh"></span></span></h1>
-    <p>Send a video, a voice note, a photo or a few words. Please sign it with your name. Every wish is kept private and given to <span data-f="honoree"></span> on his birthday.</p>
   </div>
   <div id="wishHome"></div>
 </section>

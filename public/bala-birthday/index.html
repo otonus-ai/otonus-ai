@@ -6,6 +6,7 @@
 <title>Surprise Birthday Party</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Great+Vibes&family=JetBrains+Mono:wght@500;700&display=swap">
+<script>if(location.hash==="#wish")document.documentElement.classList.add("prewish")</script>
 <style>
 /* Layout: light sky party scene (glossy balloons + cake with orbit ring over the Toronto skyline), "keep it secret" ribbon, ticket stubs, surprise-plan board, RSVP. Six views on one template. */
 :root{
@@ -20,6 +21,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.prewish #v-event{display:none}
 body{margin:0;background:var(--sky);color:var(--ink);font:400 16px/1.5 var(--f-body);
   background-image:radial-gradient(circle at 12% 8%,#f6ebcf,transparent 40%),radial-gradient(circle at 92% 30%,#eef2da,transparent 38%),radial-gradient(circle at 30% 95%,#f7eed6,transparent 40%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:rgba(255,252,242,.92)}
@@ -249,8 +251,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 #v-wish .fold.wishc{background:none!important;box-shadow:none!important;border:0;overflow:visible}
 #v-wish .fold.wishc>.fold-body{padding:0}
 #v-wish .wpart{padding:18px 16px;border-radius:24px;box-shadow:0 14px 30px -20px rgba(110,26,38,.45)}
-#v-wish .wpA{background:#fffdf8;border:1px solid #efdcbc;scroll-margin-top:74px}
-#v-wish .wpB{margin-top:14px}
+#v-wish .wpA{scroll-margin-top:74px}
+.wpC{margin-top:16px}
+#v-wish .wpC{margin-top:14px;background:#fffdf8;border:1px solid #efdcbc}
+.wpA.wpB{margin-top:0}
+.wpA .wsec{margin-top:18px}
 #v-wish .wshare,#v-wish #wMine{padding:0 6px}
 .bk-count{position:relative;display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:7px 14px;border-radius:999px;background:rgba(255,248,230,.16);border:1px solid rgba(255,226,160,.45);font:700 14.5px/1.2 var(--f-body);color:#fff3dc}
 .bk-count b{font:800 18px/1 var(--f-display);color:#ffe2a0}
@@ -760,7 +765,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
   <div id="wishSlot"><details class="fold big wishc" id="wish"><summary><i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></i><span>Send a wish for <span data-f="honoree"></span></span></summary><div class="fold-body">
     <form id="wForm" novalidate>
       <p class="wmem"><span aria-hidden="true">📸</span><b>Have memories of <span data-f="honoree"></span>? Add your photos and videos here.</b></p>
-      <div class="wpart wpA"><div><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
+      <div class="wpart wpA wpB"><div><label for="w-name">Your name<input id="w-name" autocomplete="name" maxlength="60"></label>
         <label for="w-from" hidden>From (optional)<input id="w-from" maxlength="60" placeholder="e.g. Bowling group, London"></label></div>
       <div class="wtabs" id="wTabs" hidden role="group" aria-label="How to send your wish"><button type="button" class="wmain" data-k="pick" aria-pressed="true">📎 From my phone</button><button type="button" data-k="text" aria-pressed="false">✍️ Write</button><button type="button" data-k="audio" aria-pressed="false">🎙️ Record voice</button><button type="button" data-k="video" aria-pressed="false">🎥 Record video</button><button type="button" data-k="drawing" aria-pressed="false">🎨 Draw</button></div>
       <div class="wdraw" id="wDraw" hidden>
@@ -770,13 +775,6 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
         </div><div class="wsz" id="wSz" role="group" aria-label="Brush size"><button type="button" data-s="4" aria-pressed="false" aria-label="Thin"><i style="width:5px;height:5px"></i></button><button type="button" data-s="9" aria-pressed="true" aria-label="Medium"><i style="width:9px;height:9px"></i></button><button type="button" data-s="18" aria-pressed="false" aria-label="Thick"><i style="width:15px;height:15px"></i></button></div>
         <button type="button" class="chip" id="wErase" aria-pressed="false">Eraser</button><button type="button" class="chip" id="wUndo">Undo</button><button type="button" class="chip" id="wClear">Clear</button></div>
       </div>
-      <h4 class="wsec" id="wSecA"><span aria-hidden="true">📸</span> Photos &amp; videos</h4>
-      <div class="wdoc" id="wDoc">
-        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Photos and videos</b>
-          <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="image/*,video/*" aria-label="Choose files from your phone"></span></div>
-        <div id="wDocPrev"></div>
-      </div>
-      </div><div class="wpart wpB">
       <h4 class="wsec" id="wSecB"><span aria-hidden="true">💬</span> Your wish</h4>
       <div class="wrec" id="wRec">
         <div class="wstage" id="wStage">
@@ -792,6 +790,13 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <div class="wmsg">
       <label for="w-pickmsg" class="wpm">Pick a ready wish<select id="w-pickmsg"><option value="">Choose a wish, or type your own below</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
       <label for="w-text" id="wTextL">Or type it<textarea id="w-text" maxlength="1500" placeholder="A few words for Bala"></textarea></label></div>
+      </div><div class="wpart wpC">
+      <h4 class="wsec" id="wSecA"><span aria-hidden="true">📸</span> Photos &amp; videos</h4>
+      <div class="wdoc" id="wDoc">
+        <div class="wdrop" id="wDocBox"><span class="big" aria-hidden="true">📲</span><b>Photos and videos</b>
+          <span class="pick btn">Choose from my phone<input type="file" id="w-doc" multiple accept="image/*,video/*" aria-label="Choose files from your phone"></span></div>
+        <div id="wDocPrev"></div>
+      </div>
       </div>
       <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="err" id="wErr" hidden></p>
@@ -1018,7 +1023,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
     <h1 class="bk-name" data-f="bankName"></h1>
     <p class="bk-tag">Photos, videos and wishes, all kept for <span data-f="honoree"></span></p>
     <p class="bk-count" id="wCount" hidden></p>
-    <a class="bk-go" href="#wishHome">📸 Add your moments</a>
+    <a class="bk-go" href="#wishHome">💛 Add your moments</a>
   </div>
   <div id="wishHome"></div>
 </section>
@@ -1240,6 +1245,7 @@ let orgOpen=false,want="desk";
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#send"]');if(!a)return;const h=a.getAttribute("href").slice(1),id=h==="send"?"wish":h;
   if(location.hash==="#"+h){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
 function route(){
+  document.documentElement.classList.remove("prewish");
   let v=location.hash.slice(1);wishOnly(v==="wish");
   if(v==="wish"){show("wish");$("#wish").open=true;window.scrollTo(0,0);return}
   if(v==="send"){location.replace("#wish");return}

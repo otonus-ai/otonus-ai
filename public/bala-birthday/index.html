@@ -259,7 +259,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 .wthanks p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
 .wthanks .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .wthanks .btn:not(.ghost){background:linear-gradient(100deg,#8a2433,#c9620f 60%,#f0a21a)}
-#wSend{width:100%;margin-top:14px}
+#wSend{width:100%;margin-top:16px;padding:17px 22px;font-size:17px}
 body.wishonly .tabs{display:none}
 body.wishonly .brand{pointer-events:none}
 .fold.wishc{box-shadow:var(--shadow),0 0 0 2px #cfe0a8}
@@ -296,8 +296,12 @@ body.wishonly .brand{pointer-events:none}
 .wmsg{display:grid;gap:10px;margin:10px 0 4px}
 .wsec{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font:800 18px/1.2 var(--f-display);color:#6e1a26}
 .wsec>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font-size:18px;background:linear-gradient(140deg,#fff1c9,#fde3a6);box-shadow:inset 0 0 0 1px #e6bf5c}
-.wmicbtn{font-size:16.5px;padding:15px 24px;background:linear-gradient(100deg,#8a2433,#c9620f 60%,#f0a21a)!important;box-shadow:0 12px 24px -12px rgba(160,60,15,.85)!important}
-.wmicbtn span{font-size:20px}
+.wmicbtn{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px auto 6px;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:#6e1a26}
+.wmicbtn .mc{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6404f,#8a2433 70%);box-shadow:0 0 0 8px rgba(214,64,79,.14),0 0 0 16px rgba(214,64,79,.07),0 14px 26px -10px rgba(110,26,38,.8);transition:transform .15s}
+.wmicbtn:active .mc{transform:scale(.95)}
+.wmicbtn b{font:800 18px/1.1 var(--f-display);margin-top:8px}
+.wmicbtn small{font:500 13.5px/1.2 var(--f-body);color:var(--muted)}
+#wRec .wctl{justify-content:center}
 #wRec.pk .wstage{min-height:0;padding:12px}
 #wRec.pk .wstage:not(.on) .wmic{display:none}
 .fold .wmsg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font:700 15.5px/1.3 var(--f-body);color:var(--ink)}
@@ -618,7 +622,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
 .fold.wishc label{color:#6e1a26}
 .fold.wishc input,.fold.wishc select,.fold.wishc textarea{border-color:#ecd3b8}
 .fold.wishc input:focus,.fold.wishc select:focus,.fold.wishc textarea:focus{border-color:#e8891a;box-shadow:0 0 0 3px rgba(232,137,26,.18);outline:0}
-.wdrop{border-color:#efcf95;background:radial-gradient(120% 90% at 50% 0,#fff6e2,#fffdf8)}
+.wdrop{border:2px dashed #e9cf9f;background:#fffdf8}
 .wdrop .big{font-size:0;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff3cf,#f5b02a 55%,#c9620f);box-shadow:0 10px 18px -8px rgba(160,70,10,.7);position:relative}
 .wdrop .big::before{content:"📸";position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
 .wdrop b{color:#6e1a26}
@@ -782,17 +786,17 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
           <div class="wmic" id="wMic" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           <div class="wtime" id="wTime" aria-live="polite">Tap Start, then speak</div>
         </div>
-        <div class="wctl"><button type="button" class="btn wmicbtn" id="wStart"><span aria-hidden="true">🎙️</span> Tap to speak your wish</button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
+        <div class="wctl"><button type="button" class="wmicbtn" id="wStart" aria-label="Tap to speak your wish"><span class="mc" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg></span><b>Tap to speak</b><small>Say your wish in your own voice</small></button><button type="button" class="btn hot" id="wStop" hidden>■ Stop</button><button type="button" class="btn ghost sm" id="wAgain" hidden>Record again</button></div>
         <p class="note wfile" id="wToPickP">Already have a video or voice note? Use <a href="#" id="wToPick">From my phone</a>.</p>
       </div>
       <div class="wmsg">
       <label for="w-pickmsg" class="wpm">Pick a ready wish<select id="w-pickmsg"><option value="">Choose a wish, or type your own below</option><optgroup label="English"><option>Happy 50th birthday, Bala! 🎉</option><option>Wishing you health, happiness and many more years!</option><option>Cheers to 50 amazing years!</option><option>Fifty and still the life of the party!</option><option>Many more happy returns of the day!</option><option>So glad to call you a friend. Happy birthday!</option><option>See you at the lanes, birthday boy! 🎳</option><option>Thank you for always being there. Have a wonderful day!</option><option>Wishing you love, laughter and good health always.</option><option>Happy birthday from all of us, far and near! 🌍</option></optgroup><optgroup label="தமிழ் (Tamil)"><option>இனிய பிறந்தநாள் வாழ்த்துக்கள், பாலா! 🎉</option><option>50வது பிறந்தநாள் வாழ்த்துக்கள்!</option><option>நீடூழி வாழ்க! 🙏</option><option>பல்லாண்டு பல்லாண்டு வாழ்க!</option><option>உடல் நலமும் மகிழ்ச்சியும் என்றும் நிலைக்கட்டும்!</option><option>இந்த நாள் இனிய நாளாக அமையட்டும்!</option><option>அன்பும் ஆரோக்கியமும் நிறைந்த வாழ்வு அமையட்டும்!</option><option>என்றும் இளமையுடன் வாழ வாழ்த்துகிறோம்!</option></optgroup></select></label>
       <label for="w-text" id="wTextL">Or type it<textarea id="w-text" maxlength="1500" placeholder="A few words for Bala"></textarea></label></div>
+      </div>
       <input id="w-web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <p class="err" id="wErr" hidden></p>
       <div class="wprog" id="wProg" hidden><i></i><span></span></div>
-      <button class="btn" type="submit" id="wSend">Send my wish</button>
-      </div>
+      <button class="btn" type="submit" id="wSend">Send my memories 💛</button>
     </form>
     <div id="wMine"></div>
     <div class="wshare"><span>Know someone who should send one? Share the bank with them.</span><a class="chip" id="wShare" href="#" target="_blank" rel="noopener" style="text-decoration:none">Share on WhatsApp</a></div>
@@ -1536,7 +1540,7 @@ $("#wToPick").addEventListener("click",e=>{e.preventDefault();wSetKind("pick")})
 function wShareURL(){return "https://wa.me/?text="+encodeURIComponent(`Hi! 🎉 We're collecting birthday wishes for ${hon()}'s ${ageTh()?ageTh()+" ":""}birthday. Please keep it a secret from ${hon()} 🤫\n\nAdd your photos, videos or a voice wish here. Just add your name and tap Send:\n${BASE}wishes/\n\nWe'll show them all to ${hon()} at the party. Thank you! 🙏`)}
 async function wCountLoad(){try{const j=await api("w_count");const n=j&&j.ok?j.people:0,el=$("#wCount");if(!el)return;el.hidden=n<1;el.innerHTML=n<1?"":`💛 <b>${n}</b> ${n===1?"friend has":"friends have"} added to the bank`}catch(_){}}
 document.addEventListener("click",e=>{if(!e.target.closest("[data-wmore]"))return;$$(".wthanks").forEach(x=>x.remove());($("#v-wish:not([hidden]) .wpA")||$("#wForm")).scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#w-name").focus({preventScroll:true}),450)});
-function wSendLabel(){return wKind==="pick"&&wPicked.length>1?`Send my ${wPicked.length} files`:"Send my wish"}
+function wSendLabel(){return wKind==="pick"?"Send my memories 💛":"Send my wish"}
 $("#wTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!wSending)wSetKind(b.dataset.k)});
 $("#wStart").addEventListener("click",async()=>{wErr("");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){wErr(wKind==="pick"?"This browser can't record here. Please type your wish below instead.":"This browser can't record here. Open the link in Chrome or Safari, or choose a file from your phone below.");return}
@@ -1620,7 +1624,7 @@ $("#wForm").addEventListener("submit",async e=>{e.preventDefault();if(wSending)r
   if(!name){wErr("Add your name so "+hon()+" knows who it is from.");$("#w-name").focus();return}
   if(wKind==="text"&&!text){wErr("Write your wish first.");return}
   if(wKind==="pick"&&wRec&&wRec.state==="recording"){wErr("Tap Stop first, then Send.");return}
-  if(wKind==="pick"&&!wPicked.length&&!text&&!wBlob){wErr("Add a photo or video, speak your wish, or type a few words.");return}
+  if(wKind==="pick"&&!wPicked.length&&!text&&!wBlob){wErr("Add a photo or video, or give your wish (speak or type). Either one is fine.");return}
   if(wKind==="pick"){
     if(wPicked.some(x=>x.err)){wErr("Remove the files marked in red, then tap Send.");return}}
   if(wKind==="drawing"){if(!wStrokes.length){wErr("Draw something first.");return}wBlob=await cvBlob()}

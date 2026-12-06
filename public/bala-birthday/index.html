@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://otonus.ai/bala-birthday/og.jpg?v=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Great+Vibes&family=JetBrains+Mono:wght@500;700&display=swap">
-<script>if(/^#wish(es)?$/.test(location.hash))document.documentElement.classList.add("prewish")</script>
+<script>if(/^#(wish|wishes|moments)$/.test(location.hash))document.documentElement.classList.add("prewish")</script>
 <style>
 /* Layout: light sky party scene (glossy balloons + cake with orbit ring over the Toronto skyline), "keep it secret" ribbon, ticket stubs, surprise-plan board, RSVP. Six views on one template. */
 :root{
@@ -270,7 +270,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--violet);
 #v-wish .fold.wishc{background:none!important;box-shadow:none!important;border:0;overflow:visible}
 #v-wish .fold.wishc>.fold-body{padding:0}
 #v-wish .wpart{padding:18px 16px;border-radius:24px;box-shadow:0 14px 30px -20px rgba(110,26,38,.45)}
-#v-wish .wpA{scroll-margin-top:74px}
+#v-wish .wpA,#v-wish .wpC{scroll-margin-top:84px}
 .wpC{margin-top:16px}
 #v-wish .wpC{margin-top:14px;background:#fffdf8;border:1px solid #efdcbc}
 /* raised cards: same lifted feel as the bank card, in their own light colours */
@@ -1296,7 +1296,8 @@ let orgOpen=false,want="desk";
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#rsvp"],a[href="#where"],a[href="#send"]');if(!a)return;const h=a.getAttribute("href").slice(1),id=h==="send"?"wish":h;
   if(location.hash==="#"+h){e.preventDefault();show("event");$("#"+id).open=true;$("#"+id).scrollIntoView({behavior:"smooth",block:"start"})}});
 function route(){
-  if(location.hash==="#wishes"){wishOnly(true);show("wish");$("#wish").open=true;document.documentElement.classList.remove("prewish");window.scrollTo(0,0);return}
+  if(location.hash==="#wishes"||location.hash==="#moments"){wishOnly(true);show("wish");$("#wish").open=true;if(!$("#w-name").value)$("#w-name").value=lsGet(MNAME,"");document.documentElement.classList.remove("prewish");window.scrollTo(0,0);
+    if(location.hash==="#moments")setTimeout(()=>{const c=$("#v-wish .wpC");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},350);return}
   document.documentElement.classList.remove("prewish");
   let v=location.hash.slice(1);wishOnly(v==="wish");
   if(v==="wish"){show("wish");$("#wish").open=true;window.scrollTo(0,0);return}
@@ -1307,7 +1308,7 @@ function route(){
   show(v);window.scrollTo(0,0);
 }
 /* the #wish link shows only the wishes card: no venue, time or guest pages */
-document.addEventListener("click",e=>{const a=e.target.closest(".bk-go");if(!a)return;e.preventDefault();($("#v-wish .wpA")||$("#wishHome")).scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("#w-name").focus({preventScroll:true}),450)});
+document.addEventListener("click",e=>{const a=e.target.closest(".bk-go");if(!a)return;e.preventDefault();($("#v-wish .wpC")||$("#wishHome")).scrollIntoView({behavior:"smooth",block:"start"})});
 function wishOnly(on){document.body.classList.toggle("wishonly",on);const w=$("#wish"),to=on?$("#wishHome"):$("#wishSlot");if(w.parentNode!==to)to.appendChild(w);
   document.title=on?"Birthday wishes for "+hon():hon()+"'s 50th birthday"}
 function show(v){
@@ -1360,7 +1361,7 @@ $("#rsvpForm").addEventListener("submit",async e=>{e.preventDefault();
   ok.scrollIntoView({behavior:"smooth",block:"center"});
 });
 /* after check-in or registering: one warm line and one button to the bank, where tonight's photos and videos go */
-function bankNudge(here){return `<a class="nudge${here?" big":""}" href="wishes/"><span class="ni" aria-hidden="true">📸</span><span><b>${here?"Capture the moments tonight!":"Have photos or a wish for "+esc(hon())+"?"}</b><small>${here?"Add your photos and videos to "+esc(hon())+"'s Wishes &amp; Memories Bank. We'll share them all in the slideshow.":"Add them to the Wishes &amp; Memories Bank, any time before or during the party."}</small></span><em aria-hidden="true">›</em></a>`}
+function bankNudge(here){return `<a class="nudge${here?" big":""}" href="${here?"#moments":"wishes/"}"><span class="ni" aria-hidden="true">📸</span><span><b>${here?"Capture the moments tonight!":"Have photos or a wish for "+esc(hon())+"?"}</b><small>${here?"Add your photos and videos to "+esc(hon())+"'s Wishes &amp; Memories Bank. We'll share them all in the slideshow.":"Add them to the Wishes &amp; Memories Bank, any time before or during the party."}</small></span><em aria-hidden="true">›</em></a>`}
 function ticket(g,here){
   return `<div class="pass"><div class="pass-main"><div class="pass-head"><img src="${$("#logo").src}" alt="">${here?"Checked in":"Your party ticket"}</div>
   <h3>${esc(g.name)}</h3>

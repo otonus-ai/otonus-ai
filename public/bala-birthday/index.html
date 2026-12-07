@@ -1507,7 +1507,7 @@ let mkey=lsGet(MK,""),memRev=0,memPosts=[],memView="",memShow="wall",memT,mdesk=
 const mine=lsGet(MINE,{}),hearts=new Set(lsGet(HEARTS,[]));
 function setKey(k){mkey=k;lsSet(MK,k);$("#memTab").hidden=false}
 function saveName(n){if(n)lsSet(MNAME,n)}
-const keyNow=()=>mkey||(mdesk&&mdesk.key)||"";
+const keyNow=()=>(mdesk&&mdesk.key)||mkey||""; /* the organiser's copy from the server wins over an old key saved in this browser */
 const memLink=()=>keyNow()?BASE+"?m="+keyNow()+"#memories":"";
 const imgURL=(p,t)=>API+"?a=m_img&k="+encodeURIComponent(keyNow())+"&p="+p+(t?"&s=t":"");
 const qm=new URLSearchParams(location.search).get("m");
@@ -1522,6 +1522,7 @@ async function loadMem(){
   else if(mkey){j=await api("m_list",null,"&k="+encodeURIComponent(mkey)+"&rev="+memRev)}
   else j={ok:false,error:"key"};
   if(!j.ok&&j.error!=="key"){memT=setTimeout(loadMem,30000);return}
+  if(!j.ok&&mkey&&!orgOpen){mkey="";lsSet(MK,"")} /* an old album key no longer works: forget it */
   $("#memNoKey").hidden=j.ok;if(!j.ok){["#memClosed","#memForm","#memTools","#mFeed","#mGrid"].forEach(x=>$(x).hidden=true);return}
   memView=j.view;
   if(j.view==="closed"&&!orgOpen){memPosts=[];memRev=0}else if(!j.same){memPosts=j.posts||[];memRev=j.rev||0}
@@ -1529,6 +1530,8 @@ async function loadMem(){
 }
 function renderMem(){
   const closed=memView==="closed";
+  /* Guests: when the wall itself has nothing, everything is in the wishes book, so go straight there */
+  if(!orgOpen&&!closed&&!memPosts.length&&location.hash==="#memories"){location.replace("#book");return}
   $("#memClosed").hidden=!closed;
   $("#memClosedH").textContent=orgOpen?"Closed for guests right now":"The memory wall opens right after the surprise";
   $("#memClosedP").textContent=orgOpen?"Guests see this wall once you press SURPRISE! on the desk, or choose Open now under Memory wall.":"Keep this page. Once the surprise is done, come back here to share your photos and wishes with everyone.";
@@ -1851,7 +1854,7 @@ $("#show").addEventListener("mousemove",shUi);$("#show").addEventListener("touch
 $("#shMus").onchange=e=>{const f=e.target.files[0];if(!f)return;const m=$("#shMusic");m.src=URL.createObjectURL(f);m.volume=0.6;$("#shMusL").textContent=f.name.replace(/\.[^.]+$/,"").slice(0,24);if(!shPaused)m.play().catch(()=>{});const cur=shList[shAt];shMusicDuck(cur&&(cur.t==="video"||cur.t==="audio"))};
 document.addEventListener("keydown",e=>{if($("#show").hidden)return;if(e.key==="ArrowRight")shShow(shAt+1);else if(e.key==="ArrowLeft")shShow(shAt-1);else if(e.key===" "){e.preventDefault();shToggle()}else if(e.key==="Escape"&&!document.fullscreenElement)shClose();shUi()});
 /* desk controls for the wall */
-async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk=j;
+async function memDesk(){const j=await api("m_desk",{pin});if(!j.ok)return;mdesk=j;if(j.key&&mkey!==j.key)setKey(j.key);
   $$("#memModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ms===j.state));
   $("#md-link").textContent=memLink();const vis=j.posts.filter(p=>!p.hidden);
   $("#md-count").textContent=`${j.photos} photos · ${vis.length} posts · ${j.view==="closed"?"closed for guests":j.view==="open"?"open for posts":"view only"}`;

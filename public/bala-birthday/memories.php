@@ -47,8 +47,9 @@ function party_mode() {
 function party_over() {
   $f = data_dir() . '/db.json';
   $db = is_file($f) ? json_decode(file_get_contents($f), true) : [];
-  $d = (string)($db['settings']['date'] ?? '') ?: '2026-12-06'; // the party date, unless Setup changed it
-  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) return false;
+  $d = (string)($db['settings']['date'] ?? '');
+  $ts = $d !== '' ? strtotime($d) : false;
+  $d = $ts ? date('Y-m-d', $ts) : '2026-12-06'; // the party date, unless Setup changed it
   $tz = new DateTimeZone('America/Toronto');
   return (new DateTime('now', $tz))->format('Y-m-d') > $d;
 }

@@ -236,5 +236,13 @@ out(with_mem(function (&$m) use ($a, $in) {
     else
       $stuck[] = ['live' => empty($w['err']) && strtotime($w['t']) > time() - 1800, 'name' => $w['name'], 'kind' => $w['kind'], 'fname' => $w['fname'] ?? '', 'mb' => round($w['size'] / 1048576, 1), 'pct' => $w['size'] ? (int)floor($w['got'] * 100 / $w['size']) : 0, 'why' => $w['err'] ?? '', 't' => $w['ft'] ?? $w['t']];
   }
-  return ['ok' => true, 'wishes' => $list, 'stuck' => array_slice($stuck, 0, 20)];
+  // A plain health line for the organiser: where the bank lives and whether it can take uploads.
+  $wd = w_dir(); $wf = glob($wd . '/*') ?: []; $bytes = 0; foreach ($wf as $f) $bytes += (int)@filesize($f);
+  $ini = function ($k) { return (string)ini_get($k); };
+  $health = ['dir' => preg_replace('#^/home/[^/]+#', '~', $wd), 'files' => count($wf), 'mb' => round($bytes / 1048576, 1),
+    'free_gb' => ($fr = @disk_free_space($wd)) === false ? null : round($fr / 1073741824, 1), 'writable' => is_writable($wd),
+    'tmp_free_gb' => ($tf = @disk_free_space(sys_get_temp_dir())) === false ? null : round($tf / 1073741824, 1),
+    'upload_max' => $ini('upload_max_filesize'), 'post_max' => $ini('post_max_size'), 'uploads' => $ini('file_uploads'),
+    'bak' => is_file(mem_dir() . '/mem.bak'), 'fallback' => strpos($wd, '/public_html/') !== false];
+  return ['ok' => true, 'wishes' => $list, 'stuck' => array_slice($stuck, 0, 20), 'health' => $health];
 }));

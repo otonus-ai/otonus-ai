@@ -58,6 +58,7 @@ function mem_view_state($m) {
   if ($m['state'] === 'open') return 'open';
   if ($m['state'] === 'archive') return 'archive';
   if ($m['state'] === 'auto' && (party_mode() === 'boom' || party_over())) return 'open';
+  if (party_over()) return 'archive'; // after the party, everyone with the link can at least look (SURESH's call)
   return 'closed';
 }
 function mem_key_ok($m, $k) { return is_string($k) && $k !== '' && hash_equals($m['key'], $k); }

@@ -43,11 +43,20 @@ function party_mode() {
   $db = is_file($f) ? json_decode(file_get_contents($f), true) : [];
   return $db['mode'] ?? 'ready';
 }
+// Once the party day is over the wall opens by itself, even if nobody pressed SURPRISE!.
+function party_over() {
+  $f = data_dir() . '/db.json';
+  $db = is_file($f) ? json_decode(file_get_contents($f), true) : [];
+  $d = (string)($db['settings']['date'] ?? '') ?: '2026-12-06'; // the party date, unless Setup changed it
+  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) return false;
+  $tz = new DateTimeZone('America/Toronto');
+  return (new DateTime('now', $tz))->format('Y-m-d') > $d;
+}
 // What guests see: closed (not yet), open (can post) or archive (view only).
 function mem_view_state($m) {
   if ($m['state'] === 'open') return 'open';
   if ($m['state'] === 'archive') return 'archive';
-  if ($m['state'] === 'auto' && party_mode() === 'boom') return 'open';
+  if ($m['state'] === 'auto' && (party_mode() === 'boom' || party_over())) return 'open';
   return 'closed';
 }
 function mem_key_ok($m, $k) { return is_string($k) && $k !== '' && hash_equals($m['key'], $k); }
@@ -102,7 +111,7 @@ case 'm_book':
   $m = with_mem(function (&$m) { return $m; });
   $isOrg = false;
   if (!mem_key_ok($m, $k) || mem_view_state($m) === 'closed') {
-    if (empty($in['pin'])) fail('closed', 403);
+    if (empty($in['pin'])) fail(mem_key_ok($m, $k) ? 'closed' : 'nokey', 403);
     require_pin($in);
     $isOrg = true;
   }

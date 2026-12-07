@@ -1078,7 +1078,7 @@ footer img{width:22px;vertical-align:-6px;margin-right:6px}
       <p id="bookSub">Every wish, under each guest's name, with their photos from the night.</p>
       <div class="cta"><button class="btn sm" type="button" data-show hidden id="bookShow">▶ Slideshow</button><button class="btn sm" type="button" id="bookPrint">Print or save as PDF</button><a class="btn sm ghost" href="#memories">Back to memories</a></div>
     </div>
-    <div class="panel mem-closed" id="bookClosed" hidden><div class="big" aria-hidden="true">💌</div><h3>The wishes book opens after the surprise</h3><p class="sub">Come back once the party has started.</p></div>
+    <div class="panel mem-closed" id="bookClosed" hidden><div class="big" aria-hidden="true">💌</div><h3 id="bookClosedH">The wishes book opens after the surprise</h3><p class="sub" id="bookClosedP">Come back once the party has started.</p></div>
     <div class="pages" id="bookPages"></div>
   </div>
 </section>
@@ -1750,7 +1750,7 @@ addEventListener("beforeunload",e=>{if(wSending){e.preventDefault();e.returnValu
 async function loadBook(){
   $("#bookShow").hidden=!orgOpen;
   const [j,wl]=await Promise.all([orgOpen?api("m_book",{pin}):api("m_book",null,"&k="+encodeURIComponent(mkey)),orgOpen?api("w_list",{pin}):api("w_list",null,"&k="+encodeURIComponent(mkey))]);
-  const closed=!j.ok;$("#bookClosed").hidden=!closed;if(closed){$("#bookPages").innerHTML="";return}
+  const closed=!j.ok;$("#bookClosed").hidden=!closed;if(closed){$("#bookPages").innerHTML="";const nk=j.error==="nokey";$("#bookClosedH").textContent=nk?"This wishes book is for Bala and the party guests":"The wishes book opens after the surprise";$("#bookClosedP").textContent=nk?"Open it with the Memories link the organisers shared in the guests' group.":"Come back once the party has started.";return}
   if(!mdesk&&j.key)mdesk={key:j.key};
   const by=new Map(),norm=n=>n.toLowerCase().replace(/\s+/g," ").trim();
   const add=(name,t)=>{const k=norm(name);if(!k)return null;if(!by.has(k))by.set(k,{name:name.trim(),t,w:[],ph:[],rec:[]});return by.get(k)};

@@ -1530,6 +1530,8 @@ async function loadMem(){
 }
 function renderMem(){
   const closed=memView==="closed";
+  /* Guests: when the wall itself has nothing, everything is in the wishes book, so go straight there */
+  if(!orgOpen&&!closed&&!memPosts.length&&location.hash==="#memories"){location.replace("#book");return}
   $("#memClosed").hidden=!closed;
   $("#memClosedH").textContent=orgOpen?"Closed for guests right now":"The memory wall opens right after the surprise";
   $("#memClosedP").textContent=orgOpen?"Guests see this wall once you press SURPRISE! on the desk, or choose Open now under Memory wall.":"Keep this page. Once the surprise is done, come back here to share your photos and wishes with everyone.";

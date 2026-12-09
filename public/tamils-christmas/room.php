@@ -133,22 +133,26 @@ if ($a === 'post') {
       $dest = photo_dir() . "/$id.jpg";
       if (!move_uploaded_file($file['tmp_name'], $dest) || filesize($dest) !== (int)$file['size']) { @unlink($dest); return 'storage'; }
     }
-    $it = ['id' => $id, 'name' => $name, 'text' => $text, 'photo' => $has, 'w' => $w, 'h' => $h, 'at' => date('c')];
+    $key = bin2hex(random_bytes(16));
+    $it = ['id' => $id, 'name' => $name, 'text' => $text, 'photo' => $has, 'w' => $w, 'h' => $h, 'at' => date('c'), 'kh' => hash('sha256', $key)];
     $db['items'][] = $it;
+    $it['key'] = $key;
     return $it;
   });
   if ($res === 'busy') fail('busy', 429);
   if ($res === 'full') fail('full', 507);
   if ($res === 'storage') fail('storage', 507);
-  out(['ok' => true, 'item' => pub($res)]);
+  out(['ok' => true, 'item' => pub($res), 'key' => $res['key']]);
 }
 
 if ($a === 'del') {
   if ($method !== 'POST') fail('method', 405);
-  if (!is_org($_POST['org'] ?? '')) fail('org', 401);
+  $org = is_org($_POST['org'] ?? '');
+  $kh = hash('sha256', strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)($_POST['key'] ?? ''))));
   $id = (int)($_POST['id'] ?? 0);
-  $gone = with_feed(function (&$db) use ($id) {
-    foreach ($db['items'] as $i => $it) if ($it['id'] === $id) { array_splice($db['items'], $i, 1); return true; }
+  $gone = with_feed(function (&$db) use ($id, $org, $kh) {
+    // Organisers can remove any post; a guest can remove a post made from their own phone.
+    foreach ($db['items'] as $i => $it) if ($it['id'] === $id && ($org || (!empty($it['kh']) && hash_equals($it['kh'], $kh)))) { array_splice($db['items'], $i, 1); return true; }
     return false;
   });
   if ($gone) @unlink(photo_dir() . "/$id.jpg");

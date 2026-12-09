@@ -165,7 +165,7 @@ $('send').addEventListener('click',async()=>{
     let ok=true;
     if(j.f){try{fd.append('photo',await shrink(j.f),'photo.jpg')}catch(e){ok=false}}
     const r=ok?await send(fd):{ok:false,error:'type'};
-    if(r.ok){done++;if(r.item)addItem(r.item,true)}else{failed++;var lastErr=r.error}
+    if(r.ok){done++;if(r.key)saveKey(r.item.id,r.key);if(r.item)addItem(r.item,true)}else{failed++;var lastErr=r.error}
     bar(Math.round((done+failed)/total*100));
   }
   $('send').disabled=false;bar(null);
@@ -174,14 +174,18 @@ $('send').addEventListener('click',async()=>{
 });
 
 /* ---------- feed ---------- */
+const KK='hx26_keys';
+function keys(){try{return JSON.parse(localStorage.getItem(KK)||'{}')}catch(e){return{}}}
+function saveKey(id,k){const o=keys();o[id]=k;try{localStorage.setItem(KK,JSON.stringify(o))}catch(e){}}
 function ago(iso){const s=(Date.now()-new Date(iso))/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
 function postEl(it){const a=document.createElement('article');a.className='post';a.dataset.id=it.id;
   if(it.photo){const im=document.createElement('img');im.loading='lazy';im.src='room.php?a=img&id='+it.id;im.alt='Photo shared by '+it.name;if(it.w&&it.h){im.width=it.w;im.height=it.h}a.append(im)}
   const t=document.createElement('div');t.className='tx';const n=document.createElement('div');n.className='nm';n.textContent=it.name;const sm=document.createElement('small');sm.textContent=ago(it.at);n.append(sm);t.append(n);
   if(it.text){const p=document.createElement('p');p.textContent=it.text;if(!it.photo)p.className='wish';t.append(p)}
-  if(isOrg){const b=document.createElement('button');b.className='rm';b.type='button';b.textContent='Remove';
-    b.onclick=async()=>{if(!b.classList.contains('y')){b.classList.add('y');b.textContent='Yes, remove';return}
-      const fd=new FormData();fd.append('org',org);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));
+  const myKey=keys()[it.id];
+  if(isOrg||myKey){const b=document.createElement('button');b.className='rm';b.type='button';b.textContent='Delete';
+    b.onclick=async()=>{if(!b.classList.contains('y')){b.classList.add('y');b.textContent='Yes, delete';return}
+      const fd=new FormData();fd.append('org',org);fd.append('key',myKey||'');fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));
       if(r.ok){items=items.filter(x=>x.id!==it.id);a.remove();count()}};t.append(b)}
   a.append(t);return a}
 function count(){$('count').textContent=items.length?items.length+(items.length===1?' post':' posts'):'';if(!items.length)$('feed').innerHTML='<p class="empty">Nothing here yet. Be the first to share a photo or a wish!</p>'}

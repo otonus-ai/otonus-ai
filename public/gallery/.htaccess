@@ -1,0 +1,13 @@
+# Otonus Gallery: every photo here is encrypted; only the album password opens it in the browser.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Referrer-Policy "no-referrer"
+  <FilesMatch "\.bin$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "^(lock\.json|album\.bin|index\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+AddType application/octet-stream .bin

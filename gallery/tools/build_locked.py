@@ -1,0 +1,141 @@
+"""Build a password-locked album for plain web hosting (otonus.ai/gallery/<slug>/).
+
+Every photo, the album list and the theme art are encrypted (AES-256-GCM) with a random album key.
+The album key itself is stored encrypted with a key made from the password (PBKDF2-SHA256), so the
+public repo and the web server only ever hold locked files. The page unlocks them in the browser.
+
+  GALLERY_PASSWORD=... python3 build_locked.py --src photos/ --album album.json --key album.key --out ../../public/gallery/<slug>
+
+album.json: {"title", "date", "eyebrow", "cover", "theme": {...}, "art": {"theme-poster": "file.png", ...},
+             "groups": {"IMG_1037": "Friends", ...}, "skip": ["IMG_1099"], "music": ["01 song.mp3", ...]}
+--key keeps the album key between runs (create it once, keep it OUT of the repo) so photos can be added
+later without changing the password. Re-running only re-encrypts what changed.
+"""
+import argparse, base64, hashlib, json, os, secrets, sys, tempfile
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.primitives import hashes
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from photos import PHOTO_EXT, make_web_copies, photo_id
+
+ITER = 310_000
+b64 = lambda b: base64.b64encode(b).decode()
+
+
+def seal(key: bytes, data: bytes) -> bytes:
+    iv = secrets.token_bytes(12)
+    return iv + AESGCM(key).encrypt(iv, data, None)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--album", required=True)
+    ap.add_argument("--key", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--full", type=int, default=1600)
+    ap.add_argument("--thumb", type=int, default=420)
+    a = ap.parse_args()
+    pw = os.environ.get("GALLERY_PASSWORD", "")
+    if len(pw) < 10:
+        sys.exit("Set GALLERY_PASSWORD (10+ characters).")
+    cfg = json.load(open(a.album))
+    if os.path.exists(a.key):
+        key = base64.b64decode(open(a.key).read().strip())
+    else:
+        key = secrets.token_bytes(32)
+        with open(a.key, "w") as fh:
+            fh.write(b64(key))
+        os.chmod(a.key, 0o600)
+    os.makedirs(f"{a.out}/e", exist_ok=True)
+
+    # previous build: reuse encrypted files whose source has not changed
+    state_path = a.key + ".state.json"
+    state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    keep, photos, skip = set(), [], set(cfg.get("skip", []))
+
+    def put(name, data_fn, src_hash):
+        """Encrypt one output under e/<name>.bin unless it is unchanged."""
+        keep.add(name)
+        if state.get(name) == src_hash and os.path.exists(f"{a.out}/e/{name}.bin"):
+            return
+        with open(f"{a.out}/e/{name}.bin", "wb") as fh:
+            fh.write(seal(key, data_fn()))
+        state[name] = src_hash
+
+    names = sorted(f for f in os.listdir(a.src) if f.lower().endswith(PHOTO_EXT))
+    with tempfile.TemporaryDirectory() as tmp:
+        for n in names:
+            pid = photo_id(n)
+            if pid.upper() in skip or n.rsplit(".", 1)[0] in skip:
+                continue
+            p = os.path.join(a.src, n)
+            h = hashlib.md5(open(p, "rb").read()).hexdigest()
+            meta_key = f"meta:{pid}"
+            if state.get(f"full-{pid}") != h or meta_key not in state:
+                meta = make_web_copies(p, f"{tmp}/f.webp", f"{tmp}/t.webp", full=a.full, thumb=a.thumb)
+                state[meta_key] = meta
+                put(f"full-{pid}", lambda: open(f"{tmp}/f.webp", "rb").read(), h)
+                put(f"thumb-{pid}", lambda: open(f"{tmp}/t.webp", "rb").read(), h)
+            else:
+                keep.update({f"full-{pid}", f"thumb-{pid}"})
+            m = state[meta_key]
+            rec = {"id": pid, "w": m["w"], "h": m["h"]}
+            g = cfg.get("groups", {}).get(n.rsplit(".", 1)[0].upper())
+            if g:
+                rec["group"] = g
+            photos.append((m.get("taken") or "", n, rec))
+
+        # theme art (poster, garland ...): one web copy, kept PNG transparency as WebP
+        for aid, file in cfg.get("art", {}).items():
+            p = os.path.join(os.path.dirname(a.album), file)
+            h = hashlib.md5(open(p, "rb").read()).hexdigest()
+            def art(p=p):
+                im = Image.open(p)
+                im.thumbnail((2000, 2000), Image.LANCZOS)
+                out = f"{tmp}/art.webp"
+                im.save(out, "WEBP", quality=82, method=5)
+                return open(out, "rb").read()
+            put(f"full-{aid}", art, h)
+
+        music = []
+        for i, file in enumerate(cfg.get("music", [])):
+            p = os.path.join(os.path.dirname(a.album), file)
+            ext = file.rsplit(".", 1)[1].lower()
+            mid = f"song{i + 1}"
+            put(f"music-{mid}", lambda p=p: open(p, "rb").read(), hashlib.md5(open(p, "rb").read()).hexdigest())
+            music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
+
+    photos.sort(key=lambda x: (x[0], x[1]))
+    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note") if k in cfg}
+    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music})
+    with open(f"{a.out}/e/album.bin", "wb") as fh:
+        fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))
+
+    # the album key, locked with the password
+    salt = secrets.token_bytes(16)
+    kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER)
+    wrapped = seal(kdf.derive(pw.encode()), key)
+    with open(f"{a.out}/lock.json", "w") as fh:
+        json.dump({"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITER, "salt": b64(salt), "key": b64(wrapped),
+                   "title": cfg.get("lockTitle", "Private album")}, fh)
+
+    for f in os.listdir(f"{a.out}/e"):
+        if f.endswith(".bin") and f != "album.bin" and f[:-4] not in keep:
+            os.remove(f"{a.out}/e/{f}")
+            state.pop(f[:-4], None)
+    with open(state_path, "w") as fh:
+        json.dump(state, fh)
+    # the page: the shared gallery page, switched to locked mode, assets from ../assets/
+    here = os.path.dirname(os.path.abspath(__file__))
+    page = open(os.path.join(here, "..", "web", "index.html")).read()
+    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY={locked:true};</script>\n<script>", 1)
+    page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
+    with open(f"{a.out}/index.html", "w") as fh:
+        fh.write(page)
+    print(f"{len(photos)} photos, {len(music)} songs -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

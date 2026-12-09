@@ -25,6 +25,10 @@ otonus.ai/gallery/#<code>   (gallery/web/index.html, a static page on cPanel)
 
 Why this shape: Drive is good storage but a poor web server (5–15 MB originals, 403 on embedding, throttling). R2 has no download fees. The Worker keeps the bucket private and does the security checks in about 200 lines with no server to run. The page is one static file, so the shared cPanel host does almost nothing.
 
+## Locked albums on plain hosting (what runs today)
+
+No Cloudflare needed: `gallery/tools/build_locked.py` makes small web copies (1600 px + 420 px thumbs), encrypts every file with a random album key (AES-256-GCM) and locks that key with the album password (PBKDF2-SHA256, 310k rounds). The output goes to `public/gallery/<slug>/` and deploys with the normal otonus.ai updater. The public repo and the server only hold locked files; the page (`gallery/web/index.html` in locked mode) unlocks them in the browser after the password, and remembers it on that device. The album key, password and source list live outside the repo (Claude project files), so photos can be added later without changing the password. Changing the password = rebuild with a new one (old links keep working, old password stops). The Cloudflare design below is the later option for thousands of photos.
+
 ## Slideshow music and album look
 
 - **Music:** put MP3 or M4A songs in a folder called `Music` inside the album's Drive folder. The nightly copy adds them (as they are, no re-encoding). The slideshow plays them in file-name order (name them `01 ...`, `02 ...`), loops, pauses with the slideshow and has a mute button. With one song, photo timing is paced so the album fits the song (3.5 to 8 s a photo). Songs stream with byte ranges, so iPhones play them and nothing downloads until Play is pressed. Film songs are copyrighted: fine for a private album among friends, not for a public page.

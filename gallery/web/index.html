@@ -61,6 +61,8 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .tile img.in{opacity:1}
 .grid::after{content:"";flex-grow:999}
+.more{display:block;width:100%;margin:10px 0 0;justify-content:center}
+.pin.pw input{max-width:340px;letter-spacing:.02em;font-size:20px;font-weight:700}
 .note{margin:22px 0 40px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:14px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 40px}
 footer a{color:var(--ink);font-weight:700;text-decoration:none}
@@ -175,6 +177,7 @@ function fmtDate(d) {
 
 // ---------- loading ----------
 async function load() {
+  if (CFG.locked) return loadLocked();
   if (CFG.static) {
     if (CFG.demoPin && sessionStorage.getItem("g-demo") !== "1") return gate(CFG.static.title, async pin => {
       if (pin !== CFG.demoPin) throw new Error("That PIN didn't match. Please try again.");
@@ -198,6 +201,52 @@ async function unlock(pin) {
   if (!r.ok) throw new Error("That PIN didn't match. Please try again.");
   return r.json();
 }
+// ---------- locked albums (plain hosting): every file is AES-GCM encrypted; the password unlocks the album key ----------
+const B64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let AKEY = null;
+async function openBox(key, buf) { const u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)); }
+async function loadLocked() {
+  if (!crypto.subtle) return message("Please open this in a normal browser", "This album needs a secure (https) page in a recent browser.");
+  const saved = localStorage.getItem("g-key:" + location.pathname);
+  if (saved) { try { return await openAlbum(B64(saved), false); } catch { localStorage.removeItem("g-key:" + location.pathname); } }
+  const lock = await fetch("lock.json", { cache: "no-store" }).then(r => r.json()).catch(() => null);
+  if (!lock) return message("Can't reach the gallery", "Please check your connection and try again.");
+  gate(lock.title, async pw => {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: B64(lock.salt), iterations: lock.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    let raw; try { raw = new Uint8Array(await openBox(k, B64(lock.key))); } catch { throw new Error("That password didn't match. Please check it and try again."); }
+    return openAlbum(raw, true);
+  }, true);
+}
+async function openAlbum(raw, remember) {
+  AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const a = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await (await fetch("e/album.bin")).arrayBuffer())));
+  if (remember) localStorage.setItem("g-key:" + location.pathname, btoa(String.fromCharCode(...raw)));
+  show(a, (s, id, ext) => `locked:${s}-${id}`);
+  return null;
+}
+const blobs = new Map(), fulls = [];
+const MIME = { webp: "image/webp", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
+// Decrypted copy of one file as a blob: URL (cached; only the last 40 big photos are kept in memory)
+function unlockUrl(name, ext = "webp") {
+  if (!blobs.has(name)) {
+    blobs.set(name, fetch(`e/${name}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: MIME[ext] || "application/octet-stream" })))
+      .catch(e => { blobs.delete(name); throw e; }));
+    if (name.startsWith("full-")) { fulls.push(name); if (fulls.length > 40) { const old = fulls.shift(); blobs.get(old)?.then(u => setTimeout(() => URL.revokeObjectURL(u), 60000)); blobs.delete(old); } }
+  }
+  return blobs.get(name);
+}
+// src="" for templates: locked albums fill images in as they come into view
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const S = (size, id) => { const u = src(size, id); return u.startsWith("locked:") ? `src="${PIXEL}" data-e="${u.slice(7)}"` : `src="${u}"`; };
+const lazyIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); fill(e.target); } }), { rootMargin: "600px" }) : null;
+function fill(img) { const n = img.dataset.e; delete img.dataset.e; unlockUrl(n).then(u => { img.src = u; }).catch(() => {}); }
+function hydrate(root) { root.querySelectorAll("img[data-e]").forEach(img => img.loading === "lazy" && lazyIO ? lazyIO.observe(img) : fill(img)); }
+// set an image (or audio) element's source, unlocking it first when needed
+async function setSrc(el, size, id, ext) { const u = src(size, id, ext); el.src = u.startsWith("locked:") ? await unlockUrl(u.slice(7), ext) : u; }
+const preload = (size, id) => { const u = src(size, id); if (u.startsWith("locked:")) unlockUrl(u.slice(7)).catch(() => {}); else new Image().src = u; };
+
 function open(a) {
   sessionStorage.setItem("g:" + code, JSON.stringify(a));
   show(a, (size, id, ext = "webp") => `${API}${a.img}${size}/${encodeURIComponent(id)}.${ext}?t=${encodeURIComponent(a.t)}`);
@@ -205,17 +254,20 @@ function open(a) {
 function message(title, text) {
   app.innerHTML = `<div class="gate"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;
 }
-function gate(title, check) {
+function gate(title, check, password) {
   app.innerHTML = `<form class="gate" id="gate"><img class="mark" src="assets/o-mark.webp" alt=""><div class="eyebrow">Private album</div><h1>${esc(title || "Otonus Gallery")}</h1>
-    <p>Enter the album PIN you were given.</p>
-    <div class="pin"><input id="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" aria-label="Album PIN" required></div>
+    <p>${password ? "Enter the album password you were given." : "Enter the album PIN you were given."}</p>
+    <div class="pin${password ? " pw" : ""}">${password
+      ? `<input id="pin" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Album password" required>`
+      : `<input id="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" aria-label="Album PIN" required>`}</div>
     <div class="err" id="err" role="alert"></div><button class="btn main" style="width:100%;justify-content:center">Open album</button></form>`;
   const f = $("#gate"), inp = $("#pin");
   inp.focus();
   f.onsubmit = async e => {
     e.preventDefault(); $("#err").textContent = "";
-    try { const a = await check(inp.value.trim()); CFG.static ? show(a, (s, id, ext = "webp") => `${CFG.base}${s}/${id}.${ext}`) : open(a); }
-    catch (er) { $("#err").textContent = er.message; inp.select(); }
+    const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Opening…";
+    try { const a = await check(inp.value.trim().toLowerCase()); if (!a) return; CFG.static ? show(a, (s, id, ext = "webp") => `${CFG.base}${s}/${id}.${ext}`) : open(a); }
+    catch (er) { $("#err").textContent = er.message; inp.select(); btn.disabled = false; btn.textContent = "Open album"; }
   };
 }
 
@@ -232,10 +284,10 @@ function show(a, url) {
   const groups = [...new Set(a.photos.map(p => p.group).filter(Boolean))];
   app.innerHTML = `
   <section class="hero${th.banner ? " has-banner" : ""}">
-    ${th.banner ? `<div class="banner"><img src="${src("full", th.banner)}" alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
-      : `<div class="cover">${cover ? `<img src="${src("full", cover.id)}" alt="" fetchpriority="high">` : ""}</div>`}
+    ${th.banner ? `<div class="banner"><img ${S("full", th.banner)} alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
+      : `<div class="cover">${cover ? `<img ${S("full", cover.id)} alt="" fetchpriority="high">` : ""}</div>`}
     <div class="card">
-      <div class="head">${a.badge && !th.banner ? `<img class="badge" src="${src("full", a.badge)}" alt="">` : ""}<div>
+      <div class="head">${a.badge && !th.banner ? `<img class="badge" ${S("full", a.badge)} alt="">` : ""}<div>
       <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
       <h1>${esc(a.title)}</h1></div></div>
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
@@ -247,17 +299,18 @@ function show(a, url) {
     </div>
   </section>
   <div class="wrap">
-    ${th.garland ? `<img class="garland" src="${src("full", th.garland)}" alt="">` : ""}
+    ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
     <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
-  <footer>${th.footer ? `<img class="foot-art" src="${src("full", th.footer)}" alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
+  <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
+  hydrate(app);
   renderGrid();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => slideshow(0);
   $("#share").onclick = async e => {
-    const link = CFG.static ? location.href : location.href.split("#")[0] + "#" + code;
+    const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
     try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
   };
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
@@ -294,11 +347,18 @@ function snow(cv) {
   raf = requestAnimationFrame(frame);
 }
 
-function renderGrid() {
+const PAGE = 100;
+let limit = PAGE;
+function renderGrid(more) {
   const g = $("#grid");
+  if (!more) limit = PAGE;
+  const list = shown.slice(0, limit);
   // justified rows: each tile's width follows the photo's shape
-  g.innerHTML = shown.map((p, i) => `<button class="tile" data-i="${i}" style="width:calc(var(--row) * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
-    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" src="${src("thumb", p.id)}" alt="" onload="this.classList.add('in')"></button>`).join("");
+  g.innerHTML = list.map((p, i) => `<button class="tile" data-i="${i}" style="width:calc(var(--row) * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
+    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`).join("")
+    + (shown.length > limit ? `<button class="btn soft more" id="more">Show ${shown.length - limit} more photos</button>` : "");
+  hydrate(g);
+  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE; renderGrid(true); };
   g.onclick = e => { const t = e.target.closest(".tile"); if (t) viewer(+t.dataset.i); };
 }
 
@@ -307,19 +367,21 @@ const lb = $("#lb"), lbImg = $("#lbImg");
 let cur = 0;
 function viewer(i) {
   cur = i; lb.classList.add("open"); document.body.style.overflow = "hidden";
-  $("#strip").innerHTML = shown.map((p, k) => `<button data-k="${k}" aria-label="Photo ${k + 1}"><img loading="lazy" src="${src("thumb", p.id)}" alt=""></button>`).join("");
+  $("#strip").innerHTML = shown.map((p, k) => `<button data-k="${k}" aria-label="Photo ${k + 1}"><img loading="lazy" ${S("thumb", p.id)} alt=""></button>`).join("");
+  hydrate($("#strip"));
   paint(); history.pushState({ lb: 1 }, "");
 }
 function paint() {
   const p = shown[cur];
   lbImg.style.opacity = .35;
   const im = new Image();
-  im.onload = () => { lbImg.src = im.src; lbImg.style.opacity = 1; lbImg.style.transform = ""; };
-  im.src = src("full", p.id);
-  if (lbImg.src === "" ) lbImg.src = src("thumb", p.id);
+  const want = cur;
+  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; lbImg.style.transform = ""; save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
+  setSrc(im, "full", p.id).catch(() => {});
+  if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
   $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
-  const save = $("#lbSave"); save.href = im.src + (CFG.static ? "" : "&dl=1"); save.download = `${p.id}.webp`;
-  [-1, 1, 2].forEach(d => { const n = shown[(cur + d + shown.length) % shown.length]; if (n) new Image().src = src("full", n.id); }); // preload neighbours
+  const save = $("#lbSave"); save.download = `${p.id}.webp`;
+  [-1, 1, 2].forEach(d => { const n = shown[(cur + d + shown.length) % shown.length]; if (n) preload("full", n.id); }); // preload neighbours
   $("#strip").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === cur));
   $("#strip").children[cur]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
 }
@@ -366,7 +428,7 @@ function musicStart() {
   }
   music.i = 0; musicLoad(); musicMute(music.muted);
 }
-function musicLoad() { clearInterval(music.fade); const t = A.music[music.i]; music.el.src = src("music", t.id, t.ext); music.el.volume = 1; musicPlay(); }
+function musicLoad() { clearInterval(music.fade); const t = A.music[music.i]; music.el.volume = 1; setSrc(music.el, "music", t.id, t.ext).then(musicPlay, () => {}); }
 function musicPlay() { if (music.el && !paused) music.el.play().catch(() => {}); }
 function musicPause() { music.el?.pause(); }
 function musicStop() {
@@ -390,8 +452,8 @@ function slideshow(i) {
 function put() {
   const img = slides[flip ^= 1], other = slides[flip ^ 1], p = shown[si];
   const go = () => { img.classList.add("show"); other.classList.remove("show"); t0 = performance.now(); schedule(); };
-  img.onload = go; img.onerror = () => nextSlide(); img.src = src("full", p.id);
-  const n = shown[(si + 1) % shown.length]; if (n) new Image().src = src("full", n.id);
+  img.onload = go; img.onerror = () => nextSlide(); setSrc(img, "full", p.id).catch(() => nextSlide());
+  const n = shown[(si + 1) % shown.length]; if (n) preload("full", n.id);
 }
 function schedule() {
   clearTimeout(timer); cancelAnimationFrame(raf);

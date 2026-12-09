@@ -29,7 +29,7 @@ Why this shape: Drive is good storage but a poor web server (5–15 MB originals
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | The gallery page: PIN gate, cover + title card with an optional round group badge (`album.badge`, stored as `full/badge.webp`), justified photo grid with lazy thumbnails, light full-screen viewer (swipe, keys, neighbour preloading), TV slideshow (cross-fade, fullscreen, screen wake lock). No libraries. |
+| `web/index.html` | The gallery page: PIN gate, cover + title card with an optional round group badge (`album.badge`) and an optional per-album theme (`album.theme`: colours, banner, garland, footer art, all stored as images in `full/`), justified photo grid with lazy thumbnails, light full-screen viewer (swipe, keys, neighbour preloading), TV slideshow (cross-fade, fullscreen, screen wake lock). No libraries. |
 | `worker/worker.js`, `worker/wrangler.toml` | Cloudflare Worker: album lookup by code, PIN unlock with rate limit, signed image URLs, ETag/304, admin API (`x-admin-key`): list, set/clear PIN, new link, hide, title, video link. |
 | `tools/sync.py`, `tools/photos.py` | Drive → R2 sync. Incremental, deletes photos removed from Drive, keeps album links stable, never prints codes (public repo, public Action logs). |
 | `tests/worker.test.mjs` | 8 tests for the Worker with a fake R2 (`node --test gallery/tests/*.test.mjs`). |

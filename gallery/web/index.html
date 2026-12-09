@@ -15,7 +15,7 @@
    one navy taken from the Otonus "O" mark, photos carry all the colour. */
 :root{
   --paper:#f6f4ef; --card:#ffffff; --ink:#14213d; --muted:#5c6475; --line:#e3dfd5; --navy:#14213d; --navy-2:#24345a;
-  --sand:#efe9dc; --focus:#9a7b3f;
+  --sand:#efe9dc; --focus:#9a7b3f; --accent:#14213d;
   --display:"Montserrat",system-ui,sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --row:230px;
 }
@@ -103,8 +103,22 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .err{color:#a4401b;min-height:22px;font-weight:600}
 .skel{height:var(--row);border-radius:10px;flex:1 1 300px;background:var(--sand);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.55}}
+/* per-album theme (album.theme): colours + optional banner, garland, ornaments, footer art. Flat colours only. */
+.banner{position:relative;border-radius:22px;overflow:hidden;background:var(--sand);aspect-ratio:3/1;max-height:460px;width:100%}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.card .orn{position:absolute;top:-6px;width:74px;pointer-events:none}
+.card .orn.l{left:-28px}.card .orn.r{right:-28px;transform:scaleX(-1)}
+.eyebrow.accent{color:var(--accent)}
+.garland{display:block;width:min(860px,100%);height:auto;margin:26px auto -8px;pointer-events:none}
+.foot-art{width:150px;height:auto;margin:0 auto 8px}
+.themed .card{border-top:4px solid var(--accent)}
+.hero.has-banner .card{margin-top:-28px}
 @media (max-width:640px){
   :root{--row:150px}
+  .banner{aspect-ratio:2/1;border-radius:16px}
+  .hero.has-banner .card{margin-top:-16px}
+  .card .orn{display:none}
+  .garland{margin-top:18px}
   .cover{height:44vh;border-radius:16px}
   .card{margin-top:-48px;padding:18px}
   .badge{width:56px;height:56px}
@@ -206,15 +220,19 @@ function gate(title, check) {
 // ---------- album page ----------
 function show(a, url) {
   A = a; src = url; shown = a.photos;
+  const th = a.theme || {}, root = document.documentElement.style;
+  for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
+  document.body.classList.toggle("themed", !!th.colors);
   document.title = `${a.title} · Otonus`;
   const cover = a.photos.find(p => p.id === a.cover) || a.photos[0];
   const groups = [...new Set(a.photos.map(p => p.group).filter(Boolean))];
   app.innerHTML = `
-  <section class="hero">
-    <div class="cover">${cover ? `<img src="${src("full", cover.id)}" alt="" fetchpriority="high">` : ""}</div>
+  <section class="hero${th.banner ? " has-banner" : ""}">
+    ${th.banner ? `<div class="banner"><img src="${src("full", th.banner)}" alt="" fetchpriority="high"></div>`
+      : `<div class="cover">${cover ? `<img src="${src("full", cover.id)}" alt="" fetchpriority="high">` : ""}</div>`}
     <div class="card">
-      <div class="head">${a.badge ? `<img class="badge" src="${src("full", a.badge)}" alt="">` : ""}<div>
-      <div class="eyebrow">${esc(a.eyebrow || "Photo album")}</div>
+      <div class="head">${a.badge && !th.banner ? `<img class="badge" src="${src("full", a.badge)}" alt="">` : ""}<div>
+      <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
       <h1>${esc(a.title)}</h1></div></div>
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
@@ -225,11 +243,12 @@ function show(a, url) {
     </div>
   </section>
   <div class="wrap">
+    ${th.garland ? `<img class="garland" src="${src("full", th.garland)}" alt="">` : ""}
     <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
-  <footer>Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
+  <footer>${th.footer ? `<img class="foot-art" src="${src("full", th.footer)}" alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
   renderGrid();
   $("#play").onclick = () => slideshow(0);
   $("#share").onclick = async e => {

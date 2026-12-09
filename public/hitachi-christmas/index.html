@@ -163,7 +163,7 @@ footer p{font-size:14px;margin-top:8px}
 <header class="hero2">
   <div class="banner"><canvas id="snow" aria-hidden="true"></canvas><img src="img/top-poster.jpg" alt="Hitachi Tamil Christmas Celebration 2026 from Tamils in Railway: Saturday, December 12, 2026, venue to be confirmed. A green and gold train, a railway control room, Christmas bows and ornaments, and the words Different Tracks. One Journey."></div>
   <div class="inv2">
-    <div class="cta"><a class="btn pri" href="#register">Register now</a><a class="btn sec" href="#whats-on">See what's on</a></div>
+    <div class="cta"><a class="btn pri" href="#register">Register now</a><a class="btn sec" href="room.html">Party room</a></div>
   </div>
 </header>
 
@@ -220,7 +220,7 @@ footer p{font-size:14px;margin-top:8px}
         <p class="err" id="er" role="alert"></p>
         <button class="btn pri" type="submit">Register</button>
       </form>
-      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You're all set, nothing else to do. Just come along on Saturday, December 12. We'll post the time and venue on this page.</p><button class="btn sec" id="again" style="margin-top:16px">Register someone else</button></div>
+      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the party room.</p><a class="btn pri" href="room.html" style="margin-top:16px">Go to the party room</a><br><button class="btn sec" id="again" style="margin-top:10px">Register someone else</button></div>
   </div>
 </div></section>
 
@@ -262,7 +262,8 @@ footer p{font-size:14px;margin-top:8px}
       .then(d=>{btn.disabled=false;btn.textContent='Register';
         if(!d.ok){er.textContent=d.error==='busy'?'Too many tries from this network. Please try again in a while.':'Sorry, that did not go through. Please try again.';return}
         el('okh').textContent=(d.again?'Welcome back, ':'See you there, ')+nm.split(' ')[0]+'!';
-        el('okp').textContent=d.again?'You were already on the list, and we've updated your details. Nothing else to do.':'You're all set, nothing else to do. Just come along on Saturday, December 12. We'll post the time and venue on this page.';
+        el('okp').textContent=d.again?'You were already on the list, and we’ve updated your details.':'You’re all set. On the night, share your photos and wishes in the party room.';
+        try{localStorage.setItem('hx26_name',nm)}catch(e){}
         f.style.display='none';ok.classList.add('on');ok.scrollIntoView({block:'center'});})
       .catch(()=>{btn.disabled=false;btn.textContent='Register';er.textContent='No connection. Please check your internet and try again.'});});
   el('again').addEventListener('click',()=>{f.reset();ok.classList.remove('on');f.style.display='';});

@@ -157,6 +157,12 @@ footer p{font-size:14px;margin-top:8px}
 @media(max-width:600px){footer .gifts{top:-60px;width:130px}}
 .regform{max-width:640px}
 .reg .how{margin:0}
+.prog{list-style:none;padding:8px clamp(14px,3vw,26px);max-width:760px}
+.prog li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.prog li:last-child{border-bottom:0}
+.prog time{justify-self:start;background:var(--red);color:#fff;font:700 14px Montserrat,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.prog span{font-size:17px}
+@media(max-width:520px){.prog li{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
 </head>
 <body>
@@ -172,11 +178,11 @@ footer p{font-size:14px;margin-top:8px}
   <div class="card cd">
     <h3>COUNTING DOWN TO OUR CHRISTMAS</h3>
     <div class="tiles" id="cd"><div class="tile"><b id="cd-d">0</b><span>days</span></div><div class="tile"><b id="cd-h">0</b><span>hours</span></div><div class="tile"><b id="cd-m">0</b><span>minutes</span></div><div class="tile"><b id="cd-s">0</b><span>seconds</span></div></div>
-    <p id="cd-note">Until Saturday, December 12, 2026.</p>
+    <p id="cd-note">Until doors open, Saturday, December 12, 2026 at 6:00 PM.</p>
   </div>
   <div class="card facts">
     <div class="fact"><div class="cal"><span>DEC</span><b>12</b><small>Saturday</small></div><div><b class="k">Date</b><span class="v">Saturday, December 12, 2026</span></div></div>
-    <div class="fact"><div class="ic">TIME</div><div><b class="k">Time</b><span class="tbc">To confirm</span></div></div>
+    <div class="fact"><div class="ic">TIME</div><div><b class="k">Time</b><span class="v">6:00 PM, doors open</span></div></div>
     <div class="fact"><div class="ic">VENUE</div><div><b class="k">Venue</b><span class="tbc">To confirm</span></div></div>
   </div>
 </div></section>
@@ -184,14 +190,18 @@ footer p{font-size:14px;margin-top:8px}
 <section class="band" id="whats-on"><div class="wrap">
   <div class="head"><h2>What's <span class="s">on</span></h2><p>An easy, happy evening. Come as you are, bring your family, and leave room for dessert.</p></div>
   <div class="cards">
-    <article class="wc"><div class="im"><img src="img/sketch-food.jpg" alt="Coloured pencil sketch of friends around a dinner table at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Food together</h3><p>Our favourite Tamil dishes, snacks and Christmas cake.</p></div></article>
-    <article class="wc"><div class="im"><img style="object-position:50% 0" src="img/sketch-carols.jpg" alt="Coloured pencil sketch of friends in silk sarees at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Carols and songs</h3><p>Sing along, in English and in Tamil.</p></div></article>
-    <article class="wc"><div class="im"><img src="img/kids-santa.jpg" alt="Painting of Santa’s sack of gifts by the Christmas tree" loading="lazy"></div><div class="tx"><h3>Santa for the kids</h3><p>Gifts and smiles for the little ones.</p></div></article>
-    <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Coloured pencil sketch of friends playing the balloon game at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Games and Secret Santa</h3><p>Balloon games, a small surprise gift, and a lot of guessing.</p></div></article>
+    <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Coloured pencil sketch of friends playing the balloon game at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Games</h3><p>Two fun games hosted by Naveenan, at 7:15 and 8:15 PM.</p></div></article>
+    <article class="wc"><div class="im"><img style="object-position:50% 0" src="img/sketch-carols.jpg" alt="Coloured pencil sketch of friends in silk sarees at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Live music</h3><p>Live songs from our own singers, at 8:00 and 10:00 PM.</p></div></article>
+    <article class="wc"><div class="im"><img src="img/sketch-food.jpg" alt="Coloured pencil sketch of friends around a dinner table at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Dinner together</h3><p>Dinner and time to catch up with friends, from 9:00 PM.</p></div></article>
+    <article class="wc"><div class="im"><img src="img/games-1181.jpg" alt="Friends dancing in balloon hats at last year&#8217;s party" loading="lazy"></div><div class="tx"><h3>Dance the night away</h3><p>The dance floor opens at 10:45 PM.</p></div></article>
   </div>
-  <p class="note">Ideas for the evening. The organisers will confirm the final plan.</p>
+  <p class="note"><a href="#programme" style="color:var(--pine);font-weight:600">See the full programme</a></p>
 </div></section>
 
+<section class="band" id="programme"><div class="wrap">
+  <div class="head"><h2>The <span class="s">programme</span></h2><p>Preliminary plan. Timings and activities may change.</p></div>
+  <ol class="prog card"><li><time>6:00 PM</time><span>Doors open and guests arrive</span></li><li><time>6:00 to 7:00 PM</time><span>Meet, greet and mingle</span></li><li><time>7:00 PM</time><span>Welcome address by Niroshini</span></li><li><time>7:15 PM</time><span>Game 1, hosted by Naveenan</span></li><li><time>8:00 PM</time><span>Live music (2 to 3 songs)</span></li><li><time>8:15 PM</time><span>Game 2, hosted by Naveenan</span></li><li><time>9:00 PM</time><span>Dinner and socializing</span></li><li><time>10:00 PM</time><span>Live music (2 to 3 songs)</span></li><li><time>10:30 PM</time><span>Nimal Anna&#8217;s much-awaited traditional speech</span></li><li><time>10:45 PM onwards</time><span>Dance floor opens. Let&#8217;s dance the night away!</span></li></ol>
+</div></section>
 <section class="band quote sagebg"><div class="wrap">
   <img class="bow " src="img/bow.webp" alt="">
   <p class="q">Different tracks. One journey. Beautiful memories.</p>
@@ -233,7 +243,7 @@ footer p{font-size:14px;margin-top:8px}
 
 <script>
 {
-  const T=new Date(2026,11,12,0,0,0).getTime();
+  const T=new Date(2026,11,12,18,0,0).getTime();
   const el=id=>document.getElementById(id);
   const tick=()=>{let s=Math.max(0,Math.floor((T-Date.now())/1000));
     el('cd-d').textContent=Math.floor(s/86400);el('cd-h').textContent=Math.floor(s%86400/3600);

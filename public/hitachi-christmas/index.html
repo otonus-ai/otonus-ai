@@ -220,7 +220,7 @@ footer p{font-size:14px;margin-top:8px}
         <p class="err" id="er" role="alert"></p>
         <button class="btn pri" type="submit">Register</button>
       </form>
-      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You are registered. We will share the time and venue with you soon.</p><button class="btn sec" id="again" style="margin-top:16px">Register someone else</button></div>
+      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You're all set, nothing else to do. Just come along on Saturday, December 12. We'll post the time and venue on this page.</p><button class="btn sec" id="again" style="margin-top:16px">Register someone else</button></div>
   </div>
 </div></section>
 
@@ -262,7 +262,7 @@ footer p{font-size:14px;margin-top:8px}
       .then(d=>{btn.disabled=false;btn.textContent='Register';
         if(!d.ok){er.textContent=d.error==='busy'?'Too many tries from this network. Please try again in a while.':'Sorry, that did not go through. Please try again.';return}
         el('okh').textContent=(d.again?'Welcome back, ':'See you there, ')+nm.split(' ')[0]+'!';
-        el('okp').textContent=d.again?'You were already registered, and we have updated your details.':'You are registered. We will share the time and venue with you soon.';
+        el('okp').textContent=d.again?'You were already on the list, and we've updated your details. Nothing else to do.':'You're all set, nothing else to do. Just come along on Saturday, December 12. We'll post the time and venue on this page.';
         f.style.display='none';ok.classList.add('on');ok.scrollIntoView({block:'center'});})
       .catch(()=>{btn.disabled=false;btn.textContent='Register';er.textContent='No connection. Please check your internet and try again.'});});
   el('again').addEventListener('click',()=>{f.reset();ok.classList.remove('on');f.style.display='';});

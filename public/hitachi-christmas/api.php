@@ -114,6 +114,17 @@ if ($a === 'register') {
   out(['ok' => true, 'again' => $res === 'again']);
 }
 
+if ($a === 'remove') {
+  if ($method !== 'POST' || !is_org()) fail('org', 401);
+  $key = phone_key($_POST['phone'] ?? '');
+  $gone = with_db(function (&$db) use ($key) {
+    foreach ($db['guests'] as $i => $g) if (phone_key($g['phone']) === $key) { $n = $g['name']; array_splice($db['guests'], $i, 1); return $n; }
+    return null;
+  });
+  header('Location: api.php?a=list&org=' . rawurlencode($_GET['org']) . ($gone !== null ? '&removed=' . rawurlencode($gone) : ''), true, 303);
+  exit;
+}
+
 if ($a === 'list' || $a === 'csv') {
   if (!is_org()) { http_response_code(401); header('Content-Type: text/plain; charset=utf-8'); echo "This link needs the organiser code."; exit; }
   $guests = with_db(function (&$db) { return $db['guests']; });
@@ -137,12 +148,13 @@ if ($a === 'list' || $a === 'csv') {
   echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
     . '<title>Registrations - Hitachi Tamil Christmas 2026</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f6f4ef;color:#1d2b22;margin:0;padding:20px}'
     . 'h1{color:#12452f;font-size:24px;margin:0 0 4px}p{margin:0 0 16px;color:#5b665e}a.b{display:inline-block;background:#12452f;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600;margin:0 8px 16px 0}'
-    . 'table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6e1d4;font-size:15px}th{background:#eef1e8;color:#12452f}</style></head><body>'
+    . 'table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6e1d4;font-size:15px}th{background:#eef1e8;color:#12452f}button{font:inherit;font-size:14px;border:1px solid #c9c2b0;background:#fff;color:#8a1f24;border-radius:999px;padding:6px 12px;cursor:pointer}button.y{background:#b3262d;color:#fff;border-color:#b3262d}.note{background:#fff4d6;padding:10px 14px;border-radius:10px;color:#5b4a12}</style></head><body>'
     . '<h1>Registrations</h1><p>Hitachi Tamil Christmas Celebration 2026 &middot; ' . count($guests) . ' registered</p>'
+    . (isset($_GET['removed']) ? '<p class="note">Removed: ' . $e($_GET['removed']) . '</p>' : '')
     . '<a class="b" href="api.php?a=csv&amp;org=' . $code . '">Download for Excel</a><a class="b" href="api.php?a=list&amp;org=' . $code . '">Refresh</a>'
-    . '<table><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Registered</th></tr>';
+    . '<table><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Registered</th><th></th></tr>';
   foreach ($guests as $i => $g) {
-    echo '<tr><td>' . ($i + 1) . '</td><td>' . $e($g['name']) . '</td><td><a href="tel:' . $e(preg_replace('/[^\d+]/', '', $g['phone'])) . '">' . $e($g['phone']) . '</a></td><td>' . $e($g['email']) . '</td><td>' . $e(substr($g['at'], 0, 10)) . '</td></tr>';
+    echo '<tr><td>' . ($i + 1) . '</td><td>' . $e($g['name']) . '</td><td><a href="tel:' . $e(preg_replace('/[^\d+]/', '', $g['phone'])) . '">' . $e($g['phone']) . '</a></td><td>' . $e($g['email']) . '</td><td>' . $e(substr($g['at'], 0, 10)) . '</td><td><form method="post" action="api.php?a=remove&amp;org=' . $code . '"><input type="hidden" name="phone" value="' . $e($g['phone']) . '"><button type="button" onclick="this.nextElementSibling.style.display=\'inline-block\';this.style.display=\'none\'">Remove</button><button class="y" type="submit" style="display:none">Yes, remove</button></form></td></tr>';
   }
   echo '</table></body></html>';
   exit;

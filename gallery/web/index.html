@@ -13,7 +13,8 @@
 <style>
 :root{
   --sky:#eaf3ff; --ink:#0e1a3d; --muted:#53618a; --blue:#2448d8; --violet:#7c3aed; --line:#d9e4fb;
-  --grad:linear-gradient(120deg,#22d3ee 0%,#3b82f6 35%,#7c3aed 75%,#c026d3 100%);
+  --grad:linear-gradient(120deg,#5b7be6 0%,#6d63d9 100%);
+  --brandgrad:linear-gradient(120deg,#3b82f6,#7c3aed);
   --display:"Montserrat",system-ui,sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --row:230px;
 }
@@ -29,7 +30,7 @@ img{display:block}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
 .brand img{width:40px;height:auto}
 .wordmark{font-family:var(--display);font-weight:900;letter-spacing:.06em;font-size:18px}
-.wordmark span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wordmark span{background:var(--brandgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tag{font-family:var(--display);font-weight:700;font-size:13px;color:var(--violet);padding:5px 11px;border-radius:99px;background:#f1ebff}
 .lock{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff}
 .wrap{max-width:1320px;margin:0 auto;padding:0 16px}
@@ -41,15 +42,17 @@ img{display:block}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 45%,rgba(246,249,255,.55) 80%,rgba(246,249,255,.95) 100%)}
 .card{position:relative;margin:-96px auto 0;width:min(920px,calc(100% - 24px));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
   border:1px solid #fff;border-radius:24px;padding:22px 26px;box-shadow:0 20px 50px -24px rgba(14,26,61,.35);z-index:2}
-.card::before{content:"";position:absolute;inset:-1px;border-radius:25px;padding:1.5px;background:var(--grad);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
+.card{border-color:#e1e8fa}
+.head{display:flex;align-items:center;gap:16px}
+.badge{flex:0 0 auto;width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1.5px #dfe6fb,0 10px 22px -12px rgba(14,26,61,.45);background:#eef3ff}
 .eyebrow{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
 h1{font-family:var(--display);font-weight:900;font-size:clamp(26px,4.4vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.01em}
 .meta{color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 16px}
 .meta b{color:var(--ink)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.btn.main{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px rgba(124,58,237,.7)}
+.btn.main{background:var(--grad);color:#fff;box-shadow:0 8px 18px -12px rgba(76,70,190,.55)}
+.btn.main:hover{filter:brightness(1.05)}
 .btn.soft{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn.soft:hover{border-color:#b9c9f5}
 .btn:active{transform:translateY(1px)}
@@ -114,6 +117,8 @@ footer a{color:var(--blue);font-weight:700;text-decoration:none}
   :root{--row:150px}
   .cover{height:46vh;border-radius:20px}
   .card{margin-top:-70px;padding:18px}
+  .badge{width:58px;height:58px}
+  .head{gap:12px}
   .nav{display:none}
   .grid{gap:4px}
   .tile{border-radius:8px}
@@ -218,8 +223,9 @@ function show(a, url) {
   <section class="hero">
     <div class="cover">${cover ? `<img src="${src("full", cover.id)}" alt="" fetchpriority="high">` : ""}</div>
     <div class="card">
+      <div class="head">${a.badge ? `<img class="badge" src="${src("full", a.badge)}" alt="">` : ""}<div>
       <div class="eyebrow">${esc(a.eyebrow || "Photo album")}</div>
-      <h1>${esc(a.title)}</h1>
+      <h1>${esc(a.title)}</h1></div></div>
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">▶ Play slideshow</button>

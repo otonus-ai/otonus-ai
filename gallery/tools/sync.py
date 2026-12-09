@@ -10,6 +10,10 @@ Never prints album links/codes: this repo and its Action logs are public.
 import json, os, re, secrets, subprocess, sys, tempfile, concurrent.futures as cf
 from photos import PHOTO_EXT, make_web_copies, photo_id
 
+MUSIC_DIR = "Music"
+AUDIO_TYPES = {"mp3": "audio/mpeg", "m4a": "audio/mp4", "aac": "audio/aac", "ogg": "audio/ogg", "opus": "audio/ogg"}
+AUDIO_EXT = tuple("." + e for e in AUDIO_TYPES)
+
 BUCKET = os.environ.get("R2_BUCKET", "otonus-gallery")
 DRY = "--dry-run" in sys.argv
 ONLY = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")), None)
@@ -43,6 +47,40 @@ def _work(job):
     src, out, fid, f, pid, md5 = job
     meta = make_web_copies(os.path.join(src, f["Name"]), f"{out}/full/{pid}.webp", f"{out}/thumb/{pid}.webp")
     return fid, {"id": pid, "md5": md5, "name": f["Name"], **meta}
+
+
+def sync_music(folder, slug, known):
+    """Songs for the slideshow: the album's "Music" subfolder in Drive, played in file-name order.
+    Copied as they are (no re-encoding); changed files are re-copied, removed ones deleted."""
+    out = rclone("lsjson", f"drive:{folder}/{MUSIC_DIR}", "--files-only", "--hash", "--no-mimetype", check=False)
+    try:
+        files = [f for f in json.loads(out or "[]") if f["Name"].lower().endswith(AUDIO_EXT)]
+    except ValueError:
+        files = []
+    seen, used = set(), {v["id"] for v in known.values()}
+    for f in files:
+        md5 = (f.get("Hashes") or {}).get("md5")
+        ext = f["Name"].rsplit(".", 1)[1].lower()
+        old = known.get(f["ID"])
+        seen.add(f["ID"])
+        if old and old["md5"] == md5:
+            old["name"] = f["Name"]
+            continue
+        tid = old["id"] if old else photo_id(f["Name"])
+        if not old and tid in used:
+            tid = f"{tid}-{f['ID'][-6:].lower()}"
+        used.add(tid)
+        print(f"[{slug}] song: {f['Name']}")
+        if not DRY:
+            rclone("copyto", f"drive:{folder}/{MUSIC_DIR}/{f['Name']}", f"r2:{BUCKET}/gallery/{slug}/music/{tid}.{ext}",
+                   "--header-upload", f"Content-Type: {AUDIO_TYPES[ext]}", capture=False)
+        known[f["ID"]] = {"id": tid, "ext": ext, "md5": md5, "name": f["Name"]}
+    for fid in [k for k in known if k not in seen]:
+        gone = known.pop(fid)
+        if not DRY:
+            rclone("deletefile", f"r2:{BUCKET}/gallery/{slug}/music/{gone['id']}.{gone['ext']}", check=False)
+    return [{"id": v["id"], "ext": v["ext"], "title": v["name"].rsplit(".", 1)[0]}
+            for v in sorted(known.values(), key=lambda v: v["name"].lower())]
 
 
 def sync_album(folder, registry):
@@ -99,9 +137,10 @@ def sync_album(folder, registry):
                   "photos": [{"id": r["id"], "w": r["w"], "h": r["h"]} for r in recs]})
     if recs and not album.get("date"):
         album["date"] = (recs[0].get("taken") or "")[:10] or None
+    album["music"] = sync_music(folder, slug, manifest.setdefault("music", {}))
     if album.get("cover") not in {r["id"] for r in recs}:
         album["cover"] = recs[0]["id"] if recs else None
-    r2_put_json(f"_private/{slug}/manifest.json", {"folder": folder, "files": known})
+    r2_put_json(f"_private/{slug}/manifest.json", {"folder": folder, "files": known, "music": manifest["music"]})
     r2_put_json(f"gallery/{slug}/album.json", album)
     if slug not in registry:
         registry[slug] = {"code": secrets.token_urlsafe(18), "title": folder, "created": album.get("date")}

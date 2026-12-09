@@ -43,6 +43,22 @@ with tempfile.TemporaryDirectory() as t:
     assert a["count"] == 2 and not os.path.exists(os.path.join(r2, "gallery", slug, "full", "img_2.webp"))
     assert json.load(open(os.path.join(r2, "_private", "albums.json")))[slug]["code"] == code, "link stays the same"
 
+    # songs in the album's Music folder: copied in file-name order, removed when deleted in Drive
+    mus = os.path.join(album, "Music"); os.makedirs(mus)
+    open(os.path.join(mus, "02 Our Song.mp3"), "wb").write(b"ID3two")
+    open(os.path.join(mus, "01 Opening.m4a"), "wb").write(b"one")
+    open(os.path.join(mus, "notes.txt"), "w").write("x")
+    run(env)
+    a = json.load(open(os.path.join(r2, "gallery", slug, "album.json")))
+    assert [m["title"] for m in a["music"]] == ["01 Opening", "02 Our Song"], a["music"]
+    assert a["music"][1] == {"id": "02-our-song", "ext": "mp3", "title": "02 Our Song"}
+    assert open(os.path.join(r2, "gallery", slug, "music", "02-our-song.mp3"), "rb").read() == b"ID3two"
+    os.remove(os.path.join(mus, "01 Opening.m4a"))
+    run(env)
+    a = json.load(open(os.path.join(r2, "gallery", slug, "album.json")))
+    assert [m["id"] for m in a["music"]] == ["02-our-song"]
+    assert not os.path.exists(os.path.join(r2, "gallery", slug, "music", "01-opening.m4a"))
+
     out = run(env, "--dry-run")
     assert "0 new/changed" in out
 print("sync tests passed")

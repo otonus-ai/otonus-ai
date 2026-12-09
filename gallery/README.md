@@ -25,6 +25,11 @@ otonus.ai/gallery/#<code>   (gallery/web/index.html, a static page on cPanel)
 
 Why this shape: Drive is good storage but a poor web server (5–15 MB originals, 403 on embedding, throttling). R2 has no download fees. The Worker keeps the bucket private and does the security checks in about 200 lines with no server to run. The page is one static file, so the shared cPanel host does almost nothing.
 
+## Slideshow music and album look
+
+- **Music:** put MP3 or M4A songs in a folder called `Music` inside the album's Drive folder. The nightly copy adds them (as they are, no re-encoding). The slideshow plays them in file-name order (name them `01 ...`, `02 ...`), loops, pauses with the slideshow and has a mute button. With one song, photo timing is paced so the album fits the song (3.5 to 8 s a photo). Songs stream with byte ranges, so iPhones play them and nothing downloads until Play is pressed. Film songs are copyrighted: fine for a private album among friends, not for a public page.
+- **Theme:** `album.theme` in `album.json` can set `colors`, `banner` (with `bannerRatio`), `garland`, `footer` and `snow: true` (light canvas snowfall over the banner, ~45 flakes, stops when off-screen or the tab is hidden, off for reduce-motion).
+
 ## Files
 
 | Path | What it is |

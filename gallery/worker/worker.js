@@ -6,6 +6,7 @@
 //   gallery/<slug>/album.json            title, date, cover, photos [{id,w,h}]   (written by the sync job)
 //   gallery/<slug>/thumb/<id>.webp       480 px
 //   gallery/<slug>/full/<id>.webp        2048 px
+//   gallery/<slug>/music/<id>.<mp3|m4a>  slideshow songs (from the album's "Music" folder in Drive)
 //   _private/albums.json                 { <slug>: { code, pinSalt?, pinHash?, hidden?, video?, created } }
 //   _private/<slug>/manifest.json        sync job bookkeeping (never served)
 //
@@ -93,7 +94,7 @@ async function albumPayload(env, slug, a) {
   const album = await o.json();
   const t = await makeToken(env, slug);
   return { slug, title: album.title, date: album.date || null, cover: album.cover || album.photos?.[0]?.id || null,
-    count: album.photos?.length || 0, photos: album.photos || [], video: a.video || null,
+    count: album.photos?.length || 0, photos: album.photos || [], music: album.music || [], video: a.video || null,
     img: `/img/${slug}/`, t };
 }
 
@@ -122,6 +123,34 @@ async function unlock(env, req, code) {
   if (hit.a.pinHash && !safeEqual(await pinHash(pin, hit.a.pinSalt), hit.a.pinHash)) return json({ error: "bad_pin" }, 403);
   const p = await albumPayload(env, hit.slug, hit.a);
   return p ? json(p) : json({ error: "not_ready" }, 404);
+}
+
+const AUDIO = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
+
+// Songs stream with byte ranges (Safari and iPhone need 206 replies to play audio).
+async function song(env, req, slug, file, url) {
+  const m = /^([a-z0-9][a-z0-9_-]{0,80})\.(mp3|m4a|aac|ogg|opus)$/.exec(file);
+  if (!SLUG_RE.test(slug) || !m) return new Response("Not found", { status: 404 });
+  if (!(await checkToken(env, slug, url.searchParams.get("t")))) return new Response("Link expired", { status: 403 });
+  const obj = await env.BUCKET.get(`gallery/${slug}/music/${file}`, { range: req.headers, onlyIf: req.headers });
+  if (!obj) return new Response("Not found", { status: 404 });
+  const h = new Headers();
+  h.set("etag", obj.httpEtag);
+  h.set("content-type", AUDIO[m[2]]);
+  h.set("accept-ranges", "bytes");
+  h.set("cache-control", "private, max-age=604800, immutable");
+  h.set("x-robots-tag", "noindex");
+  if (!("body" in obj) || obj.body === undefined) return new Response(null, { status: 304, headers: h });
+  const r = obj.range;
+  if (r && req.headers.has("range")) {
+    const start = r.offset ?? (r.suffix != null ? obj.size - r.suffix : 0);
+    const len = r.length ?? (r.suffix ?? obj.size - start);
+    h.set("content-range", `bytes ${start}-${start + len - 1}/${obj.size}`);
+    h.set("content-length", String(len));
+    return new Response(obj.body, { status: 206, headers: h });
+  }
+  h.set("content-length", String(obj.size));
+  return new Response(obj.body, { headers: h });
 }
 
 async function image(env, req, slug, size, file, url) {
@@ -180,6 +209,7 @@ export default {
     try {
       if (p[0] === "api" && p[1] === "a" && p[2] && p.length === 3 && req.method === "GET") res = await getAlbum(env, p[2]);
       else if (p[0] === "api" && p[1] === "a" && p[3] === "unlock" && req.method === "POST") res = await unlock(env, req, p[2]);
+      else if (p[0] === "img" && p.length === 4 && p[2] === "music" && req.method === "GET") res = await song(env, req, p[1], p[3], url);
       else if (p[0] === "img" && p.length === 4 && req.method === "GET") res = await image(env, req, p[1], p[2], p[3], url);
       else if (p[0] === "api" && p[1] === "admin" && p[2]) res = await admin(env, req, p[2]);
       else if (p.length === 0) res = new Response("Otonus Gallery", { headers: { "x-robots-tag": "noindex" } });

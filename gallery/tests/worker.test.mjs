@@ -13,7 +13,10 @@ class FakeR2 {
     const base = { key: k, httpEtag: etag, writeHttpMetadata() {} };
     const inm = opts?.onlyIf?.get?.("if-none-match");
     if (inm === etag) return base; // precondition failed: no body
-    return { ...base, body: new Blob([v]).stream(), json: async () => JSON.parse(v) };
+    const size = Buffer.byteLength(v), m = /bytes=(\d+)-(\d*)/.exec(opts?.range?.get?.("range") || "");
+    if (m) { const o = +m[1], end = m[2] ? +m[2] : size - 1, buf = Buffer.from(v).subarray(o, end + 1);
+      return { ...base, size, range: { offset: o, length: buf.length }, body: new Blob([buf]).stream() }; }
+    return { ...base, size, body: new Blob([v]).stream(), json: async () => JSON.parse(v) };
   }
 }
 const CODE = "AbCdEfGhIjKlMnOpQrStUv";
@@ -22,6 +25,7 @@ function env() {
   BUCKET.put("_private/albums.json", JSON.stringify({ party: { code: CODE, title: "Party" } }));
   BUCKET.put("gallery/party/album.json", JSON.stringify({ title: "Party", photos: [{ id: "img_1", w: 2048, h: 1365 }] }));
   BUCKET.put("gallery/party/thumb/img_1.webp", "THUMB");
+  BUCKET.put("gallery/party/music/song.mp3", "0123456789");
   return { BUCKET, TOKEN_SECRET: "s".repeat(40), ADMIN_KEY: "admin-key-123456", ALLOWED_ORIGINS: "https://otonus.ai", TOKEN_HOURS: "12" };
 }
 const call = (e, path, init) => worker.fetch(new Request("https://g.example" + path, init), e);
@@ -105,4 +109,20 @@ test("CORS only for allowed origins", async () => {
   const e = env();
   const r = await call(e, "/api/a/" + CODE, { headers: { origin: "https://evil.example" } });
   assert.equal(r.headers.get("access-control-allow-origin"), null);
+});
+
+test("slideshow songs stream with byte ranges and need the token", async () => {
+  const e = env();
+  const a = await (await call(e, "/api/a/" + CODE)).json();
+  assert.equal((await call(e, `${a.img}music/song.mp3`)).status, 403);
+  assert.equal((await call(e, `${a.img}music/song.exe?t=${a.t}`)).status, 404);
+  const whole = await call(e, `${a.img}music/song.mp3?t=${a.t}`);
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get("content-type"), "audio/mpeg");
+  assert.equal(whole.headers.get("accept-ranges"), "bytes");
+  assert.equal(await whole.text(), "0123456789");
+  const part = await call(e, `${a.img}music/song.mp3?t=${a.t}`, { headers: { range: "bytes=2-5" } });
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get("content-range"), "bytes 2-5/10");
+  assert.equal(await part.text(), "2345");
 });

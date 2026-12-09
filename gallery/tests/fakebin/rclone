@@ -24,7 +24,7 @@ elif cmd == "cat":
     if not os.path.exists(f): sys.exit(3)
     sys.stdout.write(open(f).read())
 elif cmd == "copyto":
-    os.makedirs(os.path.dirname(path(pos[1])), exist_ok=True); shutil.copy(pos[0], path(pos[1]))
+    os.makedirs(os.path.dirname(path(pos[1])), exist_ok=True); shutil.copy(path(pos[0]), path(pos[1]))
 elif cmd == "copy":
     src, dst = path(pos[0]), path(pos[1])
     names = open(opt("--files-from")).read().split("\n") if opt("--files-from") else None

@@ -1,11 +1,12 @@
 <?php
-// Otonus Events: the party room for the Hitachi Tamil Christmas Celebration 2026.
+// Otonus Events: the party room for the Tamils in Railway Christmas Celebration 2026.
 // One feed: guests post a photo (shrunk on the phone first) and/or a short wish.
 // Photos and the feed are kept outside public_html with the registrations.
 // Organisers remove a post with SURESH's organiser code (hash only, same as api.php).
 header('X-Robots-Tag: noindex, nofollow');
 
-const SLUG = 'hitachi-xmas26';
+const SLUG = 'tamils-xmas26';
+const OLD_SLUG = 'hitachi' . '-xmas26'; // first storage folder name; moved to SLUG on first use
 const ADMIN_HASH = '723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c';
 const MAX_ITEMS = 3000;
 const MAX_BYTES = 4000000;   // one photo after the phone shrinks it (normally ~300 KB)
@@ -24,7 +25,9 @@ function data_dir() {
   if ($dir) return $dir;
   $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
   if ($root !== '') {
-    $d = dirname(rtrim($root, '/')) . '/otonus-events-data/' . SLUG;
+    $base = dirname(rtrim($root, '/')) . '/otonus-events-data/';
+    $d = $base . SLUG;
+    if (!is_dir($d) && is_dir($base . OLD_SLUG)) @rename($base . OLD_SLUG, $d);
     if (!is_dir($d)) @mkdir($d, 0700, true);
     if (is_dir($d) && is_writable($d)) return $dir = $d;
   }

@@ -67,7 +67,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 0 30px}
 /* Big screen */
 #show{position:fixed;inset:0;background:#0b2d21;z-index:50;display:none;color:#fff}
 #show.on{display:block}
-#show .sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.2s}
+#show .sl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .8s}
 #show .sl.on{opacity:1}
 #show .sl img{max-width:100%;max-height:100%;object-fit:contain}
 #show{cursor:pointer}
@@ -201,14 +201,14 @@ function slide(){const sh=$('show');let list=items.slice().reverse().map(it=>({s
   if(it.src){const im=new Image();im.src=it.src;im.alt='';d.append(im);if(it.cap){const c=document.createElement('div');c.className='cap';c.textContent=it.cap;d.append(c)}}
   else{const q=document.createElement('div');q.className='q';const p=document.createElement('p');p.textContent=it.name==='Merry Christmas'?it.text:'\u201c'+it.text+'\u201d';const b=document.createElement('b');b.textContent=it.name;q.append(p,b);d.append(q)}
   sh.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
-  [...sh.querySelectorAll('.sl')].slice(0,-1).forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),1300)})}
+  [...sh.querySelectorAll('.sl')].slice(0,-1).forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),900)})}
 let wake=null;
-function openShow(){$('show').classList.add('on');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}showI=0;slide();clearInterval(showT);showT=setInterval(slide,7000);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
+function openShow(){$('show').classList.add('on');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}showI=0;slide();clearInterval(showT);showT=setInterval(slide,3500);if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
 function closeShow(){$('show').classList.remove('on');if(wake){wake.release().catch(()=>{});wake=null}clearInterval(showT);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(location.hash==='#show')history.replaceState(null,'',location.pathname+location.search)}
 ['openShow','openShow2'].forEach(i=>$(i).addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#show');openShow()}));
 window.addEventListener('hashchange',()=>{if(location.hash==='#show'&&!$('show').classList.contains('on'))openShow()});
 $('closeShow').addEventListener('click',e=>{e.stopPropagation();closeShow()});
-$('show').addEventListener('click',()=>{slide();clearInterval(showT);showT=setInterval(slide,7000)});
+$('show').addEventListener('click',()=>{slide();clearInterval(showT);showT=setInterval(slide,3500)});
 
 (async()=>{
   if(org){try{isOrg=(await fetch('room.php?a=check&org='+encodeURIComponent(org)).then(r=>r.json())).ok}catch(e){}}

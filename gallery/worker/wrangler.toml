@@ -1,0 +1,22 @@
+# Cloudflare Worker for the Otonus Gallery. Deploy: `npx wrangler deploy` from this folder
+# (or the "Gallery worker" GitHub Action). Secrets are set with `npx wrangler secret put NAME`, never here.
+name = "otonus-gallery"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://otonus.ai"
+TOKEN_HOURS = "12"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "otonus-gallery"
+
+# At most 5 PIN tries per minute per visitor per album.
+[[ratelimits]]
+name = "PIN_LIMITER"
+namespace_id = "1101"
+  [ratelimits.simple]
+  limit = 5
+  period = 60

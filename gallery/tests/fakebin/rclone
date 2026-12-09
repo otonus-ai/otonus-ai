@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+# Tiny stand-in for rclone used by test_sync.py: "drive:" -> $FAKE_DRIVE, "r2:<bucket>/" -> $FAKE_R2.
+import hashlib, json, os, shutil, sys
+D, R = os.environ["FAKE_DRIVE"], os.environ["FAKE_R2"]
+def path(p):
+    if p.startswith("drive:"): return os.path.join(D, p[6:])
+    if p.startswith("r2:"): return os.path.join(R, p[3:].split("/", 1)[1] if "/" in p[3:] else "")
+    return p
+a = [x for x in sys.argv[1:]]
+cmd, args = a[0], a[1:]
+opt = lambda n: args[args.index(n) + 1] if n in args else None
+pos = [x for i, x in enumerate(args) if not x.startswith("--") and (i == 0 or args[i-1] not in ("--files-from", "--transfers", "--header-upload"))]
+if cmd == "lsf":
+    print("\n".join(d + "/" for d in sorted(os.listdir(path(pos[0]))) if os.path.isdir(os.path.join(path(pos[0]), d))))
+elif cmd == "lsjson":
+    p = path(pos[0]); out = []
+    for n in sorted(os.listdir(p)):
+        f = os.path.join(p, n)
+        if os.path.isfile(f):
+            out.append({"ID": "id-" + n, "Name": n, "Size": os.path.getsize(f), "Hashes": {"md5": hashlib.md5(open(f, "rb").read()).hexdigest()}})
+    print(json.dumps(out))
+elif cmd == "cat":
+    f = path(pos[0])
+    if not os.path.exists(f): sys.exit(3)
+    sys.stdout.write(open(f).read())
+elif cmd == "copyto":
+    os.makedirs(os.path.dirname(path(pos[1])), exist_ok=True); shutil.copy(pos[0], path(pos[1]))
+elif cmd == "copy":
+    src, dst = path(pos[0]), path(pos[1])
+    names = open(opt("--files-from")).read().split("\n") if opt("--files-from") else None
+    for root, _, files in os.walk(src):
+        for n in files:
+            rel = os.path.relpath(os.path.join(root, n), src)
+            if names is None or rel in names:
+                os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True); shutil.copy(os.path.join(root, n), os.path.join(dst, rel))
+elif cmd == "deletefile":
+    f = path(pos[0]);  os.path.exists(f) and os.remove(f)
+else:
+    sys.exit(f"fake rclone: {cmd} not supported")

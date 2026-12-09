@@ -57,13 +57,20 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 .linkbox{background:var(--sage);border-radius:12px;padding:12px;word-break:break-all;font-size:14px;margin-top:10px}
 .post{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .post img{width:90px;height:90px;object-fit:cover;border-radius:10px;background:var(--sage)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;font:600 13px Inter,sans-serif;color:var(--mut);padding:8px 12px;cursor:pointer}
+.seg button.on.todo{background:#fbe5e7;color:var(--red)}.seg button.on.doing{background:#fff3d6;color:#7a5a00}.seg button.on.done{background:#e3f1e8;color:#11633b}
+.bar{height:10px;background:var(--sage);border-radius:999px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pine)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ppl .p{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}.ppl .p.on{border-color:var(--pine);background:var(--sage)}
+.t.done .nm{text-decoration:line-through;opacity:.6}
 @media(max-width:560px){.paidrow{grid-template-columns:auto 1fr;}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="row"><b>Party admin</b><span id="who"></span></div></header>
 <nav id="tabs" class="hide"><div class="row">
-  <button data-t="guests" class="on">Guests</button><button data-t="door">Door</button><button data-t="budget">Budget</button><button data-t="room">Party room</button><button data-t="settings">Settings</button><button data-t="admins" id="tabAdmins" class="hide">Admins</button>
+  <button data-t="guests" class="on">Guests</button><button data-t="tasks">Tasks</button><button data-t="door">Door</button><button data-t="budget">Budget</button><button data-t="room">Party room</button><button data-t="settings">Settings</button><button data-t="admins" id="tabAdmins" class="hide">Admins</button>
 </div></nav>
 <main>
   <section id="locked" class="card hide"><h2>Admin link needed</h2><p class="muted" style="margin-top:8px">Open this page with your private admin link. Ask SURESH for one.</p></section>
@@ -78,6 +85,20 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
       <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p>
     </details>
     <a class="btn sec" id="csvG">Download guest list (Excel)</a>
+  </section>
+
+  <!-- TASKS -->
+  <section id="t-tasks" class="tab hide">
+    <div class="card"><h3 style="margin-bottom:10px">Give someone a job</h3>
+      <div><label for="tt">What needs doing</label><input id="tt" maxlength="120" placeholder="e.g. Pick up the cake"></div>
+      <div class="grid2" style="margin-top:10px"><div><label for="tw">Who</label><input id="tw" list="people" maxlength="60" placeholder="Pick or type a name"><datalist id="people"></datalist></div><div><label for="td">By when</label><input id="td" maxlength="40" placeholder="e.g. Sat 4 PM"></div></div>
+      <div style="margin-top:10px"><label for="tn">Details (optional)</label><input id="tn" maxlength="300"></div>
+      <button class="btn pri" id="addT" style="margin-top:10px">Add task</button><p class="msg" id="addTm"></p>
+    </div>
+    <div class="card"><h3>Progress</h3><div class="muted" id="tsum" style="margin-top:4px"></div><div class="bar"><i id="tbar" style="width:0"></i></div>
+      <div class="ppl" id="tppl" style="margin-top:12px"></div></div>
+    <div class="tools"><div class="chips" id="tfilter"><button class="chip on" data-f="open">Not done</button><button class="chip" data-f="mine">My tasks</button><button class="chip" data-f="all">All</button></div></div>
+    <div class="card" id="tlist"></div>
   </section>
 
   <!-- DOOR -->
@@ -147,7 +168,7 @@ async function load(){const d=await api('state');if(!d.ok){$('locked').classList
   $('fee').value=d.settings.fee||0;$('per').value=d.settings.fee_per;$('ann').value=d.settings.announce||'';
   render()}
 function render(){if(!S)return;document.querySelectorAll('.tab').forEach(t=>t.classList.add('hide'));$('t-'+tab).classList.remove('hide');
-  ({guests:rGuests,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
+  ({guests:rGuests,tasks:rTasks,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;render()});
 
 /* guests */
@@ -173,6 +194,36 @@ $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
 $('addG').onclick=async()=>{const r=await api('guest_add',{name:$('an').value,phone:$('ap').value});$('addGm').textContent=r.ok?'Added.':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
 $('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
+
+/* tasks */
+let tf='open', tp='';
+const ST={todo:'To do',doing:'Doing',done:'Done'};
+function people(){const n=new Set([...(S.team||[]),...S.tasks.map(t=>t.who).filter(Boolean),...S.guests.map(g=>g.name)]);return [...n]}
+function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests.find(g=>g.name.trim().toLowerCase()===k):null}
+function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
+  $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
+  $('tsum').textContent=T.length?`${done} of ${T.length} done, ${doing} in progress, ${T.length-done-doing} not started`:'No tasks yet.';
+  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';
+  const by={};T.forEach(t=>{const w=t.who||'Nobody yet';(by[w]=by[w]||{n:0,d:0}).n++;if(t.status==='done')by[w].d++});
+  $('tppl').innerHTML=Object.keys(by).sort().map(w=>`<div class="p ${tp===w?'on':''}" data-w="${esc(w)}"><b>${esc(w)}</b><div class="muted">${by[w].d} of ${by[w].n} done</div><div class="bar"><i style="width:${Math.round(by[w].d*100/by[w].n)}%"></i></div></div>`).join('');
+  $('tppl').querySelectorAll('.p').forEach(e=>e.onclick=()=>{tp=tp===e.dataset.w?'':e.dataset.w;rTasks()});
+  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2};
+  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
+  const L=$('tlist');L.innerHTML=list.length?'':'<p class="muted">Nothing here.</p>';
+  list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
+    const msg='Hi '+(t.who||'').split(' ')[0]+', for the Tamils in Railway Christmas party, could you please take care of this: '+t.title+(t.due?' (by '+t.due+')':'')+(t.note?'. '+t.note:'')+'. Thank you!';
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
+    <div class="more"><div class="seg">${['todo','doing','done'].map(k=>`<button class="${k}${t.status===k?' on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
+    <input class="who" list="people" value="${esc(t.who)}" placeholder="Give to..." style="flex:1 1 140px;width:auto">
+    ${gu?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(gu.phone)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>`}
+    <button class="btn del">Remove</button></div>`;
+    const set=f=>api('task_set',{id:t.id,set:f}).then(r=>{if(r.ok){Object.assign(t,r.task);rTasks()}});
+    d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>set({status:b.dataset.s}));
+    d.querySelector('.who').onchange=e=>set({who:e.target.value});
+    twoTap(d.querySelector('.del'),'Remove',()=>api('task_remove',{id:t.id}).then(r=>{if(r.ok){S.tasks=S.tasks.filter(x=>x!==t);rTasks()}}));
+    L.append(d)})}
+document.querySelectorAll('#tfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#tfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');tf=c.dataset.f;rTasks()});
+$('addT').onclick=async()=>{const r=await api('task_add',{title:$('tt').value,who:$('tw').value,due:$('td').value,note:$('tn').value});$('addTm').textContent=r.ok?'Added.':'Please say what needs doing.';$('addTm').className='msg'+(r.ok?'':' err');if(r.ok){S.tasks.push(r.task);['tt','tw','td','tn'].forEach(i=>$(i).value='');rTasks()}};
 
 /* door */
 function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>${t.arrived}</b><span>arrived</span></div><div class="stat"><b>${t.n-t.arrived}</b><span>still to come</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid</span></div>`;
@@ -211,7 +262,7 @@ $('addA').onclick=async()=>{const n=$('adn').value.trim();if(!n)return;const r=a
   $('adn').value='';$('ade').value='';const d=await api('state');S.admins=d.admins;rAdmins()};
 
 if(!ORG){$('locked').classList.remove('hide')}else load();
-setInterval(()=>{if(S&&(tab==='door'||tab==='guests')&&!document.activeElement.matches('input,select,textarea'))api('state').then(d=>{if(d.ok){S=d;render()}})},20000);
+setInterval(()=>{if(S&&(tab==='door'||tab==='guests'||tab==='tasks')&&!document.activeElement.matches('input,select,textarea'))api('state').then(d=>{if(d.ok){S=d;render()}})},20000);
 })();
 </script>
 </body>

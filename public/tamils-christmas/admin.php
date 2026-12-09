@@ -40,8 +40,9 @@ function state($me) {
   foreach ($guests as $i => &$g) { $g['i'] = $i; $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
   unset($g);
   $budget = $db['budget'] ?? [];
+  $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -110,6 +111,39 @@ if ($a === 'settings' && $post) {
   if (array_key_exists('announce', $in)) $s['announce'] = str_in($in, 'announce', 200);
   settings_save($s);
   out(['ok' => true]);
+}
+
+// Tasks: give a job to a named person and follow it (to do, doing, done).
+if ($a === 'task_add' && $post) {
+  $title = str_in($in, 'title', 120);
+  if ($title === '') fail('input');
+  $row = ['id' => bin2hex(random_bytes(6)), 'title' => $title, 'who' => str_in($in, 'who', 60), 'due' => str_in($in, 'due', 40),
+    'note' => str_in($in, 'note', 300), 'status' => 'todo', 'by' => $me['name'], 'at' => date('c'), 'upd' => date('c'), 'upd_by' => $me['name']];
+  with_db(function (&$db) use ($row) { $db['tasks'] = $db['tasks'] ?? []; if (count($db['tasks']) < 300) $db['tasks'][] = $row; });
+  out(['ok' => true, 'task' => $row]);
+}
+if ($a === 'task_set' && $post) {
+  $id = (string)($in['id'] ?? ''); $f = is_array($in['set'] ?? null) ? $in['set'] : [];
+  $res = with_db(function (&$db) use ($id, $f, $me) {
+    foreach ($db['tasks'] ?? [] as $i => $t) {
+      if ($t['id'] !== $id) continue;
+      if (isset($f['status']) && in_array($f['status'], ['todo', 'doing', 'done'], true)) $db['tasks'][$i]['status'] = $f['status'];
+      foreach (['title' => 120, 'who' => 60, 'due' => 40, 'note' => 300] as $k => $max) if (array_key_exists($k, $f)) $db['tasks'][$i][$k] = str_in($f, $k, $max);
+      if ($db['tasks'][$i]['title'] === '') $db['tasks'][$i]['title'] = $t['title'];
+      $db['tasks'][$i]['upd'] = date('c'); $db['tasks'][$i]['upd_by'] = $me['name'];
+      return $db['tasks'][$i];
+    }
+    return null;
+  });
+  out(['ok' => (bool)$res, 'task' => $res]);
+}
+if ($a === 'task_remove' && $post) {
+  $id = (string)($in['id'] ?? '');
+  $ok = with_db(function (&$db) use ($id) {
+    foreach ($db['tasks'] ?? [] as $i => $t) if ($t['id'] === $id) { array_splice($db['tasks'], $i, 1); return true; }
+    return false;
+  });
+  out(['ok' => $ok]);
 }
 
 // Owner only: helper admins.

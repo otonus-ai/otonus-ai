@@ -162,6 +162,7 @@ footer p{font-size:14px;margin-top:8px}
 .prog li:last-child{border-bottom:0}
 .prog time{justify-self:start;background:var(--red);color:#fff;font:700 14px Montserrat,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
 .prog span{font-size:17px}
+.announce{max-width:640px;margin:0 auto 16px;background:#fff3d6;border:1.5px solid #ecd9a0;color:#5a4300;border-radius:14px;padding:12px 16px;font-weight:600}
 @media(max-width:520px){.prog li{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
 </head>
@@ -169,6 +170,7 @@ footer p{font-size:14px;margin-top:8px}
 <header class="hero2">
   <div class="banner"><canvas id="snow" aria-hidden="true"></canvas><img src="img/top-poster.jpg" alt="Tamils in Railway Christmas Celebration 2026: Saturday, December 12, 2026. A green and gold train, a railway control room, Christmas bows and ornaments, and the words Different Tracks. One Journey."></div>
   <div class="inv2">
+    <p id="announce" class="announce" hidden></p>
     <div class="cta"><a class="btn pri" href="#register">Register now</a><a class="btn sec" href="room.html">Party room</a></div>
   </div>
 </header>
@@ -285,6 +287,9 @@ footer p{font-size:14px;margin-top:8px}
   var l=im.getAttribute('data-pool').split(';'),p=l[Math.floor(Math.random()*l.length)].split('|');
   if(p[0]!==im.getAttribute('src')){im.src=p[0];im.alt=p[1];im.style.objectPosition='';}
 });})();
+</script>
+<script>
+fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){const a=document.getElementById('announce');a.textContent=d.announce;a.hidden=false}}).catch(()=>{});
 </script>
 </body>
 </html>

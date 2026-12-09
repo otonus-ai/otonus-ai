@@ -1,0 +1,151 @@
+<?php
+// Otonus Events: organiser admin page back end (Tamils in Railway Christmas 2026).
+// Sign-in = a private admin link (?org=CODE). SURESH's code is the owner (ADMIN_HASH in api.php);
+// he adds helper admins here, each with their own code. Only hashes are stored.
+define('LIB_ONLY', 1);
+require __DIR__ . '/api.php';
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+
+function admins_file() { return data_dir() . '/admins.json'; }
+function admins() { $l = is_file(admins_file()) ? json_decode(file_get_contents(admins_file()), true) : []; return is_array($l) ? $l : []; }
+function admins_save($l) { $j = json_encode(array_values($l)); file_put_contents(admins_file() . '.tmp', $j); rename(admins_file() . '.tmp', admins_file()); }
+function settings() { $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : []; return (is_array($s) ? $s : []) + ['fee' => 0, 'fee_per' => 'family', 'announce' => '']; }
+function settings_save($s) { $j = json_encode($s); file_put_contents(data_dir() . '/settings.tmp', $j); rename(data_dir() . '/settings.tmp', data_dir() . '/settings.json'); }
+
+// Who is signing in?
+function who() {
+  $in = json_decode(file_get_contents('php://input'), true);
+  $code = $_GET['org'] ?? ($_POST['org'] ?? (is_array($in) ? ($in['org'] ?? '') : ''));
+  $given = strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)$code));
+  if (strlen($given) < 24) return null;
+  $h = hash('sha256', $given);
+  if (hash_equals(ADMIN_HASH, $h)) return ['role' => 'owner', 'name' => 'SURESH', 'id' => 0];
+  foreach (admins() as $x) if (hash_equals($x['hash'], $h)) return ['role' => 'helper', 'name' => $x['name'], 'id' => $x['id']];
+  return null;
+}
+function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
+
+$me = who();
+if (!$me) fail('org', 401);
+$a = $_GET['a'] ?? '';
+$in = json_decode(file_get_contents('php://input'), true);
+if (!is_array($in)) $in = $_POST;
+$post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+
+// Everything the page needs in one go.
+function state($me) {
+  $db = with_db(function (&$db) { return $db; });
+  $guests = array_values($db['guests']);
+  foreach ($guests as $i => &$g) { $g['i'] = $i; $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
+  unset($g);
+  $budget = $db['budget'] ?? [];
+  $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
+  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'settings' => settings(), 'admins' => $admins];
+}
+
+if ($a === 'state') out(state($me));
+
+if ($a === 'guest' && $post) {
+  $key = phone_key($in['phone'] ?? '');
+  $fields = $in['set'] ?? [];
+  $ok = with_db(function (&$db) use ($key, $fields, $me) {
+    foreach ($db['guests'] as $i => $g) {
+      if (phone_key($g['phone']) !== $key) continue;
+      if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
+      if (array_key_exists('amount', $fields)) $db['guests'][$i]['amount'] = money($fields['amount']);
+      if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
+      if (array_key_exists('note', $fields)) $db['guests'][$i]['note'] = str_in($fields, 'note', 200);
+      if (array_key_exists('party', $fields)) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
+      if (array_key_exists('arrived', $fields)) { $db['guests'][$i]['arrived'] = (bool)$fields['arrived']; $db['guests'][$i]['arrived_at'] = date('c'); }
+      return true;
+    }
+    return false;
+  });
+  out(['ok' => $ok]);
+}
+
+if ($a === 'guest_add' && $post) {
+  $name = str_in($in, 'name', 80); $phone = str_in($in, 'phone', 30);
+  if ($name === '' || strlen(phone_key($phone)) < 10) fail('input');
+  $res = with_db(function (&$db) use ($name, $phone) {
+    foreach ($db['guests'] as $g) if (phone_key($g['phone']) === phone_key($phone)) return 'dup';
+    $db['guests'][] = ['name' => $name, 'phone' => $phone, 'email' => '', 'at' => date('c'), 'added_by_admin' => true];
+    return 'ok';
+  });
+  out(['ok' => $res === 'ok', 'error' => $res === 'dup' ? 'dup' : null]);
+}
+
+if ($a === 'guest_remove' && $post) {
+  $key = phone_key($in['phone'] ?? '');
+  $ok = with_db(function (&$db) use ($key) {
+    foreach ($db['guests'] as $i => $g) if (phone_key($g['phone']) === $key) { array_splice($db['guests'], $i, 1); return true; }
+    return false;
+  });
+  out(['ok' => $ok]);
+}
+
+if ($a === 'budget_add' && $post) {
+  $item = str_in($in, 'item', 80);
+  if ($item === '') fail('input');
+  $row = ['id' => bin2hex(random_bytes(6)), 'item' => $item, 'amount' => money($in['amount'] ?? 0), 'paid_by' => str_in($in, 'paid_by', 60),
+    'note' => str_in($in, 'note', 200), 'by' => $me['name'], 'at' => date('c')];
+  with_db(function (&$db) use ($row) { $db['budget'] = $db['budget'] ?? []; $db['budget'][] = $row; });
+  out(['ok' => true]);
+}
+
+if ($a === 'budget_remove' && $post) {
+  $id = (string)($in['id'] ?? '');
+  $ok = with_db(function (&$db) use ($id) {
+    foreach ($db['budget'] ?? [] as $i => $r) if ($r['id'] === $id) { array_splice($db['budget'], $i, 1); return true; }
+    return false;
+  });
+  out(['ok' => $ok]);
+}
+
+if ($a === 'settings' && $post) {
+  $s = settings();
+  if (array_key_exists('fee', $in)) $s['fee'] = money($in['fee']);
+  if (array_key_exists('fee_per', $in)) $s['fee_per'] = $in['fee_per'] === 'person' ? 'person' : 'family';
+  if (array_key_exists('announce', $in)) $s['announce'] = str_in($in, 'announce', 200);
+  settings_save($s);
+  out(['ok' => true]);
+}
+
+// Owner only: helper admins.
+if ($a === 'admin_add' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $name = str_in($in, 'name', 60); $email = str_in($in, 'email', 120);
+  if ($name === '') fail('input');
+  $l = admins();
+  if (count($l) >= 20) fail('full');
+  $code = bin2hex(random_bytes(16));
+  $l[] = ['id' => bin2hex(random_bytes(6)), 'name' => $name, 'email' => $email, 'hash' => hash('sha256', $code), 'at' => date('c')];
+  admins_save($l);
+  out(['ok' => true, 'code' => $code]); // shown once; never stored
+}
+if ($a === 'admin_remove' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $id = (string)($in['id'] ?? '');
+  admins_save(array_filter(admins(), function ($x) use ($id) { return $x['id'] !== $id; }));
+  out(['ok' => true]);
+}
+
+if ($a === 'csv') {
+  $st = state($me);
+  header('Content-Type: text/csv; charset=utf-8');
+  header('Content-Disposition: attachment; filename="tamils-christmas-' . (($_GET['what'] ?? '') === 'budget' ? 'budget' : 'guests') . '.csv"');
+  $f = fopen('php://output', 'w');
+  fwrite($f, "\xEF\xBB\xBF");
+  $safe = function ($v) { $v = (string)$v; return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v; };
+  if (($_GET['what'] ?? '') === 'budget') {
+    fputcsv($f, ['Item', 'Amount', 'Paid by', 'Note', 'Added by', 'Date']);
+    foreach ($st['budget'] as $r) fputcsv($f, array_map($safe, [$r['item'], $r['amount'], $r['paid_by'], $r['note'], $r['by'], substr($r['at'], 0, 10)]));
+  } else {
+    fputcsv($f, ['Name', 'Mobile', 'Email', 'People', 'Paid', 'Amount', 'Method', 'Arrived', 'Note', 'Registered']);
+    foreach ($st['guests'] as $g) fputcsv($f, array_map($safe, [$g['name'], $g['phone'], $g['email'], $g['party'], $g['paid'] ? 'Yes' : 'No', $g['amount'], $g['method'], $g['arrived'] ? 'Yes' : 'No', $g['note'], substr($g['at'], 0, 10)]));
+  }
+  exit;
+}
+
+fail('unknown', 404);

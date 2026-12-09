@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--full", type=int, default=1600)
     ap.add_argument("--thumb", type=int, default=420)
+    ap.add_argument("--files", default="", help="optional https base where the e/ folder is also served (e.g. Cloudflare R2)")
     a = ap.parse_args()
     pw = os.environ.get("GALLERY_PASSWORD", "")
     if len(pw) < 10:
@@ -130,7 +131,7 @@ def main():
     # the page: the shared gallery page, switched to locked mode, assets from ../assets/
     here = os.path.dirname(os.path.abspath(__file__))
     page = open(os.path.join(here, "..", "web", "index.html")).read()
-    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY={locked:true};</script>\n<script>", 1)
+    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {})}) + ";</script>\n<script>", 1)
     page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
     with open(f"{a.out}/index.html", "w") as fh:
         fh.write(page)

@@ -225,12 +225,15 @@ async function openAlbum(raw, remember) {
   show(a, (s, id, ext) => `locked:${s}-${id}`);
   return null;
 }
+// Locked files can also come from a second place (Cloudflare R2, free bandwidth): CFG.files. Falls back to this server.
+const getBin = name => (CFG.files ? fetch(`${CFG.files}e/${name}.bin`).then(r => r.ok ? r : Promise.reject()).catch(() => fetch(`e/${name}.bin`)) : fetch(`e/${name}.bin`))
+  .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
 const blobs = new Map(), fulls = [];
 const MIME = { webp: "image/webp", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
 // Decrypted copy of one file as a blob: URL (cached; only the last 40 big photos are kept in memory)
 function unlockUrl(name, ext = "webp") {
   if (!blobs.has(name)) {
-    blobs.set(name, fetch(`e/${name}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    blobs.set(name, getBin(name)
       .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: MIME[ext] || "application/octet-stream" })))
       .catch(e => { blobs.delete(name); throw e; }));
     if (name.startsWith("full-")) { fulls.push(name); if (fulls.length > 40) { const old = fulls.shift(); blobs.get(old)?.then(u => setTimeout(() => URL.revokeObjectURL(u), 60000)); blobs.delete(old); } }

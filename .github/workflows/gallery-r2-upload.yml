@@ -1,0 +1,36 @@
+# Otonus Gallery on Cloudflare R2 (trial): copies the LOCKED album files (public/gallery/**, already encrypted)
+# to the R2 bucket, so photos are served from Cloudflare with free bandwidth. Nothing readable leaves the repo.
+# Off until the repo variable GALLERY_R2_UPLOAD = true. Secrets (Settings > Secrets and variables > Actions):
+#   GALLERY_R2_ACCOUNT_ID, GALLERY_R2_ACCESS_KEY_ID, GALLERY_R2_SECRET_ACCESS_KEY   (R2 API token, bucket otonus-gallery)
+name: Gallery to Cloudflare R2
+on:
+  push:
+    branches: [main]
+    paths: ["public/gallery/**"]
+  workflow_dispatch:
+concurrency: gallery-r2-upload
+permissions:
+  contents: read
+jobs:
+  upload:
+    if: ${{ vars.GALLERY_R2_UPLOAD == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: public/gallery
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+      - name: Copy locked files to R2
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.GALLERY_R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.GALLERY_R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.GALLERY_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+        run: |
+          rclone sync public/gallery r2:otonus-gallery/gallery --include "*/e/*.bin" \
+            --header-upload "Cache-Control: public, max-age=604800" --transfers 16 --checksum -v
+          rclone size r2:otonus-gallery/gallery

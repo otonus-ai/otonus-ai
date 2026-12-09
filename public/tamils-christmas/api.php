@@ -79,11 +79,23 @@ function rate_ok(&$db) {
 }
 function is_org() {
   $given = strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)($_GET['org'] ?? '')));
-  return strlen($given) >= 24 && hash_equals(ADMIN_HASH, hash('sha256', $given));
+  if (strlen($given) < 24) return false;
+  $h = hash('sha256', $given);
+  if (hash_equals(ADMIN_HASH, $h)) return true;
+  // Helper admins added on the admin page (only hashes are kept).
+  $list = is_file(data_dir() . '/admins.json') ? json_decode(file_get_contents(data_dir() . '/admins.json'), true) : [];
+  foreach (is_array($list) ? $list : [] as $x) if (!empty($x['hash']) && hash_equals($x['hash'], $h)) return true;
+  return false;
 }
 
+if (defined('LIB_ONLY')) return; // admin.php reuses the functions above
 $a = $_GET['a'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($a === 'info') {
+  $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : [];
+  out(['ok' => true, 'announce' => (string)($s['announce'] ?? '')]);
+}
 
 if ($a === 'register') {
   if ($method !== 'POST') fail('method', 405);

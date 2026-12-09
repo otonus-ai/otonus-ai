@@ -35,7 +35,19 @@ $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
 // Everything the page needs in one go.
 function state($me) {
-  $db = with_db(function (&$db) { return $db; });
+  $db = with_db(function (&$db) {
+    // First run: SURESH's organiser lists from 9 Dec (things to buy and bring), as tasks.
+    if (!isset($db['tasks'])) {
+      $db['tasks'] = [];
+      foreach ([['Buy raffle tickets and a bowl', 'Bremi', 'Things to buy'], ['Buy raffle prizes', 'Bremi', 'Things to buy'],
+        ['Buy cards', 'Niroshini', 'Things to buy'], ['Buy blindfolds', 'Bremi', 'Things to buy'],
+        ['Bring the banner', 'Mathi', 'Things to bring'], ['Bring Christmas decorations', 'Prapah and Bremi', 'Things to bring'],
+        ['Bring the slideshow', 'SURESH', 'Things to bring']] as $t)
+        $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
+          'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
+    }
+    return $db;
+  });
   $guests = array_values($db['guests']);
   foreach ($guests as $i => &$g) { $g['i'] = $i; $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
   unset($g);

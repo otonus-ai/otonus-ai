@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Otonus Gallery</title>
+<link rel="icon" href="/assets/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* Otonus Gallery, calm edition: flat colours only (no gradients, no glow), warm paper ground,
+   one navy taken from the Otonus "O" mark, photos carry all the colour. */
+:root{
+  --paper:#f6f4ef; --card:#ffffff; --ink:#14213d; --muted:#5c6475; --line:#e3dfd5; --navy:#14213d; --navy-2:#24345a;
+  --sand:#efe9dc; --focus:#9a7b3f; --accent:#14213d;
+  --display:"Montserrat",system-ui,sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --row:230px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--paper);min-height:100vh;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+img{display:block}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:auto}
+.wordmark{font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:17px}
+.tag{font-weight:600;font-size:14px;color:var(--muted);padding-left:12px;border-left:1px solid var(--line)}
+.lock{margin-left:auto;font-size:13px;color:var(--muted);padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+
+/* hero */
+.hero{margin:16px auto 0;max-width:1320px;padding:0 16px}
+.cover{height:min(56vh,540px);border-radius:22px;overflow:hidden;background:var(--sand)}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.card{position:relative;margin:-72px auto 0;width:min(900px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 26px;z-index:2}
+.head{display:flex;align-items:center;gap:16px}
+.badge{flex:0 0 auto;width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--card);outline:1px solid var(--line);background:var(--sand)}
+.eyebrow{font-weight:600;font-size:14px;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);line-height:1.08;margin:4px 0 0;text-wrap:balance}
+.meta{color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.meta b{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:1.5px solid var(--navy);border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:46px}
+.btn.main{background:var(--navy);color:#fff}
+.btn.main:hover{background:var(--navy-2);border-color:var(--navy-2)}
+.btn.soft{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.soft:hover{border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible,.icon:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* filters + grid */
+.bar{display:flex;align-items:center;gap:8px;margin:28px 0 12px;flex-wrap:wrap}
+.bar h2{font-family:var(--display);font-size:20px;margin:0 8px 0 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.tile{position:relative;flex-grow:1;height:var(--row);border-radius:10px;overflow:hidden;background:var(--sand);border:0;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
+.tile img.in{opacity:1}
+.grid::after{content:"";flex-grow:999}
+.more{display:block;width:100%;margin:10px 0 0;justify-content:center}
+.pin.pw input{max-width:340px;letter-spacing:.02em;font-size:20px;font-weight:700}
+.note{margin:22px 0 40px;padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 40px}
+footer a{color:var(--ink);font-weight:700;text-decoration:none}
+
+/* viewer */
+.lb{position:fixed;inset:0;z-index:50;background:var(--paper);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.lb-count{font-weight:700;color:var(--muted)}
+.ib{margin-left:auto;display:flex;gap:8px}
+.icon[hidden]{display:none}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;display:grid;place-items:center;text-decoration:none}
+.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:pan-y}
+.stage img{max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);border-radius:10px;transition:transform .25s ease,opacity .2s ease;user-select:none;-webkit-user-drag:none}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:28px;color:var(--ink);display:grid;place-items:center}
+.nav.prev{left:16px}.nav.next{right:16px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 14px;scrollbar-width:none;border-top:1px solid var(--line)}
+.strip button{flex:0 0 auto;width:64px;height:48px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;opacity:.55;background:var(--sand)}
+.strip button[aria-current="true"]{border-color:var(--navy);opacity:1}
+.strip img{width:100%;height:100%;object-fit:cover}
+
+/* slideshow */
+.ss{position:fixed;inset:0;z-index:60;background:var(--paper);display:none}
+.ss.open{display:block}
+.ss img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease}
+.ss img.show{opacity:1}
+.ss-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--paper);border-top:1px solid var(--line);transition:opacity .4s}
+.ss.idle .ss-ui{opacity:0}
+.ss-bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.ss-bar i{display:block;height:100%;width:0;background:var(--navy)}
+.ss-title{font-family:var(--display);font-weight:800}
+
+/* PIN gate */
+.gate{max-width:420px;width:calc(100% - 32px);margin:12vh auto;background:var(--card);border-radius:22px;padding:30px;text-align:center;border:1px solid var(--line)}
+.gate .mark{width:56px;margin:0 auto 14px}
+.gate h1{font-size:26px}
+.gate p{color:var(--muted)}
+.pin{display:flex;justify-content:center;margin:18px 0}
+.pin input{width:100%;max-width:220px;font:800 28px var(--display);letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.pin input:focus{outline:none;border-color:var(--navy)}
+.err{color:#a4401b;min-height:22px;font-weight:600}
+.skel{height:var(--row);border-radius:10px;flex:1 1 300px;background:var(--sand);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+/* per-album theme (album.theme): colours + optional banner, garland, ornaments, footer art. Flat colours only. */
+.banner{position:relative;border-radius:22px;overflow:hidden;background:var(--sand);aspect-ratio:var(--banner-ratio,3/1);max-height:min(72vh,720px);width:100%}
+.banner canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.card .orn{position:absolute;top:-6px;width:74px;pointer-events:none}
+.card .orn.l{left:-28px}.card .orn.r{right:-28px;transform:scaleX(-1)}
+.eyebrow.accent{color:var(--accent)}
+.garland{display:block;width:min(860px,100%);height:auto;margin:26px auto -8px;pointer-events:none}
+.foot-art{width:150px;height:auto;margin:0 auto 8px}
+.themed .card{border-top:4px solid var(--accent)}
+.hero.has-banner .card{margin-top:-28px}
+@media (max-width:640px){
+  :root{--row:150px}
+  .banner{aspect-ratio:var(--banner-ratio-phone,2/1);border-radius:16px}
+  .hero.has-banner .card{margin-top:-16px}
+  .card .orn{display:none}
+  .garland{margin-top:18px}
+  .cover{height:44vh;border-radius:16px}
+  .card{margin-top:-48px;padding:18px}
+  .badge{width:56px;height:56px}
+  .head{gap:12px}
+  .nav{display:none}
+  .grid{gap:4px}
+  .tile{border-radius:6px}
+  .tag{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://otonus.ai/" aria-label="Otonus home"><img src="assets/o-mark.webp" alt="" width="128" height="100"><span class="wordmark">OTONUS</span></a>
+  <span class="tag">Gallery</span>
+  <span class="lock" title="Only people with this link can see this album">Private album</span>
+</header>
+<main id="app"><div class="wrap" style="margin-top:20px"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top"><span class="lb-count" id="lbCount"></span>
+    <div class="ib"><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
+  <div class="stage" id="stage"><img id="lbImg" alt=""><button class="nav prev" id="prev" aria-label="Previous photo">‹</button><button class="nav next" id="next" aria-label="Next photo">›</button></div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<div class="ss" id="ss" aria-label="Slideshow">
+  <img id="ssA" alt=""><img id="ssB" alt="">
+  <div class="ss-ui"><span class="ss-title" id="ssTitle"></span><div class="ss-bar"><i id="ssBar"></i></div>
+    <button class="icon" id="ssMute" aria-label="Mute music" hidden>🔊</button><button class="icon" id="ssPause" aria-label="Pause">❚❚</button><button class="icon" id="ssClose" aria-label="Close slideshow">✕</button></div>
+</div>
+
+<script>
+/* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
+   Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
+           window.GALLERY = { static: {...album}, base: "img/", demoPin: "1213" } (preview without a backend) */
+(() => {
+const CFG = window.GALLERY || {};
+const API = CFG.api || "";
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const code = decodeURIComponent(location.hash.slice(1)).trim();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let A = null, src = () => "", shown = [];
+
+function fmtDate(d) {
+  if (!d) return "";
+  const t = new Date(d + "T12:00:00");
+  return isNaN(t) ? d : t.toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "long", day: "numeric" });
+}
+
+// ---------- loading ----------
+async function load() {
+  if (CFG.locked) return loadLocked();
+  if (CFG.static) {
+    if (CFG.demoPin && sessionStorage.getItem("g-demo") !== "1") return gate(CFG.static.title, async pin => {
+      if (pin !== CFG.demoPin) throw new Error("That PIN didn't match. Please try again.");
+      sessionStorage.setItem("g-demo", "1");
+      return CFG.static;
+    });
+    return show(CFG.static, (size, id, ext = "webp") => `${CFG.base}${size}/${id}.${ext}`);
+  }
+  if (!code) return message("No album link", "This page needs the full private album link. Please open the link you were sent.");
+  const saved = sessionStorage.getItem("g:" + code);
+  if (saved) { try { const a = JSON.parse(saved); if (Number(a.t.split(".")[0]) * 1000 > Date.now() + 60000) return open(a); } catch {} }
+  const r = await fetch(`${API}/api/a/${encodeURIComponent(code)}`).catch(() => null);
+  if (!r) return message("Can't reach the gallery", "Please check your connection and try again.");
+  if (r.status === 401) { const b = await r.json(); return gate(b.title, unlock); }
+  if (!r.ok) return message("Album not found", "This link may have been changed or turned off. Please ask the person who shared it for the new link.");
+  open(await r.json());
+}
+async function unlock(pin) {
+  const r = await fetch(`${API}/api/a/${encodeURIComponent(code)}/unlock`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin }) });
+  if (r.status === 429) throw new Error("Too many tries. Please wait a minute and try again.");
+  if (!r.ok) throw new Error("That PIN didn't match. Please try again.");
+  return r.json();
+}
+// ---------- locked albums (plain hosting): every file is AES-GCM encrypted; the password unlocks the album key ----------
+const B64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let AKEY = null;
+async function openBox(key, buf) { const u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)); }
+async function loadLocked() {
+  if (!crypto.subtle) return message("Please open this in a normal browser", "This album needs a secure (https) page in a recent browser.");
+  const saved = localStorage.getItem("g-key:" + location.pathname);
+  if (saved) { try { return await openAlbum(B64(saved), false); } catch { localStorage.removeItem("g-key:" + location.pathname); } }
+  const lock = await fetch("lock.json", { cache: "no-store" }).then(r => r.json()).catch(() => null);
+  if (!lock) return message("Can't reach the gallery", "Please check your connection and try again.");
+  gate(lock.title, async pw => {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: B64(lock.salt), iterations: lock.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    let raw; try { raw = new Uint8Array(await openBox(k, B64(lock.key))); } catch { throw new Error("That password didn't match. Please check it and try again."); }
+    return openAlbum(raw, true);
+  }, true);
+}
+async function openAlbum(raw, remember) {
+  AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const a = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await (await fetch("e/album.bin")).arrayBuffer())));
+  if (remember) localStorage.setItem("g-key:" + location.pathname, btoa(String.fromCharCode(...raw)));
+  show(a, (s, id, ext) => `locked:${s}-${id}`);
+  return null;
+}
+const blobs = new Map(), fulls = [];
+const MIME = { webp: "image/webp", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
+// Decrypted copy of one file as a blob: URL (cached; only the last 40 big photos are kept in memory)
+function unlockUrl(name, ext = "webp") {
+  if (!blobs.has(name)) {
+    blobs.set(name, fetch(`e/${name}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: MIME[ext] || "application/octet-stream" })))
+      .catch(e => { blobs.delete(name); throw e; }));
+    if (name.startsWith("full-")) { fulls.push(name); if (fulls.length > 40) { const old = fulls.shift(); blobs.get(old)?.then(u => setTimeout(() => URL.revokeObjectURL(u), 60000)); blobs.delete(old); } }
+  }
+  return blobs.get(name);
+}
+// src="" for templates: locked albums fill images in as they come into view
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const S = (size, id) => { const u = src(size, id); return u.startsWith("locked:") ? `src="${PIXEL}" data-e="${u.slice(7)}"` : `src="${u}"`; };
+const lazyIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); fill(e.target); } }), { rootMargin: "600px" }) : null;
+function fill(img) { const n = img.dataset.e; delete img.dataset.e; unlockUrl(n).then(u => { img.src = u; }).catch(() => {}); }
+function hydrate(root) { root.querySelectorAll("img[data-e]").forEach(img => img.loading === "lazy" && lazyIO ? lazyIO.observe(img) : fill(img)); }
+// set an image (or audio) element's source, unlocking it first when needed
+async function setSrc(el, size, id, ext) { const u = src(size, id, ext); el.src = u.startsWith("locked:") ? await unlockUrl(u.slice(7), ext) : u; }
+const preload = (size, id) => { const u = src(size, id); if (u.startsWith("locked:")) unlockUrl(u.slice(7)).catch(() => {}); else new Image().src = u; };
+
+function open(a) {
+  sessionStorage.setItem("g:" + code, JSON.stringify(a));
+  show(a, (size, id, ext = "webp") => `${API}${a.img}${size}/${encodeURIComponent(id)}.${ext}?t=${encodeURIComponent(a.t)}`);
+}
+function message(title, text) {
+  app.innerHTML = `<div class="gate"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;
+}
+function gate(title, check, password) {
+  app.innerHTML = `<form class="gate" id="gate"><img class="mark" src="assets/o-mark.webp" alt=""><div class="eyebrow">Private album</div><h1>${esc(title || "Otonus Gallery")}</h1>
+    <p>${password ? "Enter the album password you were given." : "Enter the album PIN you were given."}</p>
+    <div class="pin${password ? " pw" : ""}">${password
+      ? `<input id="pin" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Album password" required>`
+      : `<input id="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" aria-label="Album PIN" required>`}</div>
+    <div class="err" id="err" role="alert"></div><button class="btn main" style="width:100%;justify-content:center">Open album</button></form>`;
+  const f = $("#gate"), inp = $("#pin");
+  inp.focus();
+  f.onsubmit = async e => {
+    e.preventDefault(); $("#err").textContent = "";
+    const btn = f.querySelector("button"); btn.disabled = true; btn.textContent = "Opening…";
+    try { const a = await check(inp.value.trim().toLowerCase()); if (!a) return; CFG.static ? show(a, (s, id, ext = "webp") => `${CFG.base}${s}/${id}.${ext}`) : open(a); }
+    catch (er) { $("#err").textContent = er.message; inp.select(); btn.disabled = false; btn.textContent = "Open album"; }
+  };
+}
+
+// ---------- album page ----------
+function show(a, url) {
+  A = a; src = url; shown = a.photos;
+  const th = a.theme || {}, root = document.documentElement.style;
+  for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
+  document.body.classList.toggle("themed", !!th.colors);
+  if (th.bannerRatio) root.setProperty("--banner-ratio", th.bannerRatio);
+  if (th.bannerRatioPhone || th.bannerRatio) root.setProperty("--banner-ratio-phone", th.bannerRatioPhone || th.bannerRatio);
+  document.title = `${a.title} · Otonus`;
+  const cover = a.photos.find(p => p.id === a.cover) || a.photos[0];
+  const groups = [...new Set(a.photos.map(p => p.group).filter(Boolean))];
+  app.innerHTML = `
+  <section class="hero${th.banner ? " has-banner" : ""}">
+    ${th.banner ? `<div class="banner"><img ${S("full", th.banner)} alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
+      : `<div class="cover">${cover ? `<img ${S("full", cover.id)} alt="" fetchpriority="high">` : ""}</div>`}
+    <div class="card">
+      <div class="head">${a.badge && !th.banner ? `<img class="badge" ${S("full", a.badge)} alt="">` : ""}<div>
+      <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
+      <h1>${esc(a.title)}</h1></div></div>
+      <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
+      <div class="actions">
+        <button class="btn main" id="play">Play slideshow</button>
+        ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
+        <button class="btn soft" id="share">Copy private link</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
+    <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
+    <div class="grid" id="grid"></div>
+    ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
+  </div>
+  <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
+  hydrate(app);
+  renderGrid();
+  if (th.snow) snow($("#snow"));
+  $("#play").onclick = () => slideshow(0);
+  $("#share").onclick = async e => {
+    const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
+    try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
+  };
+  app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+    app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
+    shown = c.dataset.g ? A.photos.filter(p => p.group === c.dataset.g) : A.photos;
+    renderGrid();
+  });
+}
+
+// Light snowfall over the banner: one small canvas, ~45 flakes, paused when off-screen or the tab is hidden,
+// off for "reduce motion". Costs well under 1 ms a frame.
+function snow(cv) {
+  if (!cv || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, flakes = [], on = true, raf = 0, last = 0;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(55, Math.max(22, W / 26)));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.2 + Math.random() * 2.6, s: 14 + Math.random() * 26, d: Math.random() * 6.28, w: .4 + Math.random() * .8 })); };
+  const frame = t => {
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath();
+    for (const f of flakes) {
+      f.y += f.s * dt; f.d += f.w * dt; f.x += Math.sin(f.d) * 10 * dt;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+    }
+    ctx.fill();
+    if (on) raf = requestAnimationFrame(frame);
+  };
+  const go = v => { if (v === on) return; on = v; last = 0; if (on) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf); };
+  new ResizeObserver(size).observe(cv); size();
+  new IntersectionObserver(([e]) => go(e.isIntersecting && !document.hidden)).observe(cv);
+  document.addEventListener("visibilitychange", () => go(!document.hidden));
+  raf = requestAnimationFrame(frame);
+}
+
+const PAGE = 100;
+let limit = PAGE;
+function renderGrid(more) {
+  const g = $("#grid");
+  if (!more) limit = PAGE;
+  const list = shown.slice(0, limit);
+  // justified rows: each tile's width follows the photo's shape
+  g.innerHTML = list.map((p, i) => `<button class="tile" data-i="${i}" style="width:calc(var(--row) * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
+    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`).join("")
+    + (shown.length > limit ? `<button class="btn soft more" id="more">Show ${shown.length - limit} more photos</button>` : "");
+  hydrate(g);
+  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE; renderGrid(true); };
+  g.onclick = e => { const t = e.target.closest(".tile"); if (t) viewer(+t.dataset.i); };
+}
+
+// ---------- viewer ----------
+const lb = $("#lb"), lbImg = $("#lbImg");
+let cur = 0;
+function viewer(i) {
+  cur = i; lb.classList.add("open"); document.body.style.overflow = "hidden";
+  $("#strip").innerHTML = shown.map((p, k) => `<button data-k="${k}" aria-label="Photo ${k + 1}"><img loading="lazy" ${S("thumb", p.id)} alt=""></button>`).join("");
+  hydrate($("#strip"));
+  paint(); history.pushState({ lb: 1 }, "");
+}
+function paint() {
+  const p = shown[cur];
+  lbImg.style.opacity = .35;
+  const im = new Image();
+  const want = cur;
+  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; lbImg.style.transform = ""; save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
+  setSrc(im, "full", p.id).catch(() => {});
+  if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
+  $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
+  const save = $("#lbSave"); save.download = `${p.id}.webp`;
+  [-1, 1, 2].forEach(d => { const n = shown[(cur + d + shown.length) % shown.length]; if (n) preload("full", n.id); }); // preload neighbours
+  $("#strip").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === cur));
+  $("#strip").children[cur]?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+}
+const step = d => { cur = (cur + d + shown.length) % shown.length; paint(); };
+function closeViewer(fromPop) { lb.classList.remove("open"); document.body.style.overflow = ""; if (!fromPop && history.state?.lb) history.back(); }
+$("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
+$("#lbClose").onclick = () => closeViewer();
+$("#lbPlay").onclick = () => { closeViewer(); slideshow(cur); };
+$("#strip").onclick = e => { const b = e.target.closest("button"); if (b) { cur = +b.dataset.k; paint(); } };
+addEventListener("popstate", () => { if (lb.classList.contains("open")) closeViewer(true); if (ss.classList.contains("open")) stopShow(true); });
+addEventListener("keydown", e => {
+  if (lb.classList.contains("open")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); if (e.key === "Escape") closeViewer(); }
+  else if (ss.classList.contains("open")) { if (e.key === "Escape") stopShow(); if (e.key === " ") { e.preventDefault(); togglePause(); } if (e.key === "ArrowRight") nextSlide(); }
+});
+// swipe
+let sx = 0, sy = 0, dx = 0;
+const stage = $("#stage");
+stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; }, { passive: true });
+stage.addEventListener("touchmove", e => { dx = e.touches[0].clientX - sx; if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) lbImg.style.transform = `translateX(${dx}px)`; }, { passive: true });
+stage.addEventListener("touchend", () => { if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); else lbImg.style.transform = ""; });
+
+// ---------- slideshow (TV friendly, gentle cross-fade) ----------
+const ss = $("#ss"), slides = [$("#ssA"), $("#ssB")];
+let SLIDE_MS = 5000;
+
+// ---------- background music (songs from the album's "Music" folder in Drive) ----------
+// Plays the songs in order (file name order, so "01 ...", "02 ..."), loops, pauses with the slideshow.
+// Nothing downloads until Play is pressed; the browser streams each song (range requests).
+const music = { el: null, i: 0, muted: localStorage.getItem("g-mute") === "1" };
+function musicStart() {
+  const list = A.music || [];
+  $("#ssMute").hidden = !list.length;
+  SLIDE_MS = 5000;
+  if (!list.length) return;
+  if (!music.el) {
+    music.el = new Audio(); music.el.preload = "auto";
+    music.el.onended = () => { music.i = (music.i + 1) % (A.music || []).length; musicLoad(); };
+    music.el.onerror = () => { if ((A.music || []).length > 1) music.el.onended(); };
+    music.el.onloadedmetadata = () => {
+      // one song: pace the photos so the whole album fits the song (3.5 to 8 seconds a photo)
+      if ((A.music || []).length === 1 && isFinite(music.el.duration))
+        SLIDE_MS = Math.round(Math.min(8000, Math.max(3500, music.el.duration * 1000 / shown.length)));
+    };
+  }
+  music.i = 0; musicLoad(); musicMute(music.muted);
+}
+function musicLoad() { clearInterval(music.fade); const t = A.music[music.i]; music.el.volume = 1; setSrc(music.el, "music", t.id, t.ext).then(musicPlay, () => {}); }
+function musicPlay() { if (music.el && !paused) music.el.play().catch(() => {}); }
+function musicPause() { music.el?.pause(); }
+function musicStop() {
+  const el = music.el; if (!el || el.paused) return;
+  let v = el.volume; clearInterval(music.fade); music.fade = setInterval(() => { v -= .1; if (v <= 0) { clearInterval(music.fade); el.pause(); el.volume = 1; } else el.volume = v; }, 60);
+}
+function musicMute(m) {
+  music.muted = m; localStorage.setItem("g-mute", m ? "1" : "0");
+  if (music.el) music.el.muted = m;
+  const b = $("#ssMute"); b.textContent = m ? "🔇" : "🔊"; b.setAttribute("aria-label", m ? "Turn music on" : "Mute music");
+}
+let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0;
+function slideshow(i) {
+  si = i; paused = false; ss.classList.add("open"); document.body.style.overflow = "hidden";
+  $("#ssTitle").textContent = A.title; $("#ssPause").textContent = "❚❚";
+  ss.requestFullscreen?.().catch(() => {});
+  navigator.wakeLock?.request("screen").then(l => (ss._lock = l)).catch(() => {});
+  history.pushState({ ss: 1 }, "");
+  musicStart(); put(); poke();
+}
+function put() {
+  const img = slides[flip ^= 1], other = slides[flip ^ 1], p = shown[si];
+  const go = () => { img.classList.add("show"); other.classList.remove("show"); t0 = performance.now(); schedule(); };
+  img.onload = go; img.onerror = () => nextSlide(); setSrc(img, "full", p.id).catch(() => nextSlide());
+  const n = shown[(si + 1) % shown.length]; if (n) preload("full", n.id);
+}
+function schedule() {
+  clearTimeout(timer); cancelAnimationFrame(raf);
+  if (paused) return;
+  timer = setTimeout(nextSlide, SLIDE_MS);
+  const bar = $("#ssBar"), tick = () => { bar.style.width = Math.min(100, (performance.now() - t0) / SLIDE_MS * 100) + "%"; if (!paused) raf = requestAnimationFrame(tick); };
+  tick();
+}
+function nextSlide() { si = (si + 1) % shown.length; put(); }
+function togglePause() { paused = !paused; $("#ssPause").textContent = paused ? "▶" : "❚❚"; if (!paused) { t0 = performance.now(); schedule(); musicPlay(); } else { clearTimeout(timer); musicPause(); } }
+function stopShow(fromPop) {
+  clearTimeout(timer); cancelAnimationFrame(raf); ss.classList.remove("open"); document.body.style.overflow = ""; musicStop();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  ss._lock?.release?.(); if (!fromPop && history.state?.ss) history.back();
+}
+function poke() { ss.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => ss.classList.add("idle"), 2500); }
+ss.addEventListener("pointermove", poke);
+ss.addEventListener("click", e => { if (e.target.closest("button")) return; poke(); togglePause(); });
+$("#ssPause").onclick = togglePause; $("#ssMute").onclick = () => musicMute(!music.muted); $("#ssClose").onclick = () => stopShow();
+addEventListener("hashchange", () => location.reload());
+
+load();
+})();
+</script>
+</body>
+</html>

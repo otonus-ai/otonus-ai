@@ -1,0 +1,29 @@
+# Deploys the Otonus Gallery Cloudflare Worker when gallery/worker changes on main.
+# Secret needed: GALLERY_CF_API_TOKEN (Cloudflare API token with "Workers Scripts: Edit"), GALLERY_R2_ACCOUNT_ID.
+# The worker's own secrets (TOKEN_SECRET, ADMIN_KEY) are set once in the Cloudflare dashboard.
+name: Gallery worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [gallery/worker/**]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    # Off until SURESH has added the keys and set the repo variable GALLERY_ENABLED = true
+    if: ${{ vars.GALLERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test gallery/tests/*.test.mjs
+      - name: Deploy
+        working-directory: gallery/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.GALLERY_CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.GALLERY_R2_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy

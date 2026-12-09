@@ -1,0 +1,70 @@
+# Otonus Gallery: copy new photos from the "Otonus Gallery" Google Drive folder into Cloudflare R2
+# as small fast versions. Runs nightly and on demand (Actions tab > Gallery sync > Run workflow).
+# Secrets needed (Settings > Secrets and variables > Actions), never in code:
+#   GALLERY_DRIVE_SA_JSON   Google service account key (JSON) that the Drive folder is shared with (Viewer)
+#   GALLERY_DRIVE_ROOT_ID   id of the "Otonus Gallery" Drive folder
+#   GALLERY_R2_ACCOUNT_ID, GALLERY_R2_ACCESS_KEY_ID, GALLERY_R2_SECRET_ACCESS_KEY   R2 API token for bucket otonus-gallery
+name: Gallery sync
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only this album (its short name, e.g. tamils-in-railway-christmas-2025). Empty = all."
+        required: false
+      dry_run:
+        description: "Only report what would change"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 7 * * *"   # nightly, about 2 AM Toronto
+concurrency: gallery-sync
+permissions:
+  contents: read
+jobs:
+  sync:
+    # Off until SURESH has added the keys and set the repo variable GALLERY_ENABLED = true
+    if: ${{ vars.GALLERY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: gallery/tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: gallery/tools/requirements.txt
+      - run: pip install -r gallery/tools/requirements.txt
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
+      - name: Configure rclone (secrets stay in env, nothing printed)
+        env:
+          SA_JSON: ${{ secrets.GALLERY_DRIVE_SA_JSON }}
+          ROOT_ID: ${{ secrets.GALLERY_DRIVE_ROOT_ID }}
+          R2_ACCOUNT: ${{ secrets.GALLERY_R2_ACCOUNT_ID }}
+          R2_KEY: ${{ secrets.GALLERY_R2_ACCESS_KEY_ID }}
+          R2_SECRET: ${{ secrets.GALLERY_R2_SECRET_ACCESS_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.config/rclone
+          printf '%s' "$SA_JSON" > ~/.config/rclone/sa.json
+          cat > ~/.config/rclone/rclone.conf <<CONF
+          [drive]
+          type = drive
+          scope = drive.readonly
+          service_account_file = $HOME/.config/rclone/sa.json
+          root_folder_id = $ROOT_ID
+          [r2]
+          type = s3
+          provider = Cloudflare
+          access_key_id = $R2_KEY
+          secret_access_key = $R2_SECRET
+          endpoint = https://$R2_ACCOUNT.r2.cloudflarestorage.com
+          no_check_bucket = true
+          CONF
+      - name: Sync albums
+        working-directory: gallery/tools
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python sync.py ${{ inputs.dry_run && '--dry-run' || '' }} ${ONLY:+--only=$ONLY}

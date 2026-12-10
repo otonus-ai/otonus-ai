@@ -56,6 +56,7 @@ function askName(){
 function list(){
   const ev=me.events||[],old=me.earlier||[];
   app.innerHTML=`<h1 class="title">${me.user.role=="owner"?"All events":"My events"}</h1>
+  ${!me.user.phone&&!me.user.email?`<div class="card" style="background:#fff3df"><b>You're signed in with your private link.</b> Add your mobile or email so you can sign in any time without it. <a href="#profile">Add it now</a></div>`:""}
   <button class="btn gold full" id="new" type="button" style="margin-bottom:14px">Create an event</button>
   ${ev.length?ev.map(e=>`<div class="card"><div class="ev">${cal(e.date)}<div><h3>${esc(e.title)}${e.mine?"":`<span class="pill">${me.user.role=="owner"&&e.by_name?esc("By "+e.by_name):"Co-organiser"}</span>`}</h3><p>${esc(e.type)} · ${esc(longDate(e.date,e.time))}${e.venue?" · "+esc(e.venue):""}</p><p>${e.guests} ${e.guests==1?"guest":"guests"} joined</p></div></div>
     <div class="acts"><a class="btn pri sm" href="#manage-${e.id}">Manage</a><a class="btn ghost sm" href="e.php?s=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Open guest page</a></div></div>`).join("")

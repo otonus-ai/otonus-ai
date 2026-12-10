@@ -407,6 +407,7 @@ function show(a, url) {
   hydrate(app);
   renderGrid();
   heartsLoad();
+  openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
   $("#share").onclick = async e => {
@@ -582,7 +583,61 @@ const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.gr
 // only by time taken and picture likeness (never by who is in the photo). ----------
 const SHOWS = { shared: [], mine: [], admin: false, key: "g-shows:" + location.pathname, orgKey: "g-org:" + location.pathname };
 try { SHOWS.mine = JSON.parse(localStorage.getItem(SHOWS.key) || "[]"); } catch {}
-(() => { const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/); if (CFG.locked && m) { localStorage.setItem(SHOWS.orgKey, m[1]); history.replaceState(null, "", location.pathname + location.search); } })();
+let SHARED_IN = "";  // #s=<id>: a friend's slideshow link, opened after the album unlocks
+(() => { if (!CFG.locked) return;
+  const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/), k = location.hash.match(/(?:^#|&)s=([0-9a-f]{8})/);
+  if (m) localStorage.setItem(SHOWS.orgKey, m[1]);
+  if (k) SHARED_IN = k[1];
+  if (m || k) history.replaceState(null, "", location.pathname + location.search); })();
+async function openSharedIn() {
+  const id = SHARED_IN; SHARED_IN = ""; if (!id || !H.token) return;
+  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}&s=${id}`, { cache: "no-store" }); if (!r.ok) return;
+    const x = (await r.json()).link, have = new Set(A.photos.map(p => p.id)), ids = x.ids.filter(i => have.has(i)); if (!ids.length) return;
+    SHOWS.mine = [...SHOWS.mine.filter(y => y.id !== "s" + id), { id: "s" + id, name: x.name, ids }]; saveMine();
+    SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
+    openSetup();
+  } catch {}
+}
+// share my slideshow as a short link; it opens for anyone who has the album password
+async function shareShow(show, hint) {
+  const r = await fetch("../shows.php", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, op: "link", show: { name: show.name, ids: show.ids, songs: SS.songs || [] } }) });
+  const d = await r.json().catch(() => ({})); if (!r.ok || !d.id) throw new Error("Could not make the link. Please try again.");
+  const link = location.origin + location.pathname + "#s=" + d.id;
+  try { if (navigator.share) { await navigator.share({ title: show.name, text: `${show.name} (${A.title})`, url: link }); hint("Shared. Friends need the album password to open it."); return; } } catch { }
+  try { await navigator.clipboard.writeText(link); hint("Link copied. Friends need the album password to open it."); } catch { hint(link); }
+}
+// download the slideshow's photos as one .zip of JPGs, made on this device
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files) {  // stored (photos are already compressed)
+  const parts = [], dir = []; let off = 0;
+  for (const f of files) {
+    const name = new TextEncoder().encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, f.data.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h, name, f.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+    c.setUint32(16, crc, true); c.setUint32(20, f.data.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    dir.push(c, name); off += 30 + name.length + f.data.length;
+  }
+  const size = dir.reduce((t, x) => t + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...dir, e], { type: "application/zip" });
+}
+async function downloadShow(show, hint) {
+  const ids = show.ids, files = [];
+  for (let i = 0; i < ids.length; i++) {
+    hint(`Getting photo ${i + 1} of ${ids.length}…`);
+    const u = src("full", ids[i]);
+    const blob = u.startsWith("locked:") ? new Blob([await openBox(AKEY, await getBin(u.slice(7)))], { type: "image/webp" }) : await (await fetch(u)).blob();
+    const bm = await createImageBitmap(blob), cv = document.createElement("canvas"); cv.width = bm.width; cv.height = bm.height; cv.getContext("2d").drawImage(bm, 0, 0);
+    const jpg = await new Promise(r => cv.toBlob(r, "image/jpeg", .9));
+    files.push({ name: `${String(i + 1).padStart(3, "0")}-${ids[i]}.jpg`, data: new Uint8Array(await jpg.arrayBuffer()) });
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files));
+  a.download = `${(show.name || "photos").replace(/[^\w\- ]+/g, "").trim() || "photos"}.zip`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  hint(`Downloaded ${files.length} photos as one file.`);
+}
 const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
 const allShows = () => [...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
@@ -638,6 +693,7 @@ async function openSetup() {
       list.map(x => `<button type="button" class="chip" data-s="${esc(x.id)}" aria-pressed="${show && show.id === x.id}">${esc(x.name)}<small>${x.ids.length}${x.shared ? "" : " · this device"}</small></button>`).join("");
     const canEdit = show && (!show.shared || SHOWS.admin);
     $("#shShowBtns").innerHTML = `<button type="button" class="btn soft" data-act="new">＋ New slideshow</button>` +
+      (show ? `${H.token ? `<button type="button" class="btn soft" data-act="share">🔗 Share</button>` : ""}<button type="button" class="btn soft" data-act="dl">⬇ Download photos</button>` : "") +
       (canEdit ? `<button type="button" class="btn soft" data-act="edit">✎ Change photos</button><button type="button" class="btn soft" data-act="del">Delete</button>` : "");
     $("#shShowHint").hidden = !SHOWS.admin; $("#shShowHint").textContent = SHOWS.admin ? "You are signed in as an organiser: slideshows you save can be shared with everyone in the album." : "";
     $("#shSecWrap").hidden = !!show;
@@ -660,7 +716,10 @@ async function openSetup() {
   $("#shShows").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; SS.show = c.dataset.s; paintAll(); };
   $("#shOne").onchange = e => { SS.one = e.target.checked; paintAll(); };
   $("#shShowBtns").onclick = async e => { const b = e.target.closest("[data-act]"); if (!b) return; const show = curShow();
-    if (b.dataset.act === "new") picker(null, paintAll);
+    const hint = t => { $("#shShowHint").hidden = false; $("#shShowHint").textContent = t; };
+    if (b.dataset.act === "share") { try { await shareShow(show, hint); } catch (err) { hint(err.message); } }
+    else if (b.dataset.act === "dl") { if (b.disabled) return; b.disabled = true; try { await downloadShow(show, hint); } catch { hint("The download stopped. Please try again."); } b.disabled = false; }
+    else if (b.dataset.act === "new") picker(null, paintAll);
     else if (b.dataset.act === "edit") picker(show, paintAll);
     else if (b.dataset.act === "del" && confirmInline(b, `Delete "${show.name}"?`)) {
       try { if (show.shared) await showsSend({ op: "del", id: show.id }); else { SHOWS.mine = SHOWS.mine.filter(x => x.id !== show.id); saveMine(); } SS.show = ""; paintAll(); }

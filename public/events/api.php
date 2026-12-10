@@ -15,7 +15,9 @@ const EARLIER = [
   ['title' => "Bala's 50th birthday", 'date' => '2026-12-06', 'url' => '/bala-birthday/', 'note' => 'Manage with your party desk link'],
 ];
 
-function user_out($u) { return ['name' => $u['name'] ?? '', 'email' => $u['email'] ?? '', 'phone' => $u['phone'] ?? '', 'role' => $u['role'] ?? 'organiser']; }
+function user_out($u) { return ['id' => $u['id'], 'name' => $u['name'] ?? '', 'email' => $u['email'] ?? '', 'phone' => $u['phone'] ?? '', 'role' => $u['role'] ?? 'organiser',
+  'photo' => is_file(photo_path($u['id'])) ? 'api.php?a=photo&u=' . $u['id'] . '&v=' . filemtime(photo_path($u['id'])) : '', 'since' => substr($u['at'] ?? '', 0, 10)]; }
+function photo_path($uid) { return data_dir() . '/photos/' . preg_replace('/[^a-f0-9]/', '', $uid) . '.jpg'; }
 function event_card($ev, $u) {
   return ['id' => $ev['id'], 'slug' => $ev['slug'], 'title' => $ev['title'], 'type' => $ev['type'], 'date' => $ev['date'], 'time' => $ev['time'],
     'venue' => $ev['venue'], 'access' => $ev['access'], 'guests' => count($ev['guests'] ?? []),
@@ -158,6 +160,122 @@ if ($a === 'delete' && $post) {
   $u = need_user(); $id = str_in($in, 'id', 20); $ev = managed_event($id, $u);
   if (!($u['role'] === 'owner' || ($ev['by'] ?? '') === $u['id'])) fail('event', 403);
   with_db(function (&$db) use ($id) { unset($db['events'][$id]); });
+  out(['ok' => true]);
+}
+
+// ---------- profile ----------
+// Add or change your email or mobile: it must be checked with a code first, and can't belong to someone else.
+if (($a === 'add_email_start' || $a === 'add_phone_start') && $post) {
+  $u = need_user();
+  if ($a === 'add_email_start') {
+    $email = email_key(str_in($in, 'email', 120));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('email');
+    $code = (string)random_int(100000, 999999);
+    $r = with_db(function (&$db) use ($u, $email, $code, $ip) {
+      foreach ($db['users'] as $id => $x) if (($x['email'] ?? '') === $email && $id !== $u['id']) return 'taken';
+      if (!rate_ok($db, "e|$email", 6) || !rate_ok($db, "ip|$ip", 40)) return 'slow';
+      $db['codes']["add|{$u['id']}|$email"] = ['h' => code_hash('add', $email, $code), 'exp' => time() + CODE_MINUTES * 60, 'tries' => 0];
+      return 'ok';
+    });
+    if ($r !== 'ok') fail($r, $r === 'slow' ? 429 : 400);
+    if (!send_mail($email, "Your Otonus Events code: $code", "Use this code to add this email to your Otonus Events profile: $code\n\nIt works for " . CODE_MINUTES . " minutes.\n")) fail('mail', 500);
+    out(['ok' => true]);
+  }
+  if (!methods()['phone']) fail('off');
+  $phone = phone_e164(str_in($in, 'phone', 30));
+  if ($phone === '') fail('phone');
+  $r = with_db(function (&$db) use ($u, $phone, $ip) {
+    foreach ($db['users'] as $id => $x) if (($x['phone'] ?? '') === $phone && $id !== $u['id']) return 'taken';
+    return (rate_ok($db, "p|$phone", 5) && rate_ok($db, "ip|$ip", 40)) ? 'ok' : 'slow';
+  });
+  if ($r !== 'ok') fail($r, $r === 'slow' ? 429 : 400);
+  if (!sms_start($phone)) fail('sms', 502);
+  out(['ok' => true]);
+}
+if (($a === 'add_email_verify' || $a === 'add_phone_verify') && $post) {
+  $u = need_user();
+  $kind = $a === 'add_email_verify' ? 'email' : 'phone';
+  $who = $kind === 'email' ? email_key(str_in($in, 'email', 120)) : phone_e164(str_in($in, 'phone', 30));
+  $code = preg_replace('/\D/', '', str_in($in, 'code', 10));
+  if ($who === '' || strlen($code) !== 6) fail('code');
+  if ($kind === 'phone' && (!methods()['phone'] || !sms_check($who, $code))) fail('code');
+  $r = with_db(function (&$db) use ($u, $kind, $who, $code) {
+    if ($kind === 'email') {
+      $k = "add|{$u['id']}|$who"; $c = $db['codes'][$k] ?? null;
+      if (!$c || $c['exp'] < time() || $c['tries'] >= 5) { unset($db['codes'][$k]); return 'code'; }
+      if (!hash_equals($c['h'], code_hash('add', $who, $code))) { $db['codes'][$k]['tries']++; return 'code'; }
+      unset($db['codes'][$k]);
+    }
+    foreach ($db['users'] as $id => $x) if (($x[$kind] ?? '') === $who && $id !== $u['id']) return 'taken';
+    $db['users'][$u['id']][$kind] = $who;
+    if ($kind === 'email' && $who === OWNER_EMAIL) $db['users'][$u['id']]['role'] = 'owner';
+    return 'ok';
+  });
+  if ($r !== 'ok') fail($r);
+  out(['ok' => true]);
+}
+// Profile photo: the page shrinks it to 400 px JPEG first; the server checks it really is an image.
+if ($a === 'photo_set' && $post) {
+  $u = need_user();
+  $data = (string)($in['jpg'] ?? '');
+  if (strpos($data, 'data:image/jpeg;base64,') !== 0 || strlen($data) > 700000) fail('photo');
+  $bin = base64_decode(substr($data, 23), true);
+  $info = $bin ? @getimagesizefromstring($bin) : false;
+  if (!$info || $info[2] !== IMAGETYPE_JPEG || $info[0] > 1200 || $info[1] > 1200) fail('photo');
+  if (!is_dir(data_dir() . '/photos')) @mkdir(data_dir() . '/photos', 0700, true);
+  $f = photo_path($u['id']);
+  if (file_put_contents("$f.tmp", $bin) !== strlen($bin)) fail('storage', 507);
+  rename("$f.tmp", $f);
+  out(['ok' => true]);
+}
+if ($a === 'photo_remove' && $post) { $u = need_user(); @unlink(photo_path($u['id'])); out(['ok' => true]); }
+if ($a === 'photo') {
+  $f = photo_path((string)($_GET['u'] ?? ''));
+  if (!is_file($f)) { http_response_code(404); exit; }
+  header('Content-Type: image/jpeg'); header('Cache-Control: private, max-age=86400'); readfile($f); exit;
+}
+// Delete my account: events I made pass to the owner (guests keep their link), and I am signed out everywhere.
+if ($a === 'delete_account' && $post) {
+  $u = need_user();
+  if ($u['role'] === 'owner') fail('owner');
+  with_db(function (&$db) use ($u) {
+    $oid = owner_id($db);
+    foreach ($db['events'] as $id => $ev) if (($ev['by'] ?? '') === $u['id']) { $db['events'][$id]['by'] = $oid; $db['events'][$id]['by_name'] .= ' (account deleted)'; }
+    foreach ($db['sessions'] as $h => $s) if ($s['uid'] === $u['id']) unset($db['sessions'][$h]);
+    unset($db['users'][$u['id']]);
+  });
+  @unlink(photo_path($u['id']));
+  end_session();
+  out(['ok' => true]);
+}
+if ($a === 'signout_all' && $post) {
+  $u = need_user();
+  with_db(function (&$db) use ($u) { foreach ($db['sessions'] as $h => $s) if ($s['uid'] === $u['id']) unset($db['sessions'][$h]); });
+  end_session(); out(['ok' => true]);
+}
+// ---------- owner settings: sign-in keys typed on the owner's own screen, kept in config.json on the server ----------
+const KEYS = ['google_client_id', 'twilio_sid', 'twilio_token', 'twilio_verify_sid'];
+if ($a === 'settings') {
+  $u = need_user(); if ($u['role'] !== 'owner') fail('owner', 403);
+  $c = config(); $set = [];
+  foreach (KEYS as $k) $set[$k] = !empty($c[$k]) ? ($k === 'twilio_token' ? 'saved' : substr($c[$k], 0, 6) . '…' . substr($c[$k], -4)) : '';
+  out(['ok' => true, 'keys' => $set] + methods());
+}
+if ($a === 'settings_save' && $post) {
+  $u = need_user(); if ($u['role'] !== 'owner') fail('owner', 403);
+  $pat = ['google_client_id' => '/^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/', 'twilio_sid' => '/^AC[a-f0-9]{32}$/',
+    'twilio_token' => '/^[a-f0-9]{32}$/', 'twilio_verify_sid' => '/^VA[a-f0-9]{32}$/'];
+  $c = config();
+  foreach (KEYS as $k) {
+    $v = trim((string)($in[$k] ?? ''));
+    if ($v === '') continue;
+    if ($v === '-') { unset($c[$k]); continue; }
+    if (!preg_match($pat[$k], $v)) fail("bad_$k");
+    $c[$k] = $v;
+  }
+  $f = data_dir() . '/config.json'; $j = json_encode($c);
+  if (file_put_contents("$f.tmp", $j) !== strlen($j)) fail('storage', 507);
+  @chmod("$f.tmp", 0600); rename("$f.tmp", $f);
   out(['ok' => true]);
 }
 

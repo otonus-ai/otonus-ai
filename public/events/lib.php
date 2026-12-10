@@ -68,8 +68,8 @@ function phone_e164($s) {
 // Settings kept outside the repo (never in git): data_dir()/config.json, e.g.
 // {"google_client_id":"...apps.googleusercontent.com","twilio_sid":"AC...","twilio_token":"...","twilio_verify_sid":"VA..."}
 function config() {
-  static $c = null;
-  if ($c === null) { $f = data_dir() . '/config.json'; $c = is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
+  $c = null;
+  { $f = data_dir() . '/config.json'; $c = is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }
   return $c;
 }
 function methods() {

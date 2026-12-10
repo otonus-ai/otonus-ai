@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head><body>
-<header><div class="hd"><a class="brand" href="./"><b>Celebrations</b><small>by Otonus</small></a><span id="who" class="muted" style="font-size:14px"></span><button class="btn ghost sm" id="out" type="button" hidden>Sign out</button></div></header>
+<header><div class="hd"><a class="brand" href="./"><b>Celebrations</b><small>by Otonus</small></a><a id="who" href="#profile" class="av" hidden aria-label="My profile"></a></div></header>
 <main id="app"><p class="muted">Loading…</p></main>
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -19,7 +19,7 @@ const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)};
 async function call(a,body,q=""){const r=await fetch(`${API}?a=${a}${q}`,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return j}
-const ERR={email:"Please check the email address.",phone:"Please enter your full mobile number.",code:"That code is not right or has expired. Try again.",slow:"Too many tries. Please wait a few minutes.",mail:"The code email could not be sent. Try again in a minute.",sms:"The text message could not be sent. Try again, or use another way.",google:"Google sign-in did not work. Try again.",link:"That admin link did not work.",title:"Please give the event a name.",date:"Please pick the date.",who:"Enter a mobile number or an email address.",signin:"Please sign in again.",storage:"The server could not save. Try again."};
+const ERR={email:"Please check the email address.",phone:"Please enter your full mobile number.",code:"That code is not right or has expired. Try again.",slow:"Too many tries. Please wait a few minutes.",mail:"The code email could not be sent. Try again in a minute.",sms:"The text message could not be sent. Try again, or use another way.",google:"Google sign-in did not work. Try again.",link:"That admin link did not work.",title:"Please give the event a name.",date:"Please pick the date.",who:"Enter a mobile number or an email address.",signin:"Please sign in again.",storage:"The server could not save. Try again.",taken:"That is already used by another account. Sign in with it instead.",photo:"That picture could not be used. Try another photo.",off:"Phone codes are not switched on yet.",owner:"Only the owner can do that.",bad_google_client_id:"That Google Client ID does not look right. It ends with .apps.googleusercontent.com",bad_twilio_sid:"The Account SID starts with AC and has 34 characters.",bad_twilio_token:"The Auth Token has 32 letters and numbers.",bad_twilio_verify_sid:"The Verify Service SID starts with VA and has 34 characters."};
 const err=j=>ERR[j.error]||"Something went wrong. Please try again.";
 const longDate=(d,t)=>{if(!d)return"";const x=new Date(d+"T"+(t||"12:00"));return x.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})+(t?", "+x.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"")};
 const cal=d=>{const x=new Date(d+"T12:00");return `<div class="cal"><span>${x.toLocaleDateString(undefined,{month:"short"}).toUpperCase()}</span><b>${x.getDate()}</b></div>`};
@@ -42,15 +42,15 @@ function signin(step){
   const say=m=>$("#err").textContent=m||"";
   const eCode=boxes("#eC");
   $("#eGo").onclick=async()=>{say();const email=$("#em").value.trim();if(!email){say(ERR.email);return}$("#eGo").disabled=true;const j=await call("email_start",{email});$("#eGo").disabled=false;if(!j.ok){say(err(j));return}$("#emS").textContent=email;$("#eA").hidden=true;$("#eB").hidden=false;$("#eC input").focus()};
-  $("#eV").onclick=async()=>{say();const j=await call("email_verify",{email:$("#em").value.trim(),code:eCode()});if(!j.ok){say(err(j));return}boot()};
+  $("#eV").onclick=async()=>{say();const j=await call("email_verify",{email:$("#em").value.trim(),code:eCode()});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()};
   if(p){const pCode=boxes("#pC");
     $("#pGo").onclick=async()=>{say();const phone=$("#ph").value.trim();$("#pGo").disabled=true;const j=await call("phone_start",{phone});$("#pGo").disabled=false;if(!j.ok){say(err(j));return}$("#phS").textContent=phone;$("#pA").hidden=true;$("#pB").hidden=false;$("#pC input").focus()};
-    $("#pV").onclick=async()=>{say();const j=await call("phone_verify",{phone:$("#ph").value.trim(),code:pCode()});if(!j.ok){say(err(j));return}boot()}}
-  if(g){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:methods.google_client_id,callback:async r=>{const j=await call("google",{credential:r.credential});if(!j.ok){say(err(j));return}boot()}});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:300})};document.head.appendChild(s)}
+    $("#pV").onclick=async()=>{say();const j=await call("phone_verify",{phone:$("#ph").value.trim(),code:pCode()});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()}}
+  if(g){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:methods.google_client_id,callback:async r=>{const j=await call("google",{credential:r.credential});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()}});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:300})};document.head.appendChild(s)}
 }
 function askName(){
   app.innerHTML=`<h1 class="title">Welcome! What should we call you?</h1><div class="card"><label class="fld">Your name<input id="nm" autocomplete="name"></label><button class="btn pri full" id="go" type="button">Continue</button><p class="err" id="err"></p></div>`;
-  $("#go").onclick=async()=>{const name=$("#nm").value.trim();if(!name){$("#err").textContent="Please type your name.";return}const j=await call("name",{name});if(!j.ok){$("#err").textContent=err(j);return}boot()};
+  $("#go").onclick=async()=>{const name=$("#nm").value.trim();if(!name){$("#err").textContent="Please type your name.";return}const j=await call("name",{name});if(!j.ok){$("#err").textContent=err(j);return}await load();header();route()};
 }
 // ---------- my events ----------
 function list(){
@@ -98,13 +98,61 @@ async function manage(id){
   $("#oadd").onclick=async()=>{const r=await call("org_add",{id,who:$("#ow").value.trim()});if(!r.ok){$("#err").textContent=err(r);return}toast("Organiser added");manage(id)};
   if(j.can_delete){$("#del").onclick=()=>{$("#delc").hidden=false;$("#del").hidden=true};$("#deln").onclick=()=>{$("#delc").hidden=true;$("#del").hidden=false};$("#dely").onclick=async()=>{const r=await call("delete",{id});if(!r.ok){toast(err(r));return}toast("Event deleted");await load();location.hash="events"}}
 }
+
+// ---------- profile ----------
+const avatar=(u,size)=>u.photo?`<img src="${esc(u.photo)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block">`:`<span style="width:${size}px;height:${size}px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font:400 ${Math.round(size*.45)}px 'DM Serif Display'">${esc((u.name||"?").trim().charAt(0).toUpperCase())}</span>`;
+const fmtPhone=p=>{const m=/^\+1(\d{3})(\d{3})(\d{4})$/.exec(p||"");return m?`(${m[1]}) ${m[2]}-${m[3]}`:p};
+function profile(){
+  const u=me.user,n=(me.events||[]).length;
+  app.innerHTML=`<p><a href="#events">‹ My events</a></p><h1 class="title">My profile</h1>
+  <div class="card" style="display:flex;gap:16px;align-items:center">${avatar(u,84)}<div><h2 style="font-size:26px">${esc(u.name)}</h2><p class="muted" style="margin:2px 0 8px">${u.role=="owner"?"Owner of Otonus Events":"Organiser"} · ${n} ${n==1?"event":"events"}</p>
+   <label class="btn ghost sm" style="cursor:pointer">${u.photo?"Change photo":"Add a photo"}<input type="file" accept="image/*" id="ph" hidden></label> ${u.photo?`<button class="btn ghost sm" id="phx" type="button">Remove</button>`:""}</div></div>
+  <div class="card"><label class="fld">Your name<input id="nm" value="${esc(u.name)}" maxlength="60" autocomplete="name"></label><button class="btn pri sm" id="nmS" type="button">Save name</button></div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Ways to sign in</h2><p class="muted" style="margin:0 0 6px">Add both, so you can sign in either way and organisers can find you.</p>
+   <ul class="list"><li><span><b>Mobile</b><br>${u.phone?esc(fmtPhone(u.phone)):'<span class="muted">Not added</span>'}</span><button class="btn ghost sm" id="addP" type="button">${u.phone?"Change":"Add"}</button></li>
+   <li><span><b>Email</b><br>${u.email?esc(u.email):'<span class="muted">Not added</span>'}</span><button class="btn ghost sm" id="addE" type="button">${u.email?"Change":"Add"}</button></li></ul>
+   <div id="add" hidden style="margin-top:10px"><label class="fld" id="addL"><span></span><input id="addV"></label><button class="btn pri sm" id="addGo" type="button">Send me a code</button>
+    <div id="addB" hidden><p style="margin:10px 0 4px">Enter the 6-digit code we sent.</p><div class="code" id="addC"></div><button class="btn pri sm" id="addOk" type="button">Confirm</button></div></div>
+   <p class="err" id="err"></p></div>
+  ${u.role=="owner"?`<div class="card"><h2 style="font-size:22px">Owner settings</h2><p class="muted" style="margin:4px 0 10px">Switch on Google and phone sign-in for everyone.</p><a class="btn ghost sm" href="#settings">Sign-in settings</a></div>`:""}
+  <div class="card"><div class="acts" style="margin:0"><button class="btn ghost sm" id="so" type="button">Sign out</button><button class="btn ghost sm" id="soa" type="button">Sign out on all devices</button>${u.role=="owner"?"":`<button class="btn ghost sm" id="del" type="button">Delete my account</button>`}</div>
+   <div id="delc" hidden style="margin-top:12px"><p style="margin:0 0 8px">Delete your account? Your events move to the Otonus owner so guests keep their links. This cannot be undone.</p><button class="btn pri sm" id="dely" type="button">Yes, delete</button> <button class="btn ghost sm" id="deln" type="button">No, keep it</button></div></div>
+  <p class="muted" style="font-size:13px">Member since ${esc(u.since)}</p>`;
+  const say=m=>$("#err").textContent=m||"";
+  $("#nmS").onclick=async()=>{const name=$("#nm").value.trim();if(!name){say("Please type your name.");return}const j=await call("name",{name});if(!j.ok){say(err(j));return}await refresh();toast("Name saved")};
+  $("#ph").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const jpg=await shrink(f);const j=await call("photo_set",{jpg});if(!j.ok){toast(err(j));return}await refresh();toast("Photo saved")}catch(x){toast(ERR.photo)}};
+  if($("#phx"))$("#phx").onclick=async()=>{await call("photo_remove",{});await refresh()};
+  let kind="";const getCode=(()=>{const c=$("#addC");c.innerHTML=`<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code">`;const x=c.querySelector("input");x.oninput=()=>x.value=x.value.replace(/\D/g,"").slice(0,6);return()=>x.value})();
+  const open=k=>{kind=k;say();if(k=="phone"&&!methods.phone){say("Adding a mobile number switches on with phone codes, once they are set up.");return}$("#add").hidden=false;$("#addB").hidden=true;$("#addL span").textContent=k=="phone"?"Mobile number":"Email address";const v=$("#addV");v.type=k=="phone"?"tel":"email";v.inputMode=k=="phone"?"tel":"email";v.value="";v.focus()};
+  $("#addP").onclick=()=>open("phone");$("#addE").onclick=()=>open("email");
+  $("#addGo").onclick=async()=>{say();const v=$("#addV").value.trim();const j=await call(kind=="phone"?"add_phone_start":"add_email_start",kind=="phone"?{phone:v}:{email:v});if(!j.ok){say(err(j));return}$("#addB").hidden=false;$("#addC input").focus()};
+  $("#addOk").onclick=async()=>{say();const v=$("#addV").value.trim();const j=await call(kind=="phone"?"add_phone_verify":"add_email_verify",kind=="phone"?{phone:v,code:getCode()}:{email:v,code:getCode()});if(!j.ok){say(err(j));return}await refresh();toast(kind=="phone"?"Mobile added":"Email added")};
+  $("#so").onclick=async()=>{await call("signout",{});await boot()};
+  $("#soa").onclick=async()=>{await call("signout_all",{});await boot()};
+  if($("#del")){$("#del").onclick=()=>$("#delc").hidden=false;$("#deln").onclick=()=>$("#delc").hidden=true;$("#dely").onclick=async()=>{const j=await call("delete_account",{});if(!j.ok){toast(err(j));return}location.hash="";await boot()}}
+}
+// Shrink a photo to at most 400 px on the phone before sending it.
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85))};img.onerror=rej;img.src=url})}
+async function settings(){
+  const j=await call("settings");if(!j.ok){app.innerHTML=`<div class="card"><p>${esc(err(j))}</p></div>`;return}
+  const k=j.keys,row=(id,label,help)=>`<label class="fld">${label} ${k[id]?`<span class="pill">Saved${k[id]=="saved"?"":" "+esc(k[id])}</span>`:""}<input id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" ${id=="twilio_token"?'type="password"':""}></label><p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${help}</p>`;
+  app.innerHTML=`<p><a href="#profile">‹ My profile</a></p><h1 class="title">Sign-in settings</h1>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Google sign-in ${j.google?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("google_client_id","Google Client ID","Ends with .apps.googleusercontent.com")}</div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Phone codes (Twilio) ${j.phone?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("twilio_sid","Account SID","Starts with AC")}${row("twilio_token","Auth Token","Kept only on the server. It is never shown again.")}${row("twilio_verify_sid","Verify Service SID","Starts with VA")}</div>
+  <button class="btn pri full" id="sv" type="button">Save</button><p class="err" id="err"></p><p class="why">Leave a box empty to keep what is saved. Type a single - to remove it.</p>`;
+  $("#sv").onclick=async()=>{const b={};["google_client_id","twilio_sid","twilio_token","twilio_verify_sid"].forEach(x=>b[x]=$("#"+x).value.trim());const r=await call("settings_save",b);if(!r.ok){$("#err").textContent=err(r);return}methods=await call("methods");toast("Saved");settings()};
+}
+async function refresh(){await load();header();route()}
+function header(){const u=me&&me.user;$("#who").hidden=!u;if(u)$("#who").innerHTML=avatar(u,38)}
 // ---------- routing ----------
 async function load(){me=await call("me");return me}
 function route(){
   if(!me||!me.user){signin();return}
   if(!me.user.name){askName();return}
   const h=location.hash.slice(1);
-  if(h.startsWith("manage-"))manage(h.slice(7));
+  if(h=="profile")profile();
+  else if(h=="settings")settings();
+  else if(h.startsWith("manage-"))manage(h.slice(7));
   else if(h=="new")create(sessionStorage.getItem("oe_type")||"");
   else list();
 }
@@ -113,11 +161,9 @@ async function boot(){
   if(q.get("type")){try{sessionStorage.setItem("oe_type",q.get("type"))}catch(e){}if(!location.hash)location.hash="new"}
   if(q.get("org")){await call("link",{org:q.get("org")});history.replaceState(null,"",location.pathname+location.hash)}
   methods=await call("methods");await load();
-  const u=me&&me.user;$("#who").textContent=u?(u.name||u.email||u.phone):"";$("#out").hidden=!u;
-  route();
+  header();route();
 }
 addEventListener("hashchange",route);
-$("#out").onclick=async()=>{await call("signout",{});me=null;$("#who").textContent="";$("#out").hidden=true;location.hash="";signin()};
 boot();
 }
 </script>

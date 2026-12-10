@@ -54,10 +54,13 @@ jobs:
             [ "$ON_MAIN" = "true" ] || continue
             src="/tmp/src/$slug"; mkdir -p "$src"
             rclone copy "r2:otonus-originals/$prefix" "$src" --transfers 16 --fast-list --retries 2
+            python3 gallery/tools/r2_album.py flatten "$dir" "$src"
             python3 gallery/tools/r2_album.py report "$dir" "$src"
             sec=$(python3 -c "import json;print(json.load(open('$dir/album.json')).get('passwordSecret',''))")
             pw=$(python3 -c "import json,os,sys;print(json.loads(os.environ['ALL_SECRETS']).get(sys.argv[1],'').strip().lower())" "$sec")
-            if [ ${#pw} -lt 10 ]; then echo "::warning title=$slug::No password yet (secret $sec, 10+ characters), album not built"; continue; fi
+            if [ ${#pw} -lt 10 ]; then
+              names=$(python3 -c "import json,os;print(' '.join(k for k in json.loads(os.environ['ALL_SECRETS']) if k.startswith('GALLERY')))")
+              echo "::warning title=$slug::Album not built: secret $sec is missing or shorter than 10 characters (length ${#pw}). Secrets I can see: $names"; continue; fi
             echo "::add-mask::$pw"
             work="/tmp/work/$slug"
             GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py prepare "$dir" "$src" "$work"

@@ -10,7 +10,26 @@ def photos(src):
 
 cmd, album_dir, src = sys.argv[1], sys.argv[2], sys.argv[3]
 slug = os.path.basename(os.path.normpath(album_dir))
-if cmd == "report":
+if cmd == "flatten":
+    # photos may sit in subfolders (pt1, pt2 ...): bring them up one level; music/ stays as it is
+    other = {}
+    for root, dirs, files in os.walk(src, topdown=False):
+        rel = os.path.relpath(root, src)
+        if rel == "." or rel.split(os.sep)[0] == "music":
+            continue
+        for f in files:
+            if not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")):
+                ext = f.rsplit(".", 1)[-1].lower(); other[ext] = other.get(ext, 0) + 1; continue
+            dest = os.path.join(src, f)
+            if os.path.exists(dest):
+                dest = os.path.join(src, rel.replace(os.sep, "-") + "-" + f)
+            os.replace(os.path.join(root, f), dest)
+    for f in os.listdir(src):
+        if os.path.isfile(os.path.join(src, f)) and not f.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")):
+            ext = f.rsplit(".", 1)[-1].lower(); other[ext] = other.get(ext, 0) + 1
+    if other:
+        print(f"::notice title={slug}::Not photos, left out: " + ", ".join(f"{n} .{e}" for e, n in sorted(other.items())))
+elif cmd == "report":
     ps = photos(src) if os.path.isdir(src) else []
     size = sum(os.path.getsize(os.path.join(src, p)) for p in ps)
     music = os.listdir(os.path.join(src, "music")) if os.path.isdir(os.path.join(src, "music")) else []

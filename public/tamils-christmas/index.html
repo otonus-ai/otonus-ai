@@ -79,7 +79,7 @@ img{display:block;max-width:100%}
 .inv2 h1{font:800 clamp(26px,4vw,42px)/1.15 Montserrat,sans-serif;color:var(--pine)}
 .inv2 .pill{margin-top:16px}
 /* dashboard */
-.dash{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;margin-top:-30px;position:relative;z-index:5}
+.dash{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;margin-top:0;position:relative;z-index:5}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,26px)}
 .cd{background:var(--pine);color:#fff;border:0}
 .cd h3{color:var(--gold-l);font-size:15px;letter-spacing:.04em}
@@ -145,6 +145,7 @@ input{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line
 .err{color:var(--red);font-size:14px;min-height:1.2em}
 .done{display:none;text-align:center}.done.on{display:block}
 .done p{color:var(--mut);margin-top:8px}
+.coming{margin:0 0 12px;font:600 16px Inter,sans-serif;color:var(--pine)}
 .okbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.okmore{font-size:14px;margin-top:14px!important}.lnk{background:none;border:0;padding:0;font:inherit;color:var(--pine);text-decoration:underline;cursor:pointer}
 .qr{text-align:center;display:grid;gap:10px;justify-items:center}
 .qrbox{position:relative;width:190px;height:190px;border-radius:14px;background:var(--sage);display:grid;place-items:center;color:var(--mut);font-size:14px;padding:30px;border:2px solid var(--gold-l)}
@@ -174,6 +175,7 @@ footer p{font-size:14px;margin-top:8px}
   <div class="banner"><canvas id="snow" aria-hidden="true"></canvas><img src="img/top-poster.jpg" alt="Tamils in Railway Christmas Celebration 2026: Saturday, December 12, 2026. A green and gold train, a railway control room, Christmas bows and ornaments, and the words Different Tracks. One Journey."></div>
   <div class="inv2">
     <p id="announce" class="announce" hidden></p>
+    <p id="coming" class="coming" hidden></p>
     <div class="cta"><a class="btn pri" href="#register" id="heroReg">Register now</a><a class="btn sec" href="room.html">Party room</a></div>
   </div>
 </header>
@@ -303,7 +305,8 @@ footer p{font-size:14px;margin-top:8px}
 });})();
 </script>
 <script>
-fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){const a=document.getElementById('announce');a.textContent=d.announce;a.hidden=false}}).catch(()=>{});
+fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){const a=document.getElementById('announce');a.textContent=d.announce;a.hidden=false}
+  if(d&&d.coming>=5){const c=document.getElementById('coming');c.textContent='🎄 '+d.coming+' friends are coming';c.hidden=false}}).catch(()=>{});
 </script>
 </body>
 </html>

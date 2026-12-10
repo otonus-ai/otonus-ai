@@ -13,7 +13,7 @@ concurrency: gallery-r2-build
 permissions:
   contents: write
 env:
-  FILES_URL: https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev
+  FILES_URL: ${{ vars.GALLERY_R2_PUBLIC_URL || 'https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev' }}
   RCLONE_CONFIG_R2_TYPE: s3
   RCLONE_CONFIG_R2_PROVIDER: Cloudflare
   RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.GALLERY_R2_ACCESS_KEY_ID }}
@@ -32,15 +32,15 @@ jobs:
           pip install -q pillow cryptography numpy
       - name: Albums
         env:
-          ALL_SECRETS: ${{ toJSON(secrets) }}
+          # album passwords, one line per album (named, so only these secrets reach the job)
+          GALLERY_PW_2024: ${{ secrets.GALLERY_PW_2024 }}
           ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           set -e
           # say plainly which settings are missing (names only, never values)
-          for n in GALLERY_R2_ACCOUNT_ID GALLERY_R2_ACCESS_KEY_ID GALLERY_R2_SECRET_ACCESS_KEY; do
-            python3 -c "import json,os,sys;sys.exit(0 if json.loads(os.environ['ALL_SECRETS']).get('$n','').strip() else 1)" \
-              || { echo "::error title=Missing secret::$n is empty or missing"; exit 1; }
-          done
+          [ -n "$RCLONE_CONFIG_R2_ACCESS_KEY_ID" ] || { echo "::error title=Missing secret::GALLERY_R2_ACCESS_KEY_ID is empty or missing"; exit 1; }
+          [ -n "$RCLONE_CONFIG_R2_SECRET_ACCESS_KEY" ] || { echo "::error title=Missing secret::GALLERY_R2_SECRET_ACCESS_KEY is empty or missing"; exit 1; }
+          case "$RCLONE_CONFIG_R2_ENDPOINT" in https://.r2*) echo "::error title=Missing secret::GALLERY_R2_ACCOUNT_ID is empty or missing"; exit 1;; esac
           # first a quick look at the bucket, failing fast with Cloudflare's own message
           if ! out=$(rclone lsf r2:otonus-originals --retries 1 --low-level-retries 1 --contimeout 20s --timeout 60s 2>&1); then
             echo "::error title=Cloudflare refused::$(echo "$out" | grep -iE 'error|denied|forbidden|signature|not found' | head -3 | tr '\n' ' ')"; exit 1; fi
@@ -57,10 +57,9 @@ jobs:
             python3 gallery/tools/r2_album.py flatten "$dir" "$src"
             python3 gallery/tools/r2_album.py report "$dir" "$src"
             sec=$(python3 -c "import json;print(json.load(open('$dir/album.json')).get('passwordSecret',''))")
-            pw=$(python3 -c "import json,os,sys;print(json.loads(os.environ['ALL_SECRETS']).get(sys.argv[1],'').strip().lower())" "$sec")
+            pw=$(python3 -c "import os,sys;print(os.environ.get(sys.argv[1],'').strip().lower())" "$sec")
             if [ ${#pw} -lt 10 ]; then
-              names=$(python3 -c "import json,os;print(' '.join(k for k in json.loads(os.environ['ALL_SECRETS']) if k.startswith('GALLERY')))")
-              echo "::warning title=$slug::Album not built: secret $sec is missing or shorter than 10 characters (length ${#pw}). Secrets I can see: $names"; continue; fi
+              echo "::warning title=$slug::Album not built: secret $sec is missing, shorter than 10 characters (length ${#pw}), or not listed in this workflow's env"; continue; fi
             echo "::add-mask::$pw"
             work="/tmp/work/$slug"
             GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py prepare "$dir" "$src" "$work"

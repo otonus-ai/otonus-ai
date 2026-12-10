@@ -46,6 +46,7 @@ function state($me) {
         $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
           'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
     }
+    foreach ($db['guests'] as $i => $g) if (empty($g['tok'])) guest_tok($db['guests'][$i]);
     // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
     if (($db['tasks_v'] ?? 1) < 2) {
       $have = array_map(function ($t) { return strtolower($t['title']); }, $db['tasks']);
@@ -59,7 +60,7 @@ function state($me) {
     return $db;
   });
   $guests = array_values($db['guests']);
-  foreach ($guests as $i => &$g) { $g['i'] = $i; $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
+  foreach ($guests as $i => &$g) { $g['i'] = $i; $g['status'] = guest_status($g); $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
   unset($g);
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
@@ -80,6 +81,7 @@ if ($a === 'guest' && $post) {
       if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
       if (array_key_exists('note', $fields)) $db['guests'][$i]['note'] = str_in($fields, 'note', 200);
       if (array_key_exists('party', $fields)) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
+      if (array_key_exists('status', $fields) && in_array($fields['status'], ['invited', 'coming', 'cant'], true)) $db['guests'][$i]['status'] = $fields['status'];
       if (array_key_exists('arrived', $fields)) { $db['guests'][$i]['arrived'] = (bool)$fields['arrived']; $db['guests'][$i]['arrived_at'] = date('c'); }
       return true;
     }
@@ -93,10 +95,12 @@ if ($a === 'guest_add' && $post) {
   if ($name === '' || strlen(phone_key($phone)) < 10) fail('input');
   $res = with_db(function (&$db) use ($name, $phone) {
     foreach ($db['guests'] as $g) if (phone_key($g['phone']) === phone_key($phone)) return 'dup';
-    $db['guests'][] = ['name' => $name, 'phone' => $phone, 'email' => '', 'at' => date('c'), 'added_by_admin' => true];
-    return 'ok';
+    $g = ['name' => $name, 'phone' => $phone, 'email' => '', 'at' => date('c'), 'added_by_admin' => true, 'status' => 'invited', 'party' => 1];
+    guest_tok($g);
+    $db['guests'][] = $g;
+    return $g['tok'];
   });
-  out(['ok' => $res === 'ok', 'error' => $res === 'dup' ? 'dup' : null]);
+  out(['ok' => $res !== 'dup', 'error' => $res === 'dup' ? 'dup' : null, 'tok' => $res !== 'dup' ? $res : null]);
 }
 
 if ($a === 'guest_remove' && $post) {
@@ -206,8 +210,8 @@ if ($a === 'csv') {
     fputcsv($f, ['Item', 'Amount', 'Paid by', 'Note', 'Added by', 'Date']);
     foreach ($st['budget'] as $r) fputcsv($f, array_map($safe, [$r['item'], $r['amount'], $r['paid_by'], $r['note'], $r['by'], substr($r['at'], 0, 10)]));
   } else {
-    fputcsv($f, ['Name', 'Mobile', 'Email', 'People', 'Paid', 'Amount', 'Method', 'Arrived', 'Note', 'Registered']);
-    foreach ($st['guests'] as $g) fputcsv($f, array_map($safe, [$g['name'], $g['phone'], $g['email'], $g['party'], $g['paid'] ? 'Yes' : 'No', $g['amount'], $g['method'], $g['arrived'] ? 'Yes' : 'No', $g['note'], substr($g['at'], 0, 10)]));
+    fputcsv($f, ['Name', 'Mobile', 'Email', 'Answer', 'People', 'Paid', 'Amount', 'Method', 'Arrived', 'Note', 'Registered']);
+    foreach ($st['guests'] as $g) fputcsv($f, array_map($safe, [$g['name'], $g['phone'], $g['email'], ['invited' => 'Invited', 'coming' => 'Coming', 'cant' => "Can't come"][$g['status']], $g['party'], $g['paid'] ? 'Yes' : 'No', $g['amount'], $g['method'], $g['arrived'] ? 'Yes' : 'No', $g['note'], substr($g['at'], 0, 10)]));
   }
   exit;
 }

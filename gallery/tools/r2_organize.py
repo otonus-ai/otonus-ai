@@ -25,8 +25,9 @@ def year_of(path, rel):
                 return raw[:4]
     except Exception:
         pass
-    m = re.search(r"(?<!\d)(20[0-4]\d|19[89]\d)(?!\d)", rel) or re.search(r"(?<!\d)(20[0-4]\d)(?:0[1-9]|1[0-2])[0-3]\d", rel)
-    return m.group(1) if m else "undated"  # second form: WhatsApp / phone names like IMG-20251213-WA0001
+    # no camera date: the LAST year named in the path wins (2024/2025/x.jpg is a 2025 photo)
+    ys = re.findall(r"(?<!\d)(20[0-4]\d|19[89]\d)(?!\d)", rel) or re.findall(r"(?<!\d)(20[0-4]\d)(?:0[1-9]|1[0-2])[0-3]\d", rel)
+    return ys[-1] if ys else "undated"  # second form: WhatsApp / phone names like IMG-20251213-WA0001
 
 
 def plan(inbox, existing):
@@ -73,9 +74,16 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
     for g, opt in json.load(open(config))["groups"].items():
         moved, touched = 0, set()
         for old, new in opt.get("legacy", {}).items():
-            if rclone("lsf", f"{bucket}/{old}", "--max-depth", "1", check=False).strip():
+            if rclone("lsf", "-R", "--files-only", f"{bucket}/{old}", check=False).strip():
                 rclone("move", f"{bucket}/{old}", f"{bucket}/{g}/{new}", "--transfers", "16", "--fast-list")
                 print(f"::notice title={g}::Moved {old} to {g}/{new}"); moved += 1; touched.add(new.strip("/").split("/")[0])
+        # one-time re-sort of a folder by date (e.g. a 2025 folder made inside 2024/): it goes back through the inbox
+        for folder in opt.get("resort", []):
+            mark = f"{bucket}/{g}/.resorted-{folder.strip('/').replace('/', '-')}"
+            if not rclone("lsf", mark, check=False).strip():
+                rclone("move", f"{bucket}/{g}/{folder}", f"{bucket}/{g}/inbox/{folder}", "--transfers", "16", "--fast-list")
+                rclone("touch", mark)
+                print(f"::notice title={g}::Re-sorting {folder} by date taken")
         files = [l for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/inbox/", check=False).splitlines() if l and not os.path.basename(l).startswith(".")]
         if not rclone("lsf", f"{bucket}/{g}/inbox/.keep", check=False).strip():
             rclone("touch", f"{bucket}/{g}/inbox/.keep", check=False)  # so the empty inbox shows in Cloudflare
@@ -93,6 +101,12 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
             moved += len(steps)
         if moved:  # the group, and each folder in it that got files (so only those albums rebuild)
             changed += [g] + [f"{g}/{t}" for t in sorted(touched)]
+    for g in json.load(open(config))["groups"]:  # what is where now (folder: files)
+        count = {}
+        for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/", check=False).splitlines():
+            d = "/".join(l.split("/")[:-1][:3]) or "(top)"
+            count[d] = count.get(d, 0) + 1
+        print(f"::notice title={g} folders::" + ", ".join(f"{d}: {n}" for d, n in sorted(count.items())))
     open(changed_file, "w").write("".join(f"{g}\n" for g in changed))
 
 

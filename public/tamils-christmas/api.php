@@ -146,6 +146,7 @@ if ($a === 'register') {
   });
   if ($res === 'busy') fail('busy', 429);
   if ($res === 'full') fail('full', 409);
+  wlog('guest page: ' . ($res[0] === 'again' ? 'registration updated' : 'new registration'));
   out(['ok' => true, 'again' => $res[0] === 'again', 't' => $res[1]]);
 }
 

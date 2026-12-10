@@ -3,11 +3,15 @@
 # album password ("passwordSecret"). Any push that changes an album: report what is in R2 (notices).
 # On main: build the locked album (same as build_locked.py), copy the locked files to the public bucket
 # otonus-gallery, and commit only the small page files (index.html, lock.json, e/album.bin).
+# Every 30 minutes (and on every run on main) it first sorts each group's inbox/ (gallery/r2-groups.json,
+# gallery/tools/r2_organize.py); a scheduled run then rebuilds only the albums of groups that changed.
 # Secrets: GALLERY_R2_ACCOUNT_ID, GALLERY_R2_ACCESS_KEY_ID, GALLERY_R2_SECRET_ACCESS_KEY, GALLERY_PW_<...>.
 name: Gallery album from Cloudflare R2
 on:
   push:
-    paths: ["gallery/albums/**", ".github/workflows/gallery-r2-build.yml", "gallery/tools/r2_album.py"]
+    paths: ["gallery/albums/**", "gallery/r2-groups.json", ".github/workflows/gallery-r2-build.yml", "gallery/tools/r2_album.py", "gallery/tools/r2_organize.py", "gallery/tools/labels.py"]
+  schedule:
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 concurrency: gallery-r2-build
 permissions:
@@ -23,7 +27,7 @@ env:
 jobs:
   album:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -35,6 +39,7 @@ jobs:
           # album passwords, one line per album (named, so only these secrets reach the job)
           GALLERY_PW_2024: ${{ secrets.GALLERY_PW_2024 }}
           ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -e
           # say plainly which settings are missing (names only, never values)
@@ -44,17 +49,26 @@ jobs:
           # first a quick look at the bucket, failing fast with Cloudflare's own message
           if ! out=$(rclone lsf r2:otonus-originals --retries 1 --low-level-retries 1 --contimeout 20s --timeout 60s 2>&1); then
             echo "::error title=Cloudflare refused::$(echo "$out" | grep -iE 'error|denied|forbidden|signature|not found' | head -3 | tr '\n' ' ')"; exit 1; fi
-          echo "::notice title=Cloudflare OK::otonus-originals has: $(echo "$out" | tr '\n' ' ')"
-          built=""
+          [ "$EVENT" = "schedule" ] || echo "::notice title=Cloudflare OK::otonus-originals has: $(echo "$out" | tr '\n' ' ')"
+          # sort the inboxes (main only): photos by year taken, songs to music/, videos to videos/
+          : > /tmp/changed
+          [ "$ON_MAIN" = "true" ] && python3 gallery/tools/r2_organize.py run gallery/r2-groups.json /tmp/changed
+          if [ "$EVENT" = "schedule" ] && [ ! -s /tmp/changed ]; then echo "Nothing new in the inboxes."; exit 0; fi
+          built=""; ml=""
+          # room for several GB of originals per album
+          [ "$ON_MAIN" = "true" ] && sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           for dir in gallery/albums/*/; do
             slug=$(basename "$dir")
-            prefix=$(python3 -c "import json,sys;print(json.load(open('$dir/album.json')).get('originals',''))")
+            prefix=$(python3 -c "import json,sys;c=json.load(open('$dir/album.json'));print(c.get('originals') or c.get('years') or '')")
             [ -n "$prefix" ] || continue
+            # a scheduled run rebuilds only albums whose folder got new files (a years album: any year or music)
+            if [ "$EVENT" = "schedule" ] && ! grep -qx "${prefix%/}" /tmp/changed; then continue; fi
             echo "::notice title=$slug::$(rclone size "r2:otonus-originals/$prefix" --retries 1 2>&1 | tr '\n' ' ')"
             [ "$ON_MAIN" = "true" ] || continue
+            if [ -z "$ml" ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('$dir/album.json')).get('labels') else 1)"; then
+              pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q open_clip_torch && ml=1 || echo "::warning::photo labels tool did not install"; fi
             src="/tmp/src/$slug"; mkdir -p "$src"
-            rclone copy "r2:otonus-originals/$prefix" "$src" --transfers 16 --fast-list --retries 2
-            python3 gallery/tools/r2_album.py flatten "$dir" "$src"
+            python3 gallery/tools/r2_album.py fetch "$dir" "$src"
             python3 gallery/tools/r2_album.py report "$dir" "$src"
             sec=$(python3 -c "import json;print(json.load(open('$dir/album.json')).get('passwordSecret',''))")
             pw=$(python3 -c "import os,sys;print(os.environ.get(sys.argv[1],'').strip().lower())" "$sec")
@@ -69,10 +83,11 @@ jobs:
             rclone copy "$out/e" "r2:otonus-gallery/gallery/$slug/e" --header-upload "Cache-Control: public, max-age=604800" --transfers 16 --checksum
             # keep only the small page files in git; the photos are served from R2
             find "$out/e" -name '*.bin' ! -name album.bin -delete
+            rm -rf "$src" "$work"   # disk space for the next album
             echo "::notice title=$slug::Built and uploaded to R2"
             built="$built $slug"
           done
           if [ -n "$built" ]; then
             git config user.name "otonus-gallery-bot"; git config user.email "actions@users.noreply.github.com"
-            git add public/gallery && git commit -m "Gallery: build$built from Cloudflare R2" && git push || echo "nothing to commit"
+            git add public/gallery && git commit -m "Gallery: build$built from Cloudflare R2" && { git pull --rebase -q origin main; git push; } || echo "nothing to commit"
           fi

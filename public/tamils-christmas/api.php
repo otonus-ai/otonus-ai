@@ -88,6 +88,12 @@ function is_org() {
   return false;
 }
 
+// Guests added by an admin start as 'invited' and answer on their personal link; self-registered guests are 'coming'.
+function guest_status($g) { $s = $g['status'] ?? 'coming'; return in_array($s, ['invited', 'coming', 'cant'], true) ? $s : 'coming'; }
+// Personal link code for a guest (unguessable; kept only in the private data folder).
+function guest_tok(&$g) { if (empty($g['tok'])) $g['tok'] = bin2hex(random_bytes(12)); return $g['tok']; }
+function tok_ok($t) { return is_string($t) && preg_match('/^[a-f0-9]{24}$/', $t); }
+
 if (defined('LIB_ONLY')) return; // admin.php reuses the functions above
 $a = $_GET['a'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -96,7 +102,7 @@ if ($a === 'info') {
   $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : [];
   // How many are coming (a number only, never names).
   $db = with_db(function (&$db) { return $db; });
-  $people = 0; foreach ($db['guests'] as $g) $people += max(1, (int)($g['party'] ?? 1));
+  $people = 0; foreach ($db['guests'] as $g) if (guest_status($g) === 'coming') $people += max(1, (int)($g['party'] ?? 1));
   out(['ok' => true, 'announce' => (string)($s['announce'] ?? ''), 'coming' => $people]);
 }
 
@@ -120,16 +126,49 @@ if ($a === 'register') {
         $db['guests'][$i]['phone'] = $phone;
         if ($email !== '') $db['guests'][$i]['email'] = $email;
         $db['guests'][$i]['updated'] = $now;
-        return 'again';
+        $db['guests'][$i]['status'] = 'coming';
+        return ['again', guest_tok($db['guests'][$i])];
       }
     }
     if (count($db['guests']) >= MAX_GUESTS) return 'full';
-    $db['guests'][] = ['name' => $name, 'phone' => $phone, 'email' => $email, 'at' => $now];
-    return 'new';
+    $g = ['name' => $name, 'phone' => $phone, 'email' => $email, 'at' => $now, 'status' => 'coming'];
+    $t = guest_tok($g);
+    $db['guests'][] = $g;
+    return ['new', $t];
   });
   if ($res === 'busy') fail('busy', 429);
   if ($res === 'full') fail('full', 409);
-  out(['ok' => true, 'again' => $res === 'again']);
+  out(['ok' => true, 'again' => $res[0] === 'again', 't' => $res[1]]);
+}
+
+// Personal invite link: who is this, and their answer. Never returns the mobile.
+if ($a === 'me') {
+  $t = (string)($_GET['t'] ?? '');
+  if (!tok_ok($t)) fail('link', 404);
+  $g = with_db(function (&$db) use ($t) { foreach ($db['guests'] as $g) if (($g['tok'] ?? '') === $t) return $g; return null; });
+  if (!$g) fail('link', 404);
+  out(['ok' => true, 'name' => $g['name'], 'status' => guest_status($g), 'party' => max(1, (int)($g['party'] ?? 1))]);
+}
+// Their answer: coming (with how many people, no names) or can't come.
+if ($a === 'rsvp') {
+  if ($method !== 'POST') fail('method', 405);
+  $in = json_decode(file_get_contents('php://input'), true);
+  if (!is_array($in)) $in = $_POST;
+  $t = (string)($in['t'] ?? '');
+  $st = (string)($in['status'] ?? '');
+  if (!tok_ok($t) || !in_array($st, ['coming', 'cant'], true)) fail('input');
+  $party = max(1, min(12, (int)($in['party'] ?? 1)));
+  $g = with_db(function (&$db) use ($t, $st, $party) {
+    foreach ($db['guests'] as $i => $g) if (($g['tok'] ?? '') === $t) {
+      $db['guests'][$i]['status'] = $st;
+      if ($st === 'coming') $db['guests'][$i]['party'] = $party;
+      $db['guests'][$i]['answered'] = date('c');
+      return $db['guests'][$i];
+    }
+    return null;
+  });
+  if (!$g) fail('link', 404);
+  out(['ok' => true, 'name' => $g['name'], 'status' => $st, 'party' => max(1, (int)($g['party'] ?? 1))]);
 }
 
 if ($a === 'remove') {

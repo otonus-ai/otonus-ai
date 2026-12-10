@@ -52,6 +52,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 .more{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .wa{background:#e8f5ec;color:#11633b;border:1.5px solid #bfe3cc;min-height:34px;padding:0 12px;font-size:13px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
 .tag{display:inline-block;font:700 12px Montserrat,sans-serif;border-radius:999px;padding:3px 9px}
+.tag.inv{background:#fff3d6;color:#7a5a00}.tag.cant{background:#eceae4;color:#6b6b6b}.tag.com{background:#e3f1e8;color:#11633b}
 .tag.paid{background:#e3f1e8;color:#11633b}.tag.unpaid{background:#fbe5e7;color:var(--red)}.tag.in{background:#fff3d6;color:#7a5a00}
 .row2{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .row2:last-child{border-bottom:0}
@@ -83,12 +84,12 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <!-- GUESTS -->
   <section id="t-guests" class="tab hide">
     <div class="stats" id="gstats"></div>
-    <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
+    <div class="card"><h3>Invite a guest</h3><p class="muted" style="margin:4px 0 10px">Add their name and mobile, then send their personal link on WhatsApp. They tap Yes or No, and say how many are coming. No form to fill.</p>
+      <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
+      <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
+    </div>
+    <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
     <div class="card" id="glist"></div>
-    <details class="card"><summary style="font:700 15px Montserrat;color:var(--pine);cursor:pointer">Add a guest by hand</summary>
-      <div class="grid2" style="margin-top:12px"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
-      <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p>
-    </details>
     <a class="btn sec" id="csvG">Download guest list (Excel)</a>
   </section>
 
@@ -177,27 +178,32 @@ function render(){if(!S)return;document.querySelectorAll('.tab').forEach(t=>t.cl
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;render()});
 
 /* guests */
-function gTotals(){const G=S.guests;const paid=G.filter(g=>g.paid);return{n:G.length,people:G.reduce((s,g)=>s+(g.party||1),0),paid:paid.length,unpaid:G.length-paid.length,money:paid.reduce((s,g)=>s+(+g.amount||0),0),arrived:G.filter(g=>g.arrived).length}}
+function gTotals(){const G=S.guests;const paid=G.filter(g=>g.paid);const C=G.filter(g=>g.status==='coming');return{coming:C.length,inv:G.filter(g=>g.status==='invited').length,cant:G.filter(g=>g.status==='cant').length,n:G.length,people:C.reduce((s,g)=>s+(g.party||1),0),paid:paid.length,unpaid:C.filter(g=>!g.paid).length,money:paid.reduce((s,g)=>s+(+g.amount||0),0),arrived:G.filter(g=>g.arrived).length}}
+function inviteLink(g){return location.origin+location.pathname.replace(/admin\.html$/,'')+'?t='+g.tok}
+function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! You’re invited to our Tamils in Railway Christmas party on Saturday, December 12. Please tap to tell us if you can come: '+inviteLink(g))}
 function rGuests(){const t=gTotals();
-  $('gstats').innerHTML=`<div class="stat"><b>${t.n}</b><span>registered (${t.people} people)</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div>`;
+  $('gstats').innerHTML=`<div class="stat"><b>${t.people}</b><span>people coming (${t.coming} ${t.coming===1?'reply':'replies'})</span></div><div class="stat"><b>${t.inv}</b><span>invited, no answer yet</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div>`;
   const q=$('q').value.trim().toLowerCase();
-  const list=S.guests.filter(g=>(gf==='all'||(gf==='paid')===!!g.paid)&&(!q||g.name.toLowerCase().includes(q)||digits(g.phone).includes(digits(q)||'@@')));
+  const list=S.guests.filter(g=>(gf==='all'||(['coming','invited','cant'].includes(gf)?g.status===gf:(gf==='paid')===!!g.paid))&&(!q||g.name.toLowerCase().includes(q)||digits(g.phone).includes(digits(q)||'@@')));
   const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
   list.forEach(g=>{const d=document.createElement('div');d.className='g';const due=owed(g);
-    d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div>
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
     <div class="paidrow"><label class="tick"><input type="checkbox" class="pd" ${g.paid?'checked':''}> Paid</label><input class="am" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${due?'Amount ('+due+')':'Amount'}" value="${g.amount||''}"><select class="me"><option value="">How?</option><option ${g.method==='e-transfer'?'selected':''} value="e-transfer">e-Transfer</option><option ${g.method==='cash'?'selected':''} value="cash">Cash</option><option ${g.method==='other'?'selected':''} value="other">Other</option></select><select class="pa" title="People">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
-    <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto">${!g.paid?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent('Hi '+g.name.split(' ')[0]+', a friendly reminder about the Tamils in Railway Christmas party on Saturday, December 12'+(due?' ($'+due+')':'')+'. Thank you!')}">WhatsApp reminder</a>`:''}<button class="btn del">Remove</button></div>`;
+    <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
+    ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
+    ${!g.paid&&g.status==='coming'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent('Hi '+g.name.split(' ')[0]+', a friendly reminder about the Tamils in Railway Christmas party on Saturday, December 12'+(due?' ($'+due+')':'')+'. Thank you!')}">WhatsApp reminder</a>`:''}<button class="btn del">Remove</button></div>`;
     const set=f=>api('guest',{phone:g.phone,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f)rGuests()}});
     d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
     d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
     d.querySelector('.me').onchange=e=>set({method:e.target.value});
     d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
     d.querySelector('.nt').onchange=e=>set({note:e.target.value});
+    d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
     twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests()}}));
     L.append(d)})}
 $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
-$('addG').onclick=async()=>{const r=await api('guest_add',{name:$('an').value,phone:$('ap').value});$('addGm').textContent=r.ok?'Added.':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
+$('addG').onclick=async()=>{const nm=$('an').value.trim(),ph=$('ap').value.trim();const r=await api('guest_add',{name:nm,phone:ph});$('addGwa').innerHTML=r.ok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa({name:nm,phone:ph,tok:r.tok})}">Send ${esc(nm.split(' ')[0])} the invite on WhatsApp</a>`:'';$('addGm').textContent=r.ok?'Added. Now send the invite:':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
 $('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
 
 /* tasks */
@@ -236,7 +242,7 @@ document.querySelectorAll('#tfilter .chip').forEach(c=>c.onclick=()=>{document.q
 $('addT').onclick=async()=>{const r=await api('task_add',{title:$('tt').value,who:$('tw').value,due:$('td').value,note:$('tn').value});$('addTm').textContent=r.ok?'Added.':'Please say what needs doing.';$('addTm').className='msg'+(r.ok?'':' err');if(r.ok){S.tasks.push(r.task);['tt','tw','td','tn'].forEach(i=>$(i).value='');rTasks()}};
 
 /* door */
-function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>${t.arrived}</b><span>arrived</span></div><div class="stat"><b>${t.n-t.arrived}</b><span>still to come</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid</span></div>`;
+function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>${t.arrived}</b><span>arrived</span></div><div class="stat"><b>${Math.max(0,t.coming-t.arrived)}</b><span>still to come</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid</span></div>`;
   const q=$('dq').value.trim().toLowerCase();const list=S.guests.filter(g=>!q||g.name.toLowerCase().includes(q)||(digits(q)&&digits(g.phone).endsWith(digits(q))));
   const L=$('dlist');L.innerHTML=list.length?'':'<p class="muted">Nobody matches. Add them on the Guests tab.</p>';
   list.slice(0,60).forEach(g=>{const d=document.createElement('div');d.className='row2';

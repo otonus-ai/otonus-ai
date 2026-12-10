@@ -31,6 +31,7 @@ jobs:
           RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.GALLERY_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
           RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
         run: |
-          rclone sync public/gallery r2:otonus-gallery/gallery --include "*/e/*.bin" \
+          # copy, not sync: albums built from R2 keep their photos only in the bucket
+          rclone copy public/gallery r2:otonus-gallery/gallery --include "*/e/*.bin" \
             --header-upload "Cache-Control: public, max-age=604800" --transfers 16 --checksum -v
           rclone size r2:otonus-gallery/gallery

@@ -122,7 +122,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <section id="t-budget" class="tab hide">
     <div class="stats" id="bstats"></div>
     <div class="card"><h3 style="margin-bottom:10px">Add an expense</h3>
-      <div class="grid2"><div><label for="bi">What for</label><input id="bi" placeholder=""></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+      <div class="chips" id="bpick" style="margin-bottom:10px"><button type="button" class="chip">Hall</button><button type="button" class="chip">Food</button><button type="button" class="chip">Liquor</button><button type="button" class="chip">Decorations</button><button type="button" class="chip">Music / DJ</button><button type="button" class="chip">Gifts and prizes</button></div><div class="grid2"><div><label for="bi">What for</label><input id="bi" list="bitems" placeholder="Tap one above or type your own" autocomplete="off"><datalist id="bitems"><option value="Hall"><option value="Food"><option value="Liquor"><option value="Decorations"><option value="Music / DJ"><option value="Gifts and prizes"></datalist></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
       <div class="grid2" style="margin-top:10px"><div><label for="bp">Paid by</label><input id="bp"></div><div><label for="bn">Note</label><input id="bn"></div></div>
       <button class="btn pri" id="addB" style="margin-top:10px">Add expense</button><p class="msg" id="addBm"></p>
     </div>
@@ -291,6 +291,10 @@ $('payC').onclick=()=>{const price=+$('payP').value||0;payRows=[];
   $('payS').onclick=async()=>{const b=$('payS');b.disabled=true;const rows=payRows.filter(r=>r.pick!=='skip').map(r=>({name:r.name,amount:r.amount,tok:r.pick==='new'?'':r.pick}));
     const r=await api('pay_import',{price,rows});if(!r.ok){b.disabled=false;$('payM').textContent='Didn’t save. Check your signal and try again.';$('payM').className='msg err';return}
     $('payR').innerHTML='';$('payT').value='';$('payM').className='msg';$('payM').textContent=`Saved: ${r.updated} guests marked paid, ${r.added} new guests added.`+(r.skipped.length?` Not changed: ${r.skipped.join(', ')}.`:'');load()}};
+
+/* budget: tap a usual item to fill "What for"; typing your own still works */
+document.querySelectorAll('#bpick .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bpick .chip').forEach(x=>x.classList.toggle('on',x===b));$('bi').value=b.textContent;$('ba').focus()});
+$('bi').addEventListener('input',()=>document.querySelectorAll('#bpick .chip').forEach(x=>x.classList.toggle('on',x.textContent===$('bi').value)));
 
 /* settings */
 $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};

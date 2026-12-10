@@ -89,5 +89,13 @@ jobs:
           done
           if [ -n "$built" ]; then
             git config user.name "otonus-gallery-bot"; git config user.email "actions@users.noreply.github.com"
-            git add public/gallery && git commit -m "Gallery: build$built from Cloudflare R2" && { git pull --rebase -q origin main; git push; } || echo "nothing to commit"
+            # commit on top of the LATEST main (other merges or builds may have landed during this long run)
+            rm -rf /tmp/out && mkdir -p /tmp/out && for s in $built; do cp -r "public/gallery/$s" /tmp/out/; done
+            git fetch -q origin main && git checkout -q -f -B main origin/main
+            for s in $built; do rm -rf "public/gallery/$s"; cp -r "/tmp/out/$s" public/gallery/; done
+            git add public/gallery
+            if git diff --cached --quiet; then echo "nothing to commit"; else
+              git commit -qm "Gallery: build$built from Cloudflare R2"
+              git push origin main || { echo "::error title=Push failed::the built album pages were not saved"; exit 1; }
+              echo "::notice title=Saved::album pages for$built"; fi
           fi

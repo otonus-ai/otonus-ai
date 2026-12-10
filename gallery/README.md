@@ -68,3 +68,11 @@ Admin page UI (the API exists), album groups/tags beyond the preview, video (Bun
   clears it from the address bar). CODE is any organiser code of the event named in album.json `"org"`
   (for 2025: tamils-christmas, so SURESH's code and helper codes made on its admin page). Shared slideshows
   live in `otonus-events-data/gallery-<slug>/shows.json` via `public/gallery/shows.php` (max 12).
+
+## Albums from Cloudflare R2 (no Drive, no size limit)
+SURESH uploads originals to the private bucket `otonus-originals/<folder>/` (optional `music/` inside).
+`gallery/albums/<slug>/album.json` (committed, no secrets) names `"originals": "<folder>/"` and
+`"passwordSecret": "GALLERY_PW_..."` (a GitHub secret he types himself; lowercased, 10+ characters).
+`.github/workflows/gallery-r2-build.yml` reports what is in R2 on every push that touches an album, and on
+main builds the locked album, uploads the .bin files to `otonus-gallery`, and commits only index.html,
+lock.json and e/album.bin. The album key comes from the password (PBKDF2 with the slug), so no key file.

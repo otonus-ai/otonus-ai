@@ -1,0 +1,36 @@
+{
+ "originals": "2024/",
+ "passwordSecret": "GALLERY_PW_2024",
+ "title": "Tamils in Railway Christmas 2024",
+ "eyebrow": "Christmas party · Tamils in Railway",
+ "lockTitle": "Tamils in Railway · Christmas 2024",
+ "theme": {
+  "snow": false,
+  "garland": "theme-garland",
+  "footer": "theme-gifts",
+  "colors": {
+   "paper": "#f7f2e7",
+   "card": "#fffdf8",
+   "line": "#e6dcc4",
+   "sand": "#efe6d2",
+   "ink": "#1d3a2a",
+   "muted": "#5e6b5f",
+   "navy": "#1f5a3a",
+   "navy-2": "#174a2f",
+   "accent": "#b3262d",
+   "focus": "#b08a3e"
+  }
+ },
+ "art": {
+  "theme-garland": "garland.webp",
+  "theme-gifts": "gifts.webp"
+ },
+ "closing": "Different tracks. One journey.",
+ "org": "tamils-christmas",
+ "share": {
+  "image": "../../../public/tamils-christmas/og.jpg",
+  "url": "https://otonus.ai/gallery/tamils-in-railway-2024/",
+  "title": "Tamils in Railway · Christmas 2024 photos",
+  "text": "Our private photo album."
+ }
+}

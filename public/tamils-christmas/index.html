@@ -119,7 +119,7 @@ img{display:block;max-width:100%}
 .mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mem .big{grid-row:span 2;aspect-ratio:16/9}
 .mem .sm{min-height:120px}
-.mem{text-decoration:none;cursor:pointer}.galcta{text-align:center;margin-top:20px}
+.mem{text-decoration:none;cursor:pointer}#memFade img{transition:opacity 1.2s ease}.galcta{text-align:center;margin-top:20px}
 @media(max-width:760px){.mem{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mem .big{grid-column:span 2;grid-row:auto}.mem .sm{aspect-ratio:3/2}}
 
 .quote{position:relative;text-align:center;overflow:hidden}
@@ -218,7 +218,7 @@ footer p{font-size:14px;margin-top:8px}
 <section class="band" id="memories"><div class="wrap">
   <div class="head"><h2>Last <span class="s">Christmas</span>, together</h2><p>Real moments from our celebration in December 2025. This year we make new ones.</p></div>
   <a class="mem" href="https://otonus.ai/gallery/tamils-in-railway-2025/" aria-label="Open last year&#8217;s full photo gallery">
-    <figure class="big"><img src="img/real-floor.jpg" data-pool="img/real-floor.jpg|Friends cheering on the balloon game on the dance floor;img/mem-big-1080.jpg|Big group photo of friends at last year&#8217;s party;img/mem-big-1132.jpg|The men of the group together at last year&#8217;s party" alt="Friends cheering on the balloon game on the dance floor" loading="lazy"></figure>
+    <figure class="big" id="memFade" data-fade="img/real-floor.jpg|Friends cheering on the balloon game on the dance floor;img/games-1177.jpg|Four friends in tall balloon hats with friends laughing around them;img/mem-big-1080.jpg|Big group photo of friends at last year&#8217;s party;img/games-1110.jpg|Friends laughing in the cup game;img/carols-1163.jpg|A friend singing by the Christmas tree;img/mem-big-1132.jpg|The men of the group together at last year&#8217;s party;img/carols-1153.jpg|Friends enjoying the songs;img/food-1087.jpg|Friends together at dinner"><img src="img/real-floor.jpg" alt="Friends cheering on the balloon game on the dance floor" loading="lazy"></figure>
     <figure class="sm"><img src="img/real-friends.jpg" data-pool="img/real-friends.jpg|Three friends together in the hall;img/mem-a-1157.jpg|Friends at their tables at last year&#8217;s party;img/mem-a-1143.jpg|Young friends in sarees and suits by the tree" alt="Three friends together in the hall" loading="lazy"></figure>
     <figure class="sm"><img src="img/real-table.jpg" data-pool="img/real-table.jpg|Friends chatting around a dinner table;img/mem-b-1085.jpg|Friends at a table set for Christmas;img/mem-b-1091.jpg|Friends around a table last year" alt="Friends chatting around a dinner table" loading="lazy"></figure>
   </a>
@@ -338,6 +338,16 @@ footer p{font-size:14px;margin-top:8px}
 <script>
 fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){const a=document.getElementById('announce');a.textContent=d.announce;a.hidden=false}
   if(d&&d.coming>=5){const c=document.getElementById('coming');c.textContent='🎄 '+d.coming+' friends are coming';c.hidden=false}}).catch(()=>{});
+</script>
+<script>
+/* Last Christmas: the big photo fades through a few of last year's photos while it is on screen. One photo loads at a time, only when needed. */
+(function(){const f=document.getElementById('memFade');if(!f||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const L=f.dataset.fade.split(';').map(x=>x.split('|'));let i=0,on=false,busy=false;
+  new IntersectionObserver(e=>{on=e[0].isIntersecting},{threshold:.3}).observe(f);
+  setInterval(()=>{if(!on||busy||document.hidden)return;busy=true;i=(i+1)%L.length;
+    const n=new Image();n.alt=L[i][1].replace(/&#8217;/g,'’');n.style.opacity=0;n.onload=()=>{f.append(n);requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.opacity=1}));
+      setTimeout(()=>{while(f.children.length>1)f.firstChild.remove();busy=false},1300)};n.onerror=()=>{busy=false};n.src=L[i][0]},4500);
+})();
 </script>
 </body>
 </html>

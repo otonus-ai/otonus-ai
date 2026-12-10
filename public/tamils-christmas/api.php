@@ -94,7 +94,10 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($a === 'info') {
   $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : [];
-  out(['ok' => true, 'announce' => (string)($s['announce'] ?? '')]);
+  // How many are coming (a number only, never names).
+  $db = with_db(function (&$db) { return $db; });
+  $people = 0; foreach ($db['guests'] as $g) $people += max(1, (int)($g['party'] ?? 1));
+  out(['ok' => true, 'announce' => (string)($s['announce'] ?? ''), 'coming' => $people]);
 }
 
 if ($a === 'register') {

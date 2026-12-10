@@ -33,7 +33,7 @@ function name_key($s) { return trim(preg_replace('/\s+/', ' ', preg_replace('/[^
 function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
 
 $me = who();
-if (!$me) fail('org', 401);
+if (!$me) { wlog('refused admin request ' . preg_replace('/[^a-z_]/', '', (string)($_GET['a'] ?? '')) . ' (link not recognised)'); fail('org', 401); }
 $a = $_GET['a'] ?? '';
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) $in = $_POST;
@@ -185,8 +185,29 @@ if ($a === 'pay_import' && $post) {
     return $r;
   });
   if ($price > 0) { $s = settings(); if (empty($s['fee'])) { $s['fee'] = $price; $s['fee_per'] = 'person'; settings_save($s); } }
-  wlog($me['name'] . ' payments list: ' . $res['updated'] . ' updated, ' . $res['added'] . ' added, ' . count($res['skipped']) . ' skipped');
+  wlog($me['name'] . ' payments list: ' . $res['updated'] . ' updated, ' . $res['added'] . ' added, ' . count($res['skipped']) . ' skipped' . ($res['skipped'] ? ' (' . implode('; ', $res['skipped']) . ')' : ''));
   out(['ok' => true] + $res);
+}
+
+// Remove a party-room post (admins). Same lock and safe write as room.php, reached through admin.php.
+if ($a === 'room_del' && $post) {
+  $id = (int)($in['id'] ?? 0); $dir = data_dir();
+  $lock = fopen("$dir/room.lock", 'c'); flock($lock, LOCK_EX);
+  $db = is_file("$dir/room.json") ? json_decode(file_get_contents("$dir/room.json"), true) : null;
+  $gone = false;
+  if (is_array($db) && isset($db['items'])) {
+    foreach ($db['items'] as $i => $it) if ((int)$it['id'] === $id) { array_splice($db['items'], $i, 1); $gone = true; break; }
+    if ($gone) {
+      $j = json_encode($db, JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+      if ($j === false || file_put_contents("$dir/room.tmp", $j) !== strlen($j)) { flock($lock, LOCK_UN); fail('storage', 507); }
+      @copy("$dir/room.json", "$dir/room.bak");
+      if (!rename("$dir/room.tmp", "$dir/room.json") || @file_get_contents("$dir/room.json") !== $j) { flock($lock, LOCK_UN); fail('storage', 507); }
+      @unlink("$dir/room/$id.jpg");
+    }
+  }
+  flock($lock, LOCK_UN);
+  wlog($me['name'] . ' room delete post ' . $id . ': ' . ($gone ? 'done' : 'not found'));
+  out(['ok' => $gone, 'error' => $gone ? null : 'gone']);
 }
 
 if ($a === 'settings' && $post) {

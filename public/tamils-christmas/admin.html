@@ -168,7 +168,7 @@ if(ORG)sessionStorage.setItem('hx26_org',ORG);
 let S=null, gf='all', tab='guests', posts=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $$=n=>(n<0?'-$':'$')+(Math.round(Math.abs(n)*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});
-const api=(a,body)=>fetch('admin.php?a='+a+'&org='+ORG+(body?'':'&_='+Date.now()),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false,error:'net'}));
+const api=(a,body)=>fetch('admin.php?a='+a+'&org='+ORG+(body?'':'&_='+Date.now()),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json().catch(()=>({ok:false,error:'server '+r.status}))).catch(()=>({ok:false,error:'net'}));
 function twoTap(btn,label,fn){btn.onclick=()=>{if(!btn.classList.contains('y')){btn.classList.add('y');btn.textContent='Yes, '+label.toLowerCase();setTimeout(()=>{btn.classList.remove('y');btn.textContent=label},4000);return}fn()}}
 function note(t){let n=$('note');if(!n){n=document.createElement('div');n.id='note';n.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:50;background:#b3262d;color:#fff;padding:12px 14px;border-radius:12px;font:600 15px/1.35 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)';n.onclick=()=>n.remove();document.body.append(n)}n.textContent=t;clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),9000)}
 function recheck(ok){setTimeout(()=>api('state').then(d=>{if(!d.ok)return;S=d;if(!ok())note('The server didn\u2019t keep that change. Open Settings, tap Run server check, and send SURESH a screenshot.');render()}),1500)}
@@ -255,7 +255,7 @@ function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>$
   const L=$('dlist');L.innerHTML=list.length?'':'<p class="muted">Nobody matches. Add them on the Guests tab.</p>';
   list.slice(0,60).forEach(g=>{const d=document.createElement('div');d.className='row2';
     d.innerHTML=`<div><div class="nm" style="font:700 16px Montserrat;color:var(--pine)">${esc(g.name)}</div><div class="muted">${esc(g.phone)} ${g.paid?'<span class="tag paid">Paid</span>':'<span class="tag unpaid">Not paid</span>'}</div></div><label class="tick"><input type="checkbox" ${g.arrived?'checked':''}> Arrived</label>`;
-    d.querySelector('input').onchange=e=>{const want=e.target.checked;api('guest',{phone:g.phone,tok:g.tok,set:{arrived:want}}).then(r=>{if(r.ok){g.arrived=want;rDoor();recheck(()=>{const x=S.guests.find(y=>y.tok===g.tok);return !x||!!x.arrived===want})}else{e.target.checked=!want;note('Didn\u2019t save. Check your signal and tap again.')}})};L.append(d)})}
+    d.querySelector('input').onchange=e=>{const want=e.target.checked;api('guest',{phone:g.phone,tok:g.tok,set:{arrived:want}}).then(r=>{if(r.ok){g.arrived=want;rDoor();recheck(()=>{const x=S.guests.find(y=>y.tok===g.tok);return !x||!!x.arrived===want})}else{e.target.checked=!want;note('Didn\u2019t save ('+(r.error||'no answer')+'). Check your signal and tap again.')}})};L.append(d)})}
 $('dq').oninput=rDoor;
 
 /* budget */
@@ -270,7 +270,9 @@ $('addB').onclick=async()=>{const r=await api('budget_add',{item:$('bi').value,a
 async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}));posts=d.items||[];
   const L=$('plist');L.innerHTML=posts.length?'':'<p class="muted">No posts yet.</p>';
   posts.forEach(it=>{const e=document.createElement('div');e.className='post';e.innerHTML=`${it.photo?`<img src="room.php?a=img&id=${it.id}" alt="" loading="lazy">`:'<div style="width:90px;height:90px;border-radius:10px;background:var(--sage);display:grid;place-items:center;color:var(--mut);font-size:13px">Wish</div>'}<div><b>${esc(it.name)}</b><div class="muted">${esc(it.text)}</div></div><button class="btn del">Delete</button>`;
-    twoTap(e.querySelector('.del'),'Delete',async()=>{const fd=new FormData();fd.append('org',ORG);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));if(r.ok){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}else note('Couldn\u2019t delete that post. Check your signal and try again.')});L.append(e)})}
+    twoTap(e.querySelector('.del'),'Delete',async()=>{const r=await api('room_del',{id:it.id});
+      if(r.ok||r.error==='gone'){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}
+      else note('Couldn\u2019t delete that post ('+(r.error||'no answer')+'). Send SURESH a screenshot of this.')});L.append(e)})}
 
 /* payments list: match pasted names to guests, show, then save */
 function nk(s){return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}

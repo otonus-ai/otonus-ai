@@ -63,6 +63,12 @@ function with_db(callable $fn) {
   return $result;
 }
 
+// Short change log (who changed what, on which server) so a lost change can be traced. No codes or phone numbers.
+function wlog($what) {
+  $f = data_dir() . '/changes.log';
+  if (is_file($f) && filesize($f) > 200000) @rename($f, $f . '.old');
+  @file_put_contents($f, date('D H:i:s') . ' ' . gethostname() . ' ' . $what . "\n", FILE_APPEND | LOCK_EX);
+}
 function str_in($in, $k, $max) {
   $v = isset($in[$k]) ? trim(preg_replace('/\s+/u', ' ', (string)$in[$k])) : '';
   return mb_substr($v, 0, $max);

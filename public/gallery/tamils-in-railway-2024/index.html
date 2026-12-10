@@ -111,6 +111,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
 .ss.fx-slide img{transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);transform:translateX(7%)}
 .ss.fx-slide img.show{transform:none}
+.ss.fx-cut img{transition:opacity .18s linear}.ss.fx-cut .ss-card{transition:opacity .3s}
 .ss.fx-slide img.out{transform:translateX(-7%)}
 @media (prefers-reduced-motion:reduce){.ss.fx-zoom img.show{animation:none}.ss.fx-slide img,.ss.fx-slide img.out{transform:none}}
 .ss-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--paper);opacity:0;transition:opacity .8s ease;pointer-events:none}
@@ -661,23 +662,29 @@ const SHOWS = { shared: [], mine: [], admin: false, key: "g-shows:" + location.p
 try { SHOWS.mine = JSON.parse(localStorage.getItem(SHOWS.key) || "[]"); } catch {}
 let SHARED_IN = "";  // #s=<id>: a friend's slideshow link, opened after the album unlocks
 (() => { if (!CFG.locked) return;
-  const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/), k = location.hash.match(/(?:^#|&)s=([0-9a-f]{8})/);
+  const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/), k = location.hash.match(/(?:^#|&)s=([0-9a-z-]{4,40})/);
   if (m) localStorage.setItem(SHOWS.orgKey, m[1]);
   if (k) SHARED_IN = k[1];
   if (m || k) history.replaceState(null, "", location.pathname + location.search); })();
 async function openSharedIn() {
-  const id = SHARED_IN; SHARED_IN = ""; if (!id || !H.token) return;
+  const id = SHARED_IN; SHARED_IN = ""; if (!id) return;
+  const baked = (A.shows || []).find(x => x.id === id);
+  if (baked) { SS.show = id; saveSS(); return playCard(baked.name, (baked.items || []).filter(i => i.id).length, !!(baked.songs || []).length); }
+  if (!H.token) return;
   try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}&s=${id}`, { cache: "no-store" }); if (!r.ok) return;
     const x = (await r.json()).link, have = new Set(A.photos.map(p => p.id)), ids = x.ids.filter(i => have.has(i)); if (!ids.length) return;
     SHOWS.mine = [...SHOWS.mine.filter(y => y.id !== "s" + id), { id: "s" + id, name: x.name, ids }]; saveMine();
     SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
-    // straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
-    const go = document.createElement("div"); go.className = "go-play";
-    go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(x.name)}</b><span>▶ Play slideshow</span><i>${ids.length} photos${(x.songs || []).length ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
-    document.body.append(go); document.body.style.overflow = "hidden";
-    go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
-    go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
+    playCard(x.name, ids.length, !!(x.songs || []).length);
   } catch {}
+}
+// straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
+function playCard(name, n, withMusic) {
+  const go = document.createElement("div"); go.className = "go-play";
+  go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(name)}</b><span>▶ Play slideshow</span><i>${n} photos${withMusic ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
+  document.body.append(go); document.body.style.overflow = "hidden";
+  go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
+  go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
 }
 // share my slideshow as a short link; it opens for anyone who has the album password
 async function shareShow(show, hint) {
@@ -722,16 +729,16 @@ async function downloadShow(show, hint) {
 // ---------- "Download for USB": the slideshow as it is set up now, its songs, and an offline player ----------
 async function usbPackage(hint) {
   const items = buildDeck(), files = [], list = [], dir = (A.title || "Slideshow").replace(/[^\w\- ]+/g, " ").replace(/\s+/g, " ").trim() || "Slideshow";
-  const songs = [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
+  const cs = curShow(), songs = cs?.items && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
   let n = 0; const total = items.filter(p => !p.card).length;
   for (const p of items) {
-    if (p.card) { list.push({ card: p.card, sub: p.sub || "" }); continue; }
+    if (p.card) { list.push({ card: p.card, sub: p.sub || "", ...(p.ms ? { ms: p.ms } : {}) }); continue; }
     hint(`Getting photo ${++n} of ${total}… (keep this page open)`);
     const u = src("full", p.id);
     const blob = u.startsWith("locked:") ? new Blob([await openBox(AKEY, await getBin(u.slice(7)))], { type: "image/webp" }) : await (await fetch(u)).blob();
     const bm = await createImageBitmap(blob), cv = document.createElement("canvas"); cv.width = bm.width; cv.height = bm.height; cv.getContext("2d").drawImage(bm, 0, 0); bm.close?.();
     const jpg = await new Promise(r => cv.toBlob(r, "image/jpeg", .9)), name = `photos/${String(n).padStart(4, "0")}.jpg`;
-    files.push({ name: `${dir}/${name}`, data: new Uint8Array(await jpg.arrayBuffer()) }); list.push({ src: name });
+    files.push({ name: `${dir}/${name}`, data: new Uint8Array(await jpg.arrayBuffer()) }); list.push({ src: name, ...(p.ms ? { ms: p.ms } : {}) });
   }
   const music = [];
   for (let i = 0; i < songs.length; i++) {
@@ -771,8 +778,8 @@ document.title=S.title;$("#start h1").textContent=S.title;$("#start p").textCont
 if(S.fx==="zoom")document.body.classList.add("zoom");document.body.style.setProperty("--t",(ms/1000+1)+"s");
 let i=-1,f=0,t=0,paused=false,m=0;const au=new Audio();au.onended=()=>{m=(m+1)%S.music.length;au.src=S.music[m];au.play().catch(()=>{})};
 function show(){const p=S.items[i];clearTimeout(t);
- if(p.card){$("#ct").textContent=p.card;$("#cs").textContent=p.sub||"";$("#card").classList.add("on");imgs.forEach(x=>x.classList.remove("on"));wait(Math.max(3000,Math.min(4500,ms)));}
- else{const im=imgs[f^=1],o=imgs[f^1];im.classList.remove("on");im.onload=()=>{$("#card").classList.remove("on");void im.offsetWidth;im.classList.add("on");o.classList.remove("on");wait(ms)};im.onerror=()=>next();im.src=p.src;
+ if(p.card){$("#ct").textContent=p.card;$("#cs").textContent=p.sub||"";$("#card").classList.add("on");imgs.forEach(x=>x.classList.remove("on"));wait(p.ms||Math.max(3000,Math.min(4500,ms)));}
+ else{const im=imgs[f^=1],o=imgs[f^1];im.classList.remove("on");im.onload=()=>{$("#card").classList.remove("on");void im.offsetWidth;im.classList.add("on");o.classList.remove("on");wait(p.ms||ms)};im.onerror=()=>next();im.src=p.src;
   const n=S.items[(i+1)%S.items.length];if(n&&n.src)new Image().src=n.src;}}
 function wait(d){if(!paused)t=setTimeout(next,d)}
 function next(){i=(i+1)%S.items.length;show()}function back(){i=(i-1+S.items.length)%S.items.length;show()}
@@ -786,7 +793,8 @@ let it=0;addEventListener("mousemove",()=>{document.body.classList.remove("idle"
 <\/script></body></html>`;
 }
 const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
-const allShows = () => [...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
+const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.items || []).filter(i => i.id).map(i => i.id), shared: true, baked: true })),
+  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
@@ -807,6 +815,9 @@ const basePhotos = () => { const s = curShow(); if (s) { const on = new Set(s.id
 const pickDeck = () => curShow() ? basePhotos() : SS.groups.length ? [...new Set(SS.groups.flatMap(g => groupPhotos(g).filter(p => !(SS.one && p.alt))))] : basePhotos();
 // with title cards: opening card, then each section with its own card, then a closing card
 function buildDeck() {
+  const cs = curShow();
+  if (cs?.items) { const have = new Map(A.photos.map(p => [p.id, p]));
+    return cs.items.map(i => i.card ? { card: i.card, sub: i.sub || "", ms: i.ms } : have.has(i.id) ? { ...have.get(i.id), ms: i.ms } : null).filter(Boolean); }
   if (!SS.cards) return pickDeck();
   const pool = new Set(pickDeck().map(p => p.id)), show = curShow();
   const order = SS.groups.length && !show ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
@@ -969,33 +980,42 @@ let liveItem = null;
 function slideshow(i, list) {
   deck = list || shown;
   if (!deck.length) return;
-  playlist = [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
-  ss.classList.remove("fx-fade", "fx-zoom", "fx-slide"); ss.classList.add("fx-" + (SS.fx || "fade"));
+  const cs = curShow(); TIMED = !!(cs?.items && deck.some(p => p.ms));
+  playlist = TIMED && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
+  // composed show: each item starts at a set time from the start of the song (kept in step with the music)
+  if (TIMED) { let t = 0; STARTS = deck.map(p => { const a = t; t += p.ms || SLIDE_MS; return a; }); STARTS.total = t; }
+  ss.classList.remove("fx-fade", "fx-zoom", "fx-slide", "fx-cut"); ss.classList.add("fx-" + ((TIMED && cs.fx) || SS.fx || "fade"));
   applySpeed();
   si = i % deck.length; paused = false; ss.classList.add("open"); document.body.style.overflow = "hidden";
   $("#ssTitle").textContent = A.title; $("#ssPause").textContent = "❚❚";
   ss.requestFullscreen?.().catch(() => {});
   navigator.wakeLock?.request("screen").then(l => (ss._lock = l)).catch(() => {});
   history.pushState({ ss: 1 }, "");
-  musicStart(); liveStart(); put(); poke();
+  musicStart(); if (!TIMED) liveStart(); tStart = performance.now(); put(); poke();
 }
-let curMs = 5000;
+let curMs = 5000, TIMED = false, STARTS = [], tStart = 0;
+// the show's clock: the song's own position when music plays, else the time since start
+const showNow = () => TIMED && music.el && !music.el.paused && playlist.length === 1 ? music.el.currentTime * 1000 % (STARTS.total || 1e12) : (performance.now() - tStart) % (STARTS.total || 1e12);
 function put() {
   const p = liveItem || deck[si], card = $("#ssCard");
   $("#ssLive").classList.toggle("show", !!p.live); if (p.live) $("#ssLive").textContent = "📸 Live tonight" + (p.by ? " · " + p.by : "");
   if (p.card) {  // title card
     $("#ssCardTitle").textContent = p.card; $("#ssCardSub").textContent = p.sub || "";
     card.classList.add("show"); slides.forEach(s => { if (s.classList.contains("show")) { s.classList.remove("show"); s.classList.add("out"); } });
-    t0 = performance.now(); schedule(Math.max(3000, Math.min(4500, SLIDE_MS)));
-    const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
+    t0 = performance.now(); schedule(TIMED ? timedMs() : Math.max(3000, Math.min(4500, SLIDE_MS)));
+    for (let k = 1; k <= (TIMED ? 4 : 1); k++) { const n = deck[(si + k) % deck.length]; if (n && !n.card) preload("full", n.id); }
     return;
   }
   const img = slides[flip ^= 1], other = slides[flip ^ 1];
   img.classList.remove("show", "out"); img.style.transformOrigin = `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`;
-  const go = () => { card.classList.remove("show"); img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(); };
+  const go = () => { card.classList.remove("show"); img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(TIMED ? timedMs() : 0); };
   img.onload = go; img.onerror = () => nextSlide();
   if (p.live) img.src = p.live; else setSrc(img, "full", p.id).catch(() => nextSlide());
-  const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
+  for (let k = 1; k <= (TIMED ? 4 : 1); k++) { const n = deck[(si + k) % deck.length]; if (n && !n.card) preload("full", n.id); }
+}
+function timedMs() {  // time left until the next item is due (at least a moment, so a late photo still shows)
+  const next = si + 1 < deck.length ? STARTS[si + 1] : STARTS.total, now = showNow();
+  return Math.max(120, (next - now + STARTS.total) % STARTS.total || next - now);
 }
 function schedule(ms) {
   if (ms) curMs = ms; else if (!deck[si]?.card) curMs = SLIDE_MS;
@@ -1006,7 +1026,8 @@ function schedule(ms) {
   tick();
 }
 function nextSlide() {  // a live party photo slips in between album photos; the album then carries on
-  const l = deck[si]?.card ? null : liveNext();
+  const l = deck[si]?.card || TIMED ? null : liveNext();
+  if (TIMED && si + 1 >= deck.length) tStart = performance.now();
   if (l) liveItem = l; else { liveItem = null; si = (si + 1) % deck.length; }
   put();
 }

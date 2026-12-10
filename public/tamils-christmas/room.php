@@ -81,13 +81,14 @@ function is_org($code) {
   foreach (is_array($list) ? $list : [] as $x) if (!empty($x['hash']) && hash_equals($x['hash'], $h)) return true;
   return false;
 }
-// At most 400 posts an hour from one address (the hall shares one Wi-Fi address).
+// At most 3000 posts an hour from one address: the whole hall shares one Wi-Fi address on the night.
+// Abuse is still bounded by MAX_ITEMS and the free-disk check.
 function rate_ok(&$db) {
   $ip = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . SLUG);
   $now = time();
   foreach ($db['rl'] as $k => $r) if ($r[1] < $now - 3600) unset($db['rl'][$k]);
   $r = $db['rl'][$ip] ?? [0, $now];
-  if ($r[0] >= 400) return false;
+  if ($r[0] >= 3000) return false;
   $db['rl'][$ip] = [$r[0] + 1, $r[1]];
   return true;
 }

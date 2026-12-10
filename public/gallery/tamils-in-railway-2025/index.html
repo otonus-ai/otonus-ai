@@ -96,6 +96,13 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .ss.fx-slide img.show{transform:none}
 .ss.fx-slide img.out{transform:translateX(-7%)}
 @media (prefers-reduced-motion:reduce){.ss.fx-zoom img.show{animation:none}.ss.fx-slide img,.ss.fx-slide img.out{transform:none}}
+.ss-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--paper);opacity:0;transition:opacity .8s ease;pointer-events:none}
+.ss-card.show{opacity:1}
+.ss-card small{display:block;color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(13px,1.6vw,20px)}
+.ss-card h2{font-family:var(--display);color:var(--navy);font-size:clamp(34px,7vw,96px);line-height:1.05;margin:.25em 0 .2em}
+.ss-card i{display:block;width:90px;height:4px;border-radius:4px;background:var(--accent);margin:0 auto}
+.hc{position:absolute;right:6px;bottom:6px;background:rgba(255,255,255,.92);color:var(--accent);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+#lbHeart{width:auto;padding:0 12px;gap:6px;display:inline-flex;color:var(--accent);font-weight:700;font-size:16px}
 /* slideshow setup sheet */
 .sheet{position:fixed;inset:0;z-index:70;background:rgba(20,33,61,.38);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -169,13 +176,14 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-top"><span class="lb-count" id="lbCount"></span>
-    <div class="ib"><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
+    <div class="ib"><button class="icon" id="lbHeart" aria-label="Love this photo">♡</button><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
   <div class="stage" id="stage"><img id="lbImg" alt=""><button class="nav prev" id="prev" aria-label="Previous photo">‹</button><button class="nav next" id="next" aria-label="Next photo">›</button></div>
   <div class="strip" id="strip"></div>
 </div>
 
 <div class="ss" id="ss" aria-label="Slideshow">
   <img id="ssA" alt=""><img id="ssB" alt="">
+  <div class="ss-card" id="ssCard" aria-live="polite"><div><small id="ssCardSub"></small><h2 id="ssCardTitle"></h2><i></i></div></div>
   <div class="ss-ui"><span class="ss-title" id="ssTitle"></span><div class="ss-bar"><i id="ssBar"></i></div>
     <button class="icon" id="ssMute" aria-label="Mute music" hidden>🔊</button><button class="icon" id="ssPause" aria-label="Pause">❚❚</button><button class="icon" id="ssClose" aria-label="Close slideshow">✕</button></div>
 </div>
@@ -190,6 +198,9 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <label class="btn soft" style="width:100%;justify-content:center" for="shFile">♪ Add songs from this device</label><input type="file" id="shFile" accept="audio/*,.mp3,.m4a" multiple hidden>
     <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
     <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
+    <label class="sh-check"><input type="checkbox" id="shCards"> Title cards between sections</label>
+    <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
+    <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
     <button class="btn main sh-go">Start slideshow</button>
   </form>
 </div>
@@ -261,6 +272,9 @@ async function openAlbum(raw, remember) {
   AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   const a = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await (await fetch("e/album.bin")).arrayBuffer())));
   if (remember) localStorage.setItem("g-key:" + location.pathname, btoa(String.fromCharCode(...raw)));
+  // proof for hearts.php that this device has the album key (the server only stores a hash of it)
+  const tk = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...raw, ...new TextEncoder().encode("otonus-hearts")])));
+  H.token = [...tk].map(b => b.toString(16).padStart(2, "0")).join("");
   show(a, (s, id, ext) => `locked:${s}-${id}`);
   return null;
 }
@@ -342,13 +356,14 @@ function show(a, url) {
   </section>
   <div class="wrap">
     ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
-    <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
+    <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button><button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
   <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
   hydrate(app);
   renderGrid();
+  heartsLoad();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
   $("#share").onclick = async e => {
@@ -357,7 +372,7 @@ function show(a, url) {
   };
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
-    shown = c.dataset.g ? A.photos.filter(p => p.group === c.dataset.g) : A.photos;
+    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => p.group === c.dataset.g) : A.photos;
     renderGrid();
   });
 }
@@ -389,6 +404,33 @@ function snow(cv) {
   raf = requestAnimationFrame(frame);
 }
 
+// ---------- hearts (favourites): count shared through hearts.php for locked albums, this device only otherwise ----------
+const H = { counts: {}, mine: new Set(), token: null, key: "g-hearts:" + location.pathname };
+try { H.mine = new Set(JSON.parse(localStorage.getItem(H.key) || "[]")); } catch {}
+const SLUG = location.pathname.split("/").filter(Boolean).pop() || "";
+async function heartsLoad() {
+  if (H.token) { try { const r = await fetch(`../hearts.php?a=${encodeURIComponent(SLUG)}&t=${H.token}`, { cache: "no-store" }); if (r.ok) H.counts = (await r.json()).counts || {}; } catch {} }
+  else H.mine.forEach(id => { H.counts[id] = 1; });
+  paintHearts();
+}
+async function heartToggle(id) {
+  const on = !H.mine.has(id);
+  on ? H.mine.add(id) : H.mine.delete(id); localStorage.setItem(H.key, JSON.stringify([...H.mine]));
+  H.counts[id] = Math.max(0, (H.counts[id] || 0) + (on ? 1 : -1));
+  paintHearts();
+  if (H.token) fetch("../hearts.php", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, id, on }) })
+    .then(r => r.json()).then(j => { if (j.counts) { H.counts = j.counts; paintHearts(); } }).catch(() => {});
+}
+const best = () => A.photos.filter(p => H.counts[p.id] > 0).sort((x, y) => H.counts[y.id] - H.counts[x.id]).slice(0, 40);
+function paintHearts() {
+  document.querySelectorAll("#grid .tile").forEach(t => { const p = shown[+t.dataset.i]; if (!p) return; let b = t.querySelector(".hc"); const n = H.counts[p.id] || 0;
+    if (n) { if (!b) { b = document.createElement("span"); b.className = "hc"; t.append(b); } b.textContent = "♥ " + n; } else b?.remove(); });
+  const bc = $("#bestChip"); if (bc) bc.hidden = !best().length;
+  if (lb.classList.contains("open")) paintHeartBtn();
+}
+function paintHeartBtn() { const p = shown[cur], b = $("#lbHeart"), n = H.counts[p.id] || 0, m = H.mine.has(p.id);
+  b.textContent = (m ? "♥" : "♡") + (n ? " " + n : ""); b.setAttribute("aria-pressed", m); }
+
 const PAGE = 100;
 let limit = PAGE;
 function renderGrid(more) {
@@ -400,6 +442,7 @@ function renderGrid(more) {
     <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`).join("")
     + (shown.length > limit ? `<button class="btn soft more" id="more">Show ${shown.length - limit} more photos</button>` : "");
   hydrate(g);
+  paintHearts();
   const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE; renderGrid(true); };
   g.onclick = e => { const t = e.target.closest(".tile"); if (t) viewer(+t.dataset.i); };
 }
@@ -422,6 +465,7 @@ function paint() {
   setSrc(im, "full", p.id).catch(() => {});
   if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
   $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
+  paintHeartBtn();
   const save = $("#lbSave"); save.download = `${p.id}.webp`;
   [-1, 1, 2].forEach(d => { const n = shown[(cur + d + shown.length) % shown.length]; if (n) preload("full", n.id); }); // preload neighbours
   $("#strip").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-current", k === cur));
@@ -431,6 +475,7 @@ const step = d => { cur = (cur + d + shown.length) % shown.length; paint(); };
 function closeViewer(fromPop) { lb.classList.remove("open"); document.body.style.overflow = ""; if (!fromPop && history.state?.lb) history.back(); }
 $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
 $("#lbClose").onclick = () => closeViewer();
+$("#lbHeart").onclick = () => heartToggle(shown[cur].id);
 $("#lbPlay").onclick = () => { closeViewer(); slideshow(cur); };
 $("#strip").onclick = e => { const b = e.target.closest("button"); if (b) { cur = +b.dataset.k; paint(); } };
 addEventListener("popstate", () => { if (lb.classList.contains("open")) closeViewer(true); if (ss.classList.contains("open")) stopShow(true); });
@@ -485,10 +530,23 @@ function musicMute(m) {
 let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0, deck = [];
 
 // ---------- slideshow setup: which photos, speed, effect, songs (remembered on this device) ----------
-const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
+const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false, cards: true }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
 const localSongs = [];  // songs picked from this device for this visit
-const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit }));
-const pickDeck = () => SS.groups.length ? A.photos.filter(p => SS.groups.includes(p.group)) : A.photos;
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards }));
+const GNAME = g => g === "__best" ? "Best of" : g;
+const groupPhotos = g => g === "__best" ? best() : A.photos.filter(p => p.group === g);
+const pickDeck = () => SS.groups.length ? [...new Set(SS.groups.flatMap(groupPhotos))] : A.photos;
+// with title cards: opening card, then each section with its own card, then a closing card
+function buildDeck() {
+  if (!SS.cards) return pickDeck();
+  const order = SS.groups.length ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
+  const out = [{ card: A.title, sub: A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set();
+  for (const g of order) { const ps = groupPhotos(g).filter(p => !used.has(p.id)); if (!ps.length) continue;
+    out.push({ card: GNAME(g), sub: `${ps.length} photos` }); ps.forEach(p => { used.add(p.id); out.push(p); }); }
+  if (!SS.groups.length) { const rest = A.photos.filter(p => !used.has(p.id)); if (rest.length) { out.push({ card: "More memories", sub: "" }); out.push(...rest); } }
+  out.push({ card: "Thank you", sub: A.closing || A.eyebrow || "" });
+  return out;
+}
 function applySpeed() {
   let s = SS.speed;
   const total = playlist.reduce((t, x) => t + (x.dur || 0), 0);
@@ -497,12 +555,13 @@ function applySpeed() {
 }
 function openSetup() {
   const groups = [...new Set(A.photos.map(p => p.group).filter(Boolean))];
+  if (best().length) groups.unshift("__best");
   SS.groups = SS.groups.filter(g => groups.includes(g));
   const albumSongs = A.music || [];
   if (SS.songs === null) SS.songs = albumSongs.map(s => s.id);  // first time: all album songs on
   const paintAll = () => {
     $("#shGroups").innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!SS.groups.length}">All</button>` +
-      groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${esc(g)}</button>`).join("");
+      groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${g === "__best" ? "♥ " : ""}${esc(GNAME(g))}</button>`).join("");
     const n = pickDeck().length;
     const secs = n * SS.speed;
     $("#shCount").textContent = `${n} photos, ${secs < 60 ? "under a minute" : `about ${Math.round(secs / 60)} min`} at this speed`;
@@ -512,7 +571,7 @@ function openSetup() {
                    ...localSongs.map((s, k) => ({ key: "l:" + k, title: s.title, on: s.on, tag: "this device" }))];
     $("#shMusic").innerHTML = songs.length ? songs.map(s => `<label class="sh-song"><input type="checkbox" data-k="${s.key}" ${s.on ? "checked" : ""}>${esc(s.title)}<small>${s.tag}</small></label>`).join("")
       : `<p class="sh-hint" style="margin:0 0 10px">No songs yet. Add one from this device, or play without music.</p>`;
-    $("#shFit").checked = SS.fit;
+    $("#shFit").checked = SS.fit; $("#shCards").checked = SS.cards;
   };
   $("#shGroups").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const g = c.dataset.g;
     SS.groups = !g ? [] : SS.groups.includes(g) ? SS.groups.filter(x => x !== g) : [...SS.groups, g]; paintAll(); };
@@ -526,9 +585,11 @@ function openSetup() {
       const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { s.dur = a.duration; }; a.src = s.url; }
     e.target.value = ""; paintAll(); };
   $("#shFit").onchange = e => { SS.fit = e.target.checked; };
+  $("#shCards").onchange = e => { SS.cards = e.target.checked; };
+  $("#shTvBtn").onclick = () => { $("#shTv").hidden = !$("#shTv").hidden; };
   $("#shClose").onclick = () => { $("#sheet").hidden = true; };
   $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
-  $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, pickDeck()); };
+  $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, buildDeck()); };
   paintAll(); $("#sheet").hidden = false; $(".sh-go").focus({ preventScroll: true });
 }
 
@@ -545,24 +606,35 @@ function slideshow(i, list) {
   history.pushState({ ss: 1 }, "");
   musicStart(); put(); poke();
 }
+let curMs = 5000;
 function put() {
-  const img = slides[flip ^= 1], other = slides[flip ^ 1], p = deck[si];
+  const p = deck[si], card = $("#ssCard");
+  if (p.card) {  // title card
+    $("#ssCardTitle").textContent = p.card; $("#ssCardSub").textContent = p.sub || "";
+    card.classList.add("show"); slides.forEach(s => { if (s.classList.contains("show")) { s.classList.remove("show"); s.classList.add("out"); } });
+    t0 = performance.now(); schedule(Math.max(3000, Math.min(4500, SLIDE_MS)));
+    const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
+    return;
+  }
+  const img = slides[flip ^= 1], other = slides[flip ^ 1];
   img.classList.remove("show", "out"); img.style.transformOrigin = `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`;
-  const go = () => { img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(); };
+  const go = () => { card.classList.remove("show"); img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(); };
   img.onload = go; img.onerror = () => nextSlide(); setSrc(img, "full", p.id).catch(() => nextSlide());
-  const n = deck[(si + 1) % deck.length]; if (n) preload("full", n.id);
+  const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
 }
-function schedule() {
+function schedule(ms) {
+  if (ms) curMs = ms; else if (!deck[si]?.card) curMs = SLIDE_MS;
   clearTimeout(timer); cancelAnimationFrame(raf);
   if (paused) return;
-  timer = setTimeout(nextSlide, SLIDE_MS);
-  const bar = $("#ssBar"), tick = () => { bar.style.width = Math.min(100, (performance.now() - t0) / SLIDE_MS * 100) + "%"; if (!paused) raf = requestAnimationFrame(tick); };
+  timer = setTimeout(nextSlide, curMs);
+  const bar = $("#ssBar"), tick = () => { bar.style.width = Math.min(100, (performance.now() - t0) / curMs * 100) + "%"; if (!paused) raf = requestAnimationFrame(tick); };
   tick();
 }
 function nextSlide() { si = (si + 1) % deck.length; put(); }
 function togglePause() { paused = !paused; $("#ssPause").textContent = paused ? "▶" : "❚❚"; if (!paused) { t0 = performance.now(); schedule(); musicPlay(); } else { clearTimeout(timer); musicPause(); } }
 function stopShow(fromPop) {
   clearTimeout(timer); cancelAnimationFrame(raf); ss.classList.remove("open"); document.body.style.overflow = ""; musicStop();
+  $("#ssCard").classList.remove("show");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   ss._lock?.release?.(); if (!fromPop && history.state?.ss) history.back();
 }

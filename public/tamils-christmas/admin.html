@@ -140,6 +140,8 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
     <div class="card"><h3>Announcement</h3><p class="muted" style="margin:4px 0 10px">A short line shown at the top of the guest page, for example where to park. Leave empty to hide it.</p>
       <input id="ann" maxlength="200"></div>
     <button class="btn pri" id="saveS">Save settings</button><p class="msg" id="saveSm"></p>
+    <div class="card" style="margin-top:14px"><h3>Server check</h3><p class="muted" style="margin:4px 0 10px">If a tick or a delete doesn't stay, tap this and send SURESH a screenshot.</p>
+      <button class="btn sec" id="diagB">Run server check</button><pre id="diagO" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin-top:10px"></pre></div>
   </section>
 
   <!-- ADMINS (owner) -->
@@ -162,8 +164,10 @@ if(ORG)sessionStorage.setItem('hx26_org',ORG);
 let S=null, gf='all', tab='guests', posts=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $$=n=>(n<0?'-$':'$')+(Math.round(Math.abs(n)*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});
-const api=(a,body)=>fetch('admin.php?a='+a+'&org='+ORG,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false,error:'net'}));
+const api=(a,body)=>fetch('admin.php?a='+a+'&org='+ORG+(body?'':'&_='+Date.now()),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false,error:'net'}));
 function twoTap(btn,label,fn){btn.onclick=()=>{if(!btn.classList.contains('y')){btn.classList.add('y');btn.textContent='Yes, '+label.toLowerCase();setTimeout(()=>{btn.classList.remove('y');btn.textContent=label},4000);return}fn()}}
+function note(t){let n=$('note');if(!n){n=document.createElement('div');n.id='note';n.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:50;background:#b3262d;color:#fff;padding:12px 14px;border-radius:12px;font:600 15px/1.35 Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25)';n.onclick=()=>n.remove();document.body.append(n)}n.textContent=t;clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),9000)}
+function recheck(ok){setTimeout(()=>api('state').then(d=>{if(!d.ok)return;S=d;if(!ok())note('The server didn\u2019t keep that change. Open Settings, tap Run server check, and send SURESH a screenshot.');render()}),1500)}
 function digits(p){return String(p).replace(/\D/g,'')}
 function waNum(p){let d=digits(p);if(d.length===10)d='1'+d;return d}
 function owed(g){const s=S.settings;if(!s.fee)return 0;return s.fee_per==='person'?s.fee*(g.party||1):s.fee}
@@ -247,7 +251,7 @@ function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>$
   const L=$('dlist');L.innerHTML=list.length?'':'<p class="muted">Nobody matches. Add them on the Guests tab.</p>';
   list.slice(0,60).forEach(g=>{const d=document.createElement('div');d.className='row2';
     d.innerHTML=`<div><div class="nm" style="font:700 16px Montserrat;color:var(--pine)">${esc(g.name)}</div><div class="muted">${esc(g.phone)} ${g.paid?'<span class="tag paid">Paid</span>':'<span class="tag unpaid">Not paid</span>'}</div></div><label class="tick"><input type="checkbox" ${g.arrived?'checked':''}> Arrived</label>`;
-    d.querySelector('input').onchange=e=>api('guest',{phone:g.phone,set:{arrived:e.target.checked}}).then(r=>{if(r.ok){g.arrived=e.target.checked;rDoor()}});L.append(d)})}
+    d.querySelector('input').onchange=e=>{const want=e.target.checked;api('guest',{phone:g.phone,set:{arrived:want}}).then(r=>{if(r.ok){g.arrived=want;rDoor();recheck(()=>{const x=S.guests.find(y=>digits(y.phone)===digits(g.phone));return !x||!!x.arrived===want})}else{e.target.checked=!want;note('Didn\u2019t save. Check your signal and tap again.')}})};L.append(d)})}
 $('dq').oninput=rDoor;
 
 /* budget */
@@ -259,13 +263,19 @@ function rBudget(){const out=S.budget.reduce((s,r)=>s+(+r.amount||0),0),inn=gTot
 $('addB').onclick=async()=>{const r=await api('budget_add',{item:$('bi').value,amount:$('ba').value,paid_by:$('bp').value,note:$('bn').value});$('addBm').textContent=r.ok?'Added.':'Please say what it was for.';$('addBm').className='msg'+(r.ok?'':' err');if(r.ok){['bi','ba','bp','bn'].forEach(i=>$(i).value='');await load();tab='budget';render()}};
 
 /* room */
-async function rRoom(){const d=await fetch('room.php?a=feed',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}));posts=d.items||[];
+async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}));posts=d.items||[];
   const L=$('plist');L.innerHTML=posts.length?'':'<p class="muted">No posts yet.</p>';
   posts.forEach(it=>{const e=document.createElement('div');e.className='post';e.innerHTML=`${it.photo?`<img src="room.php?a=img&id=${it.id}" alt="" loading="lazy">`:'<div style="width:90px;height:90px;border-radius:10px;background:var(--sage);display:grid;place-items:center;color:var(--mut);font-size:13px">Wish</div>'}<div><b>${esc(it.name)}</b><div class="muted">${esc(it.text)}</div></div><button class="btn del">Delete</button>`;
-    twoTap(e.querySelector('.del'),'Delete',async()=>{const fd=new FormData();fd.append('org',ORG);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));if(r.ok)e.remove()});L.append(e)})}
+    twoTap(e.querySelector('.del'),'Delete',async()=>{const fd=new FormData();fd.append('org',ORG);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));if(r.ok){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}else note('Couldn\u2019t delete that post. Check your signal and try again.')});L.append(e)})}
 
 /* settings */
 $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};
+
+/* server check: asks three times, to see if the same server and the same saved data answer each time */
+$('diagB').onclick=async()=>{const o=$('diagO');o.textContent='Checking\u2026';const R=[];for(let i=0;i<3;i++){R.push(await api('diag'));await new Promise(r=>setTimeout(r,700))}
+  const d=R[0];if(!d.ok){o.textContent='Check failed: '+(d.error||'no answer');return}
+  const same=R.every(x=>x.ok&&x.server===d.server&&x.guests_saved===d.guests_saved&&x.posts_saved===d.posts_saved);
+  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | '))].join('\n')};
 
 /* admins */
 function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="margin-bottom:6px">Admins</h3>':'<p class="muted">No other admins yet.</p>';

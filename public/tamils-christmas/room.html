@@ -191,7 +191,7 @@ function postEl(it){const a=document.createElement('article');a.className='post'
 function count(){$('count').textContent=items.length?items.length+(items.length===1?' post':' posts'):'';if(!items.length)$('feed').innerHTML='<p class="empty">Nothing here yet. Be the first to share a photo or a wish!</p>'}
 function addItem(it,top){if(items.some(x=>x.id===it.id))return;items.unshift(it);const f=$('feed');const e=f.querySelector('.empty');if(e)e.remove();f.prepend(postEl(it));count()}
 function render(){const f=$('feed');f.innerHTML='';items.forEach(it=>f.append(postEl(it)));count()}
-async function load(){try{const d=await fetch('room.php?a=feed',{cache:'no-store'}).then(r=>r.json());if(!d.ok)return;
+async function load(){try{const d=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(!d.ok)return;
   const ids=new Set(d.items.map(x=>x.id));const changed=d.items.length!==items.length||items.some(x=>!ids.has(x.id));
   if(changed){items=d.items;render()}else{document.querySelectorAll('.post small').forEach((s,i)=>{if(items[i])s.textContent=ago(items[i].at)})}}catch(e){}}
 

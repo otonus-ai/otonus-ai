@@ -122,7 +122,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <section id="t-budget" class="tab hide">
     <div class="stats" id="bstats"></div>
     <div class="card"><h3 style="margin-bottom:10px">Add an expense</h3>
-      <div class="chips" id="bpick" style="margin-bottom:10px"><button type="button" class="chip">Hall</button><button type="button" class="chip">Food</button><button type="button" class="chip">Liquor</button><button type="button" class="chip">Decorations</button><button type="button" class="chip">Music / DJ</button><button type="button" class="chip">Gifts and prizes</button></div><div class="grid2"><div><label for="bi">What for</label><input id="bi" list="bitems" placeholder="Tap one above or type your own" autocomplete="off"><datalist id="bitems"><option value="Hall"><option value="Food"><option value="Liquor"><option value="Decorations"><option value="Music / DJ"><option value="Gifts and prizes"></datalist></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+      <div class="grid2"><div><label for="bsel">What for</label><select id="bsel"><option value="">Choose…</option><option>Hall</option><option>Food</option><option>Liquor</option><option>Decorations</option><option>Music / DJ</option><option>Gifts and prizes</option><option value="other">Something else (type it)</option></select><input id="bi" placeholder="Type what it was for" style="margin-top:8px" hidden></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
       <div class="grid2" style="margin-top:10px"><div><label for="bp">Paid by</label><input id="bp"></div><div><label for="bn">Note</label><input id="bn"></div></div>
       <button class="btn pri" id="addB" style="margin-top:10px">Add expense</button><p class="msg" id="addBm"></p>
     </div>
@@ -264,7 +264,7 @@ function rBudget(){const out=S.budget.reduce((s,r)=>s+(+r.amount||0),0),inn=gTot
   const L=$('blist');L.innerHTML=S.budget.length?'':'<p class="muted">No expenses yet. Add the hall, food, DJ, decorations, gifts...</p>';
   S.budget.forEach(r=>{const d=document.createElement('div');d.className='row2';d.innerHTML=`<div><b>${esc(r.item)}</b><div class="muted">${r.paid_by?'Paid by '+esc(r.paid_by)+' · ':''}${esc(r.note)}${r.note?' · ':''}added by ${esc(r.by)}</div></div><div style="text-align:right"><div class="big">${$$(r.amount)}</div><button class="btn del">Remove</button></div>`;
     twoTap(d.querySelector('.del'),'Remove',()=>api('budget_remove',{id:r.id}).then(x=>{if(x.ok){S.budget=S.budget.filter(y=>y!==r);rBudget()}}));L.append(d)})}
-$('addB').onclick=async()=>{const r=await api('budget_add',{item:$('bi').value,amount:$('ba').value,paid_by:$('bp').value,note:$('bn').value});$('addBm').textContent=r.ok?'Added.':'Please say what it was for.';$('addBm').className='msg'+(r.ok?'':' err');if(r.ok){['bi','ba','bp','bn'].forEach(i=>$(i).value='');await load();tab='budget';render()}};
+$('addB').onclick=async()=>{const r=await api('budget_add',{item:$('bi').value,amount:$('ba').value,paid_by:$('bp').value,note:$('bn').value});$('addBm').textContent=r.ok?'Added.':'Please say what it was for.';$('addBm').className='msg'+(r.ok?'':' err');if(r.ok){['bi','ba','bp','bn'].forEach(i=>$(i).value='');$('bsel').value='';$('bi').hidden=true;await load();tab='budget';render()}};
 
 /* room */
 async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}));posts=d.items||[];
@@ -292,9 +292,8 @@ $('payC').onclick=()=>{const price=+$('payP').value||0;payRows=[];
     const r=await api('pay_import',{price,rows});if(!r.ok){b.disabled=false;$('payM').textContent='Didn’t save. Check your signal and try again.';$('payM').className='msg err';return}
     $('payR').innerHTML='';$('payT').value='';$('payM').className='msg';$('payM').textContent=`Saved: ${r.updated} guests marked paid, ${r.added} new guests added.`+(r.skipped.length?` Not changed: ${r.skipped.join(', ')}.`:'');load()}};
 
-/* budget: tap a usual item to fill "What for"; typing your own still works */
-document.querySelectorAll('#bpick .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bpick .chip').forEach(x=>x.classList.toggle('on',x===b));$('bi').value=b.textContent;$('ba').focus()});
-$('bi').addEventListener('input',()=>document.querySelectorAll('#bpick .chip').forEach(x=>x.classList.toggle('on',x.textContent===$('bi').value)));
+/* budget: pick a usual item from the drop-down, or "Something else" to type your own */
+$('bsel').onchange=()=>{const v=$('bsel').value;$('bi').hidden=v!=='other';$('bi').value=v==='other'?'':v;if(v==='other')$('bi').focus();else if(v)$('ba').focus()};
 
 /* settings */
 $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};

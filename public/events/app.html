@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My events · Otonus Events</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header><div class="hd"><a class="brand" href="./"><b>Celebrations</b><small>by Otonus</small></a><span id="who" class="muted" style="font-size:14px"></span><button class="btn ghost sm" id="out" type="button" hidden>Sign out</button></div></header>
+<main id="app"><p class="muted">Loading…</p></main>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const TYPES=["Puberty ceremony", "Wedding", "Engagement", "Wedding reception", "Baby shower", "Housewarming", "Birthday", "60th birthday", "Arangetram", "Family get-together", "Naming ceremony", "First rice feeding", "Ear piercing", "First haircut", "First birthday", "First letters (Vidyarambam)", "Kids' birthday party", "Sacred thread ceremony", "Graduation", "Mehndi night", "Nalangu", "Bridal shower", "Wedding anniversary", "Silver or golden wedding", "Surprise party", "50th birthday", "70th birthday", "80th birthday", "Retirement", "Farewell or welcome home", "Pooja at home", "Thai Pongal", "Tamil New Year", "Deepavali", "Navarathri", "Temple festival", "Karthigai Deepam", "Christmas party", "New Year's Eve", "Eid celebration", "Tamil Heritage Month", "Memorial", "31st day remembrance", "Death anniversary", "Celebration of life", "Association event", "Old students' association", "Tamil school annual day", "Cultural show", "Music concert", "Fundraiser", "Cricket tournament", "Bowling league", "Volleyball tournament", "Sports day", "Summer picnic", "Camping trip", "Book launch", "General meeting", "Corporate event", "Office party", "Grand opening", "Product launch", "Seminar or conference", "Workshop", "Networking meetup", "Something else"];
+const API="api.php";
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)};
+async function call(a,body,q=""){const r=await fetch(`${API}?a=${a}${q}`,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return j}
+const ERR={email:"Please check the email address.",phone:"Please enter your full mobile number.",code:"That code is not right or has expired. Try again.",slow:"Too many tries. Please wait a few minutes.",mail:"The code email could not be sent. Try again in a minute.",sms:"The text message could not be sent. Try again, or use another way.",google:"Google sign-in did not work. Try again.",link:"That admin link did not work.",title:"Please give the event a name.",date:"Please pick the date.",who:"Enter a mobile number or an email address.",signin:"Please sign in again.",storage:"The server could not save. Try again."};
+const err=j=>ERR[j.error]||"Something went wrong. Please try again.";
+const longDate=(d,t)=>{if(!d)return"";const x=new Date(d+"T"+(t||"12:00"));return x.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})+(t?", "+x.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"")};
+const cal=d=>{const x=new Date(d+"T12:00");return `<div class="cal"><span>${x.toLocaleDateString(undefined,{month:"short"}).toUpperCase()}</span><b>${x.getDate()}</b></div>`};
+let me=null,methods={};
+
+// ---------- sign in ----------
+function signin(step){
+  const g=methods.google, p=methods.phone;
+  app.innerHTML=`<h1 class="title">Sign in to create and manage your events</h1>
+  <div class="card">
+   ${p?`<div id="pA"><label class="fld">Mobile number<input id="ph" type="tel" inputmode="tel" autocomplete="tel"></label><button class="btn pri full" id="pGo" type="button">Text me a code</button></div>
+   <div id="pB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we texted to <b id="phS"></b>.</p><div class="code" id="pC"></div><button class="btn pri full" id="pV" type="button">Sign in</button></div><div class="or">or</div>`:""}
+   ${g?`<div id="gbtn" style="display:flex;justify-content:center"></div><div class="or">or</div>`:""}
+   <div id="eA"><label class="fld">Email address<input id="em" type="email" inputmode="email" autocomplete="email"></label><button class="btn ${p||g?"ghost":"pri"} full" id="eGo" type="button">Email me a code</button></div>
+   <div id="eB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we emailed to <b id="emS"></b>. Check Spam if it is not there.</p><div class="code" id="eC"></div><button class="btn pri full" id="eV" type="button">Sign in</button></div>
+   <p class="err" id="err"></p>
+   <p class="why">No password to remember. Guests never sign in; they only type their name.${!p||!g?" Phone and Google sign-in switch on as soon as they are set up.":""}</p>
+  </div>`;
+  const boxes=id=>{const c=$(id);c.innerHTML=`<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code">`;const x=c.querySelector("input");x.addEventListener("input",()=>{x.value=x.value.replace(/\D/g,"").slice(0,6)});return()=>x.value};
+  const say=m=>$("#err").textContent=m||"";
+  const eCode=boxes("#eC");
+  $("#eGo").onclick=async()=>{say();const email=$("#em").value.trim();if(!email){say(ERR.email);return}$("#eGo").disabled=true;const j=await call("email_start",{email});$("#eGo").disabled=false;if(!j.ok){say(err(j));return}$("#emS").textContent=email;$("#eA").hidden=true;$("#eB").hidden=false;$("#eC input").focus()};
+  $("#eV").onclick=async()=>{say();const j=await call("email_verify",{email:$("#em").value.trim(),code:eCode()});if(!j.ok){say(err(j));return}boot()};
+  if(p){const pCode=boxes("#pC");
+    $("#pGo").onclick=async()=>{say();const phone=$("#ph").value.trim();$("#pGo").disabled=true;const j=await call("phone_start",{phone});$("#pGo").disabled=false;if(!j.ok){say(err(j));return}$("#phS").textContent=phone;$("#pA").hidden=true;$("#pB").hidden=false;$("#pC input").focus()};
+    $("#pV").onclick=async()=>{say();const j=await call("phone_verify",{phone:$("#ph").value.trim(),code:pCode()});if(!j.ok){say(err(j));return}boot()}}
+  if(g){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:methods.google_client_id,callback:async r=>{const j=await call("google",{credential:r.credential});if(!j.ok){say(err(j));return}boot()}});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:300})};document.head.appendChild(s)}
+}
+function askName(){
+  app.innerHTML=`<h1 class="title">Welcome! What should we call you?</h1><div class="card"><label class="fld">Your name<input id="nm" autocomplete="name"></label><button class="btn pri full" id="go" type="button">Continue</button><p class="err" id="err"></p></div>`;
+  $("#go").onclick=async()=>{const name=$("#nm").value.trim();if(!name){$("#err").textContent="Please type your name.";return}const j=await call("name",{name});if(!j.ok){$("#err").textContent=err(j);return}boot()};
+}
+// ---------- my events ----------
+function list(){
+  const ev=me.events||[],old=me.earlier||[];
+  app.innerHTML=`<h1 class="title">${me.user.role=="owner"?"All events":"My events"}</h1>
+  <button class="btn gold full" id="new" type="button" style="margin-bottom:14px">Create an event</button>
+  ${ev.length?ev.map(e=>`<div class="card"><div class="ev">${cal(e.date)}<div><h3>${esc(e.title)}${e.mine?"":`<span class="pill">${me.user.role=="owner"&&e.by_name?esc("By "+e.by_name):"Co-organiser"}</span>`}</h3><p>${esc(e.type)} · ${esc(longDate(e.date,e.time))}${e.venue?" · "+esc(e.venue):""}</p><p>${e.guests} ${e.guests==1?"guest":"guests"} joined</p></div></div>
+    <div class="acts"><a class="btn pri sm" href="#manage-${e.id}">Manage</a><a class="btn ghost sm" href="e.php?s=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Open guest page</a></div></div>`).join("")
+   :`<div class="card"><p style="margin:0">No events yet. Tap <b>Create an event</b> to make your first one. It takes a minute.</p></div>`}
+  ${old.length?`<h2 style="font-size:26px;margin:22px 0 10px">Earlier events</h2>${old.map(o=>`<div class="card"><div class="ev">${cal(o.date)}<div><h3>${esc(o.title)}</h3><p>${esc(o.note)}</p></div></div><div class="acts"><a class="btn ghost sm" href="${esc(o.url)}" target="_blank" rel="noopener">Open page</a></div></div>`).join("")}`:""}`;
+  $("#new").onclick=()=>location.hash="new";
+}
+function create(pre){
+  const d=new Date();d.setDate(d.getDate()+21);const dd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  app.innerHTML=`<h1 class="title">Create your event</h1><form class="card" id="f">
+   <label class="fld">What are you celebrating?<select id="ty">${TYPES.map(t=>`<option${t==pre?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+   <label class="fld">Event name<input id="ti" required maxlength="90" autocomplete="off"></label>
+   <div class="row2"><label class="fld">Date<input id="da" type="date" required value="${dd}"></label><label class="fld">Start time<input id="tm" type="time" value="18:00"></label></div>
+   <label class="fld">Venue or address (optional)<input id="ve" maxlength="160" autocomplete="off"></label>
+   <div class="fld" style="margin:0">Who can join?</div>
+   <div class="seg"><label><input type="radio" name="acc" value="open" checked>Anyone with the link or QR</label><label><input type="radio" name="acc" value="approve">Only guests I approve</label></div>
+   <button class="btn gold full" type="submit">Create my event</button><p class="err" id="err"></p>
+   <p class="why"><a href="#events">Back to my events</a></p></form>`;
+  $("#f").onsubmit=async e=>{e.preventDefault();const j=await call("create",{type:$("#ty").value,title:$("#ti").value.trim(),date:$("#da").value,time:$("#tm").value,venue:$("#ve").value.trim(),access:document.querySelector("input[name=acc]:checked").value});
+    if(!j.ok){$("#err").textContent=err(j);return}toast("Your event is ready");await load();location.hash="manage-"+j.event.id};
+}
+async function manage(id){
+  const j=await call("event",null,"&id="+encodeURIComponent(id));
+  if(!j.ok){app.innerHTML=`<div class="card"><p>This event was not found, or you are not one of its organisers.</p><a class="btn ghost" href="#events">Back to my events</a></div>`;return}
+  const e=j.event,url=new URL("e.php?s="+encodeURIComponent(e.slug),location.href).href;
+  const waiting=j.guests.filter(g=>g.status=="waiting");
+  app.innerHTML=`<p><a href="#events">‹ My events</a></p><div class="card"><div class="ev">${cal(e.date)}<div><h1 style="font-size:28px">${esc(e.title)}</h1><p>${esc(e.type)} · ${esc(longDate(e.date,e.time))}${e.venue?" · "+esc(e.venue):""}</p></div></div></div>
+  <div class="card" style="text-align:center"><h2 style="font-size:24px;margin-bottom:10px">Share one link and one QR</h2><div class="qr" id="qr"></div><p class="link">${esc(url)}</p>
+   <div class="acts" style="justify-content:center"><a class="btn pri sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("You're invited to "+e.title+"! "+url)}">Share on WhatsApp</a><button class="btn ghost sm" id="cp" type="button">Copy link</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Open guest page</a></div></div>
+  <div class="card"><h2 style="font-size:24px">Guests (${j.guests.length})</h2>${e.access=="approve"?`<p class="muted" style="margin:4px 0 0">You approve each guest. ${waiting.length} waiting.</p>`:""}
+   <ul class="list">${j.guests.length?j.guests.map(g=>`<li><span>${esc(g.name)}${g.status=="waiting"?'<span class="pill">Waiting</span>':g.status=="no"?'<span class="pill">Declined</span>':""}</span>${e.access=="approve"&&g.status!="in"?`<button class="btn pri sm" data-g="${g.id}" data-s="in" type="button">Approve</button>`:""}${e.access=="approve"&&g.status!="no"?`<button class="btn ghost sm" data-g="${g.id}" data-s="no" type="button">Decline</button>`:""}</li>`).join(""):`<li><span class="muted">No guests yet. Share the link or QR.</span></li>`}</ul></div>
+  <div class="card"><h2 style="font-size:24px">Organisers</h2><p class="muted" style="margin:4px 0 8px">Add helpers by mobile number or email. They sign in with that number or email and see this event in their list.</p>
+   <ul class="list">${j.organisers.map(o=>`<li><span>${esc(o)}</span><button class="btn ghost sm" data-rm="${esc(o)}" type="button">Remove</button></li>`).join("")}</ul>
+   <div class="row2" style="margin-top:10px;grid-template-columns:1fr auto"><input id="ow" style="height:46px;border-radius:14px;border:1.5px solid #e7cfb1;padding:0 12px;font-size:16px" aria-label="Mobile number or email" autocomplete="off"><button class="btn pri sm" id="oadd" type="button">Add</button></div><p class="err" id="err"></p></div>
+  ${j.can_delete?`<p style="text-align:center"><button class="btn ghost sm" id="del" type="button">Delete this event</button></p><div id="delc" hidden class="card" style="text-align:center"><p style="margin-top:0">Delete <b>${esc(e.title)}</b> and its guest list? This cannot be undone.</p><button class="btn pri sm" id="dely" type="button">Yes, delete</button> <button class="btn ghost sm" id="deln" type="button">No, keep it</button></div>`:""}`;
+  try{new QRCode($("#qr"),{text:url,width:200,height:200,colorDark:"#3b2414",colorLight:"#ffffff"})}catch(x){$("#qr").textContent="QR code could not load. The link above works."}
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link copied")}catch(x){toast("Copy did not work. Press and hold the link to copy.")}};
+  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=async()=>{await call("guest_set",{id,gid:b.dataset.g,status:b.dataset.s});manage(id)});
+  app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{await call("org_remove",{id,who:b.dataset.rm});manage(id)});
+  $("#oadd").onclick=async()=>{const r=await call("org_add",{id,who:$("#ow").value.trim()});if(!r.ok){$("#err").textContent=err(r);return}toast("Organiser added");manage(id)};
+  if(j.can_delete){$("#del").onclick=()=>{$("#delc").hidden=false;$("#del").hidden=true};$("#deln").onclick=()=>{$("#delc").hidden=true;$("#del").hidden=false};$("#dely").onclick=async()=>{const r=await call("delete",{id});if(!r.ok){toast(err(r));return}toast("Event deleted");await load();location.hash="events"}}
+}
+// ---------- routing ----------
+async function load(){me=await call("me");return me}
+function route(){
+  if(!me||!me.user){signin();return}
+  if(!me.user.name){askName();return}
+  const h=location.hash.slice(1);
+  if(h.startsWith("manage-"))manage(h.slice(7));
+  else if(h=="new")create(sessionStorage.getItem("oe_type")||"");
+  else list();
+}
+async function boot(){
+  const q=new URLSearchParams(location.search);
+  if(q.get("type")){try{sessionStorage.setItem("oe_type",q.get("type"))}catch(e){}if(!location.hash)location.hash="new"}
+  if(q.get("org")){await call("link",{org:q.get("org")});history.replaceState(null,"",location.pathname+location.hash)}
+  methods=await call("methods");await load();
+  const u=me&&me.user;$("#who").textContent=u?(u.name||u.email||u.phone):"";$("#out").hidden=!u;
+  route();
+}
+addEventListener("hashchange",route);
+$("#out").onclick=async()=>{await call("signout",{});me=null;$("#who").textContent="";$("#out").hidden=true;location.hash="";signin()};
+boot();
+}
+</script>
+</body></html>

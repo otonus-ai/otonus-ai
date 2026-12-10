@@ -9,7 +9,8 @@ public repo and the web server only ever hold locked files. The page unlocks the
 album.json: {"title", "date", "eyebrow", "cover", "theme": {...}, "art": {"theme-poster": "file.png", ...},
              "groups": {"IMG_1037": "Friends", ...}, "skip": ["IMG_1099"], "music": ["01 song.mp3", ...],
              "keep": ["img_1050"] (never mark as a repeat), "repeats": false (turn repeat marking off),
-             "org": "tamils-christmas" (that event's organiser codes can save shared slideshows)}
+             "org": "tamils-christmas" (that event's organiser codes can save shared slideshows),
+             "share": {"image": "poster.png", "url": "https://otonus.ai/gallery/<slug>/", "title", "text"} (link preview)}
 --key keeps the album key between runs (create it once, keep it OUT of the repo) so photos can be added
 later without changing the password. Re-running only re-encrypts what changed.
 """
@@ -142,6 +143,23 @@ def main():
     page = open(os.path.join(here, "..", "web", "index.html")).read()
     page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {})}) + ";</script>\n<script>", 1)
     page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
+    # link preview for WhatsApp etc.: a picture that is NOT private (the album's poster, never a guest photo)
+    share = cfg.get("share")
+    if share:
+        import html
+        im = Image.open(os.path.join(os.path.dirname(a.album), share["image"])).convert("RGB")
+        r = 1200 / 630
+        w, h = im.size
+        box = (0, int((h - w / r) / 2), w, int((h + w / r) / 2)) if w / h < r else (int((w - h * r) / 2), 0, int((w + h * r) / 2), h)
+        im.crop(box).resize((1200, 630), Image.LANCZOS).save(f"{a.out}/og.jpg", "JPEG", quality=84, optimize=True)
+        url = share["url"].rstrip("/") + "/"
+        e = lambda x: html.escape(x, quote=True)
+        tags = (f'<meta property="og:type" content="website">\n<meta property="og:title" content="{e(share.get("title", cfg.get("lockTitle", "")))}">\n'
+                + (f'<meta property="og:description" content="{e(share["text"])}">\n' if share.get("text") else "")
+                + f'<meta property="og:image" content="{url}og.jpg?v={hashlib.md5(open(f"{a.out}/og.jpg", "rb").read()).hexdigest()[:8]}">\n'
+                + f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:url" content="{url}">\n'
+                + '<meta name="twitter:card" content="summary_large_image">\n')
+        page = page.replace("<title>", tags + "<title>", 1)
     with open(f"{a.out}/index.html", "w") as fh:
         fh.write(page)
     print(f"{len(photos)} photos ({reps} repeat shots marked), {len(music)} songs -> {a.out}")

@@ -3,6 +3,7 @@
 // unlocked the album can play. Reading needs the album token (as hearts.php); saving needs an organiser
 // code of the event named in the album's lock.json "org" (the same codes as that event's admin page).
 // GET  shows.php?a=<slug>&t=<token>[&org=CODE]  -> {"shows": [...], "admin": bool}
+// GET  shows.php?a=<slug>&t=<token>&s=<id>  -> {"link": {...}}   POST {"a","t","op": "link", "show": {name, ids, songs}} -> {"id"}
 // POST shows.php?org=CODE {"a","t","op": "save", "show": {"id"?, "name", "ids": [...]}} | {"a","t","op": "del", "id"}
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -33,6 +34,34 @@ $root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/');
 $dir = ($root !== '' ? dirname($root) : __DIR__ . '/..') . "/otonus-events-data/gallery-$slug";
 if (!is_dir($dir)) @mkdir($dir, 0700, true);
 if (!is_dir($dir) || !is_writable($dir)) reply(['error' => 'storage'], 500);
+
+// share links: anyone who unlocked the album can turn their own slideshow into a short link (#s=<id>)
+// that opens for anyone else with the album password. Kept apart from the organisers' list.
+function clean_ids($v) {
+  return array_values(array_unique(array_filter(array_map('strval', is_array($v) ? $v : []), fn($x) => preg_match('/^[a-z0-9][a-z0-9_-]{0,80}$/', $x))));
+}
+if (isset($in['s']) || ($in['op'] ?? '') === 'link') {
+  $fh = fopen("$dir/links.json", 'c+');
+  if (!$fh || !flock($fh, LOCK_EX)) reply(['error' => 'storage'], 500);
+  $L = json_decode(stream_get_contents($fh), true);
+  if (!is_array($L)) $L = ['links' => [], 'ips' => []];
+  if (!$post) { flock($fh, LOCK_UN); $x = $L['links'][(string)$in['s']] ?? null; reply($x ? ['link' => $x] : ['error' => 'not found'], $x ? 200 : 404); }
+  $ip = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . $slug); $hour = (int)(time() / 3600);
+  $L['ips'] = array_filter($L['ips'] ?? [], fn($v) => ($v['h'] ?? 0) === $hour);
+  $n = ($L['ips'][$ip]['n'] ?? 0) + 1;
+  $s = is_array($in['show'] ?? null) ? $in['show'] : [];
+  $name = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($s['name'] ?? ''))), 0, 40);
+  $ids = clean_ids($s['ids'] ?? []); $songs = array_slice(clean_ids($s['songs'] ?? []), 0, 20);
+  if ($n > 60 || $name === '' || !$ids || count($ids) > 3000) { flock($fh, LOCK_UN); reply(['error' => $n > 60 ? 'slow down' : 'bad'], $n > 60 ? 429 : 400); }
+  $L['ips'][$ip] = ['h' => $hour, 'n' => $n];
+  if (count($L['links']) >= 2000) array_shift($L['links']);
+  $id = bin2hex(random_bytes(4));
+  $L['links'][$id] = ['name' => $name, 'ids' => $ids, 'songs' => $songs, 't' => time()];
+  $json = json_encode($L);
+  ftruncate($fh, 0); rewind($fh);
+  $ok = fwrite($fh, $json) === strlen($json); fflush($fh); flock($fh, LOCK_UN);
+  reply($ok ? ['id' => $id] : ['error' => 'storage'], $ok ? 200 : 500);
+}
 $fh = fopen("$dir/shows.json", 'c+');
 if (!$fh || !flock($fh, LOCK_EX)) reply(['error' => 'storage'], 500);
 $data = json_decode(stream_get_contents($fh), true);

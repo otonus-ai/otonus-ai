@@ -1,0 +1,105 @@
+"""Sort a group's inbox (downloaded to a local folder) into a clean layout. Prints one move per line:
+  <path inside inbox>\t<new path inside the group>
+Photos go to <year>/ by the date the camera wrote (EXIF), else a year in their folder or file name,
+else undated/. Songs go to music/, videos to videos/, anything else to other/. Names that would clash
+get the inbox folder name in front. Nothing here looks at who is in a photo."""
+import os, re, sys
+from PIL import Image
+
+PHOTO = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
+AUDIO = (".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac")
+VIDEO = (".mp4", ".mov", ".m4v", ".avi", ".mkv", ".3gp", ".webm")
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
+
+def year_of(path, rel):
+    try:
+        with Image.open(path) as im:
+            ex = im.getexif()
+            raw = ex.get_ifd(0x8769).get(36867) or ex.get(306)
+            if raw and re.match(r"(19|20)\d\d:", raw):
+                return raw[:4]
+    except Exception:
+        pass
+    m = re.search(r"(?<!\d)(20[0-4]\d|19[89]\d)(?!\d)", rel) or re.search(r"(?<!\d)(20[0-4]\d)(?:0[1-9]|1[0-2])[0-3]\d", rel)
+    return m.group(1) if m else "undated"  # second form: WhatsApp / phone names like IMG-20251213-WA0001
+
+
+def plan(inbox, existing):
+    taken, out = set(existing), []
+    for root, _, files in os.walk(inbox):
+        for f in sorted(files):
+            p = os.path.join(root, f)
+            rel = os.path.relpath(p, inbox)
+            low = f.lower()
+            if low.endswith(PHOTO):
+                folder = year_of(p, rel)
+            elif low.endswith(AUDIO):
+                folder = "music"
+            elif low.endswith(VIDEO):
+                folder = "videos"
+            elif f.startswith(".") or low in ("thumbs.db", "desktop.ini"):
+                continue
+            else:
+                folder = "other"
+            dest = f"{folder}/{f}"
+            if dest in taken:
+                dest = f"{folder}/{os.path.dirname(rel).replace(os.sep, '-') or 'inbox'}-{f}"
+            n = 2
+            while dest in taken:
+                base, ext = os.path.splitext(f); dest = f"{folder}/{base}-{n}{ext}"; n += 1
+            taken.add(dest)
+            out.append((rel, dest))
+    return out
+
+
+def rclone(*args, check=True):
+    import subprocess
+    r = subprocess.run(["rclone", *args, "--retries", "2"], capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(r.stderr.strip()[-300:])
+    return r.stdout
+
+
+def run(config, changed_file, bucket="r2:otonus-originals"):
+    """For every group in gallery/r2-groups.json: move old top-level folders in ("legacy"), then sort the
+    group's inbox/. Writes the names of groups that changed, one per line, to changed_file."""
+    import json, tempfile
+    changed = []
+    for g, opt in json.load(open(config))["groups"].items():
+        moved, touched = 0, set()
+        for old, new in opt.get("legacy", {}).items():
+            if rclone("lsf", f"{bucket}/{old}", "--max-depth", "1", check=False).strip():
+                rclone("move", f"{bucket}/{old}", f"{bucket}/{g}/{new}", "--transfers", "16", "--fast-list")
+                print(f"::notice title={g}::Moved {old} to {g}/{new}"); moved += 1; touched.add(new.strip("/").split("/")[0])
+        files = [l for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/inbox/", check=False).splitlines() if l and not os.path.basename(l).startswith(".")]
+        if not rclone("lsf", f"{bucket}/{g}/inbox/.keep", check=False).strip():
+            rclone("touch", f"{bucket}/{g}/inbox/.keep", check=False)  # so the empty inbox shows in Cloudflare
+        if files:
+            with tempfile.TemporaryDirectory() as tmp:
+                rclone("copy", f"{bucket}/{g}/inbox/", tmp, "--transfers", "16", "--exclude", ".keep")
+                existing = [l for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/", "--exclude", "inbox/**").splitlines() if l]
+                steps = plan(tmp, existing)
+            for a, b in steps:
+                rclone("moveto", f"{bucket}/{g}/inbox/{a}", f"{bucket}/{g}/{b}")
+            where = {}
+            for _, b in steps:
+                where[b.split("/")[0]] = where.get(b.split("/")[0], 0) + 1; touched.add(b.split("/")[0])
+            print(f"::notice title={g} inbox::Sorted {len(steps)} files: " + ", ".join(f"{n} to {k}/" for k, n in sorted(where.items())))
+            moved += len(steps)
+        if moved:  # the group, and each folder in it that got files (so only those albums rebuild)
+            changed += [g] + [f"{g}/{t}" for t in sorted(touched)]
+    open(changed_file, "w").write("".join(f"{g}\n" for g in changed))
+
+
+if __name__ == "__main__" and sys.argv[1] == "run":  # python3 r2_organize.py run gallery/r2-groups.json /tmp/changed
+    run(sys.argv[2], sys.argv[3])
+elif __name__ == "__main__":
+    inbox, existing_list = sys.argv[1], sys.argv[2]
+    existing = [l.strip() for l in open(existing_list) if l.strip()] if os.path.exists(existing_list) else []
+    for a, b in plan(inbox, existing):
+        print(f"{a}\t{b}")

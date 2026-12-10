@@ -1,5 +1,5 @@
 {
- "originals": "2024/",
+ "originals": "tamils-in-railway/2024/",
  "passwordSecret": "GALLERY_PW_2024",
  "title": "Tamils in Railway Christmas 2024",
  "eyebrow": "Christmas party · Tamils in Railway",
@@ -32,5 +32,6 @@
   "url": "https://otonus.ai/gallery/tamils-in-railway-2024/",
   "title": "Tamils in Railway · Christmas 2024 photos",
   "text": "Our private photo album."
- }
+ },
+ "labels": true
 }

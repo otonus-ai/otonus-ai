@@ -111,15 +111,25 @@ def main():
             put(f"music-{mid}", lambda p=p: open(p, "rb").read(), hashlib.md5(open(p, "rb").read()).hexdigest())
             music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
 
-    photos.sort(key=lambda x: (x[0], x[1]))
+    # a years album: files are named <year>-..., keep each year together (a phone photo without a date must not jump ahead)
+    photos.sort(key=lambda x: (x[1][:4] if cfg.get("years") else "", x[0], x[1]))
     # repeat shots of one moment (same pose seconds apart): keep the sharpest in the slideshow by default.
     # Judged only by time taken and picture likeness, never by who is in the photo.
     reps = 0 if cfg.get("repeats") is False else mark_repeats([(t, p, r) for t, _, r, p in photos])
     for _, _, r, _ in photos:
         if r["id"] in cfg.get("keep", []): r.pop("alt", None)
+    # scene labels (dinner, dancing, couples ...) for browsing and one-kind slideshows; scene only, never faces
+    tag_order = []
+    if cfg.get("labels"):
+        from labels import label_photos, LABELS
+        sets = cfg["labels"] if isinstance(cfg["labels"], dict) else LABELS
+        got = label_photos([p for _, _, _, p in photos], sets)
+        for _, _, r, p in photos:
+            if got.get(p): r["tags"] = got[p]
+        tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
     photos = [(t, n, r) for t, n, r, _ in photos]
-    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing") if k in cfg}
-    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music})
+    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil") if k in cfg}
+    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})
     with open(f"{a.out}/e/album.bin", "wb") as fh:
         fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))
 

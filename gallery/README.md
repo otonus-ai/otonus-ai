@@ -76,3 +76,16 @@ SURESH uploads originals to the private bucket `otonus-originals/<folder>/` (opt
 `.github/workflows/gallery-r2-build.yml` reports what is in R2 on every push that touches an album, and on
 main builds the locked album, uploads the .bin files to `otonus-gallery`, and commits only index.html,
 lock.json and e/album.bin. The album key comes from the password (PBKDF2 with the slug), so no key file.
+
+## One inbox per group, sorted for you (Cloudflare R2)
+
+- The owner drops everything (photos, songs, videos, in any folders) into `otonus-originals/<group>/inbox/`. Groups are listed in `gallery/r2-groups.json`.
+- Every 30 minutes the "Gallery album from Cloudflare R2" workflow sorts the inbox (`tools/r2_organize.py`): photos to `<group>/<year>/` by the date the camera wrote (or a date in the file name, e.g. WhatsApp `IMG-20251213-WA0001`), undated photos to `undated/`, songs to `music/`, videos to `videos/`, anything else to `other/`. Nothing is deleted; names that clash get a prefix.
+- Then it rebuilds only the albums whose folders got new files.
+- An album can use one folder (`"originals": "<group>/2024/"`) or every year of a group (`"years": "<group>/"`, one section per year, titled by `"sectionTitle": "Christmas {year}"`), and take its songs from `"musicFrom": "<group>/music/"` (played in file-name order: 01, 02 ...).
+
+## Scene labels, live party photos, USB
+
+- `"labels": true` in album.json gives each photo one or two scene labels (`tools/labels.py`, open CLIP model; default set for a friends' party: Dinner, Dancing, Stage and speeches, Games, Group photos, Couples, Friends, Kids, Decorations). Another kind of event gives its own set: `"labels": {"Cake cutting": ["a person cutting a birthday cake"], ...}`. It matches the scene only, never faces or people. Labels show as buttons in the album and in the slideshow setup.
+- `"live": "../../<party>/room.php"` (+ `"liveUntil"`): while the slideshow plays, photos guests post in the party room slip in next, marked "Live tonight · name".
+- Slideshow setup → "Download for USB": one zip with the slideshow as set up (photos as JPG, title cards, songs) and `Play slideshow.html`, a player that runs from the USB stick with no internet.

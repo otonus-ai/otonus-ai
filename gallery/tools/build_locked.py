@@ -7,7 +7,9 @@ public repo and the web server only ever hold locked files. The page unlocks the
   GALLERY_PASSWORD=... python3 build_locked.py --src photos/ --album album.json --key album.key --out ../../public/gallery/<slug>
 
 album.json: {"title", "date", "eyebrow", "cover", "theme": {...}, "art": {"theme-poster": "file.png", ...},
-             "groups": {"IMG_1037": "Friends", ...}, "skip": ["IMG_1099"], "music": ["01 song.mp3", ...]}
+             "groups": {"IMG_1037": "Friends", ...}, "skip": ["IMG_1099"], "music": ["01 song.mp3", ...],
+             "keep": ["img_1050"] (never mark as a repeat), "repeats": false (turn repeat marking off),
+             "org": "tamils-christmas" (that event's organiser codes can save shared slideshows)}
 --key keeps the album key between runs (create it once, keep it OUT of the repo) so photos can be added
 later without changing the password. Re-running only re-encrypts what changed.
 """
@@ -17,7 +19,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from photos import PHOTO_EXT, make_web_copies, photo_id
+from photos import PHOTO_EXT, make_web_copies, mark_repeats, photo_id
 
 ITER = 310_000
 b64 = lambda b: base64.b64encode(b).decode()
@@ -86,7 +88,7 @@ def main():
             g = cfg.get("groups", {}).get(n.rsplit(".", 1)[0].upper())
             if g:
                 rec["group"] = g
-            photos.append((m.get("taken") or "", n, rec))
+            photos.append((m.get("taken") or "", n, rec, p))
 
         # theme art (poster, garland ...): one web copy, kept PNG transparency as WebP
         for aid, file in cfg.get("art", {}).items():
@@ -109,6 +111,12 @@ def main():
             music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
 
     photos.sort(key=lambda x: (x[0], x[1]))
+    # repeat shots of one moment (same pose seconds apart): keep the sharpest in the slideshow by default.
+    # Judged only by time taken and picture likeness, never by who is in the photo.
+    reps = 0 if cfg.get("repeats") is False else mark_repeats([(t, p, r) for t, _, r, p in photos])
+    for _, _, r, _ in photos:
+        if r["id"] in cfg.get("keep", []): r.pop("alt", None)
+    photos = [(t, n, r) for t, n, r, _ in photos]
     album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing") if k in cfg}
     album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music})
     with open(f"{a.out}/e/album.bin", "wb") as fh:
@@ -121,7 +129,7 @@ def main():
     with open(f"{a.out}/lock.json", "w") as fh:
         heart = hashlib.sha256(hashlib.sha256(key + b"otonus-hearts").hexdigest().encode()).hexdigest()
         json.dump({"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITER, "salt": b64(salt), "key": b64(wrapped), "heart": heart,
-                   "title": cfg.get("lockTitle", "Private album")}, fh)
+                   "title": cfg.get("lockTitle", "Private album"), **({"org": cfg["org"]} if cfg.get("org") else {})}, fh)
 
     for f in os.listdir(f"{a.out}/e"):
         if f.endswith(".bin") and f != "album.bin" and f[:-4] not in keep:
@@ -136,7 +144,7 @@ def main():
     page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
     with open(f"{a.out}/index.html", "w") as fh:
         fh.write(page)
-    print(f"{len(photos)} photos, {len(music)} songs -> {a.out}")
+    print(f"{len(photos)} photos ({reps} repeat shots marked), {len(music)} songs -> {a.out}")
 
 
 if __name__ == "__main__":

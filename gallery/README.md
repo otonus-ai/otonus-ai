@@ -57,3 +57,14 @@ First album (~140 photos ≈ 60 MB of web copies): inside R2's free 10 GB and fr
 
 ## Not done yet (on purpose, waiting for the council)
 Admin page UI (the API exists), album groups/tags beyond the preview, video (Bunny Stream link per album), joining event-room uploads into albums, a custom domain `photos.otonus.ai` for edge caching (needs otonus.ai DNS on Cloudflare), real-phone tests.
+
+## Choosing photos and saved slideshows
+- When an album is built, repeat shots of one moment (same pose, seconds apart) are marked, judged only by
+  time taken and picture likeness, never by who is in them (`photos.py` `same_moment`, tuned to miss rather
+  than hide a different photo). The slideshow plays one photo per moment by default (sharpest kept); a tick
+  in the setup sheet turns this off. `"keep": [ids]` in album.json un-marks a photo, `"repeats": false` turns it off.
+- "New slideshow" opens a picker: tick photos, name it. Anyone can keep slideshows on their own device.
+- Organisers share them with everyone: open the album once with `#org=CODE` (the page remembers it and
+  clears it from the address bar). CODE is any organiser code of the event named in album.json `"org"`
+  (for 2025: tamils-christmas, so SURESH's code and helper codes made on its admin page). Shared slideshows
+  live in `otonus-events-data/gallery-<slug>/shows.json` via `public/gallery/shows.php` (max 12).

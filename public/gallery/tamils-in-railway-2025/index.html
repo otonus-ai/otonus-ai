@@ -24,6 +24,7 @@ html,body{margin:0}
 body{font-family:var(--body);color:var(--ink);background:var(--paper);min-height:100vh;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 img{display:block}
+[hidden]{display:none!important}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
 .brand img{width:34px;height:auto}
@@ -120,6 +121,27 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .sh-check{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--ink)}
 .sh-check input{width:20px;height:20px;accent-color:var(--navy)}
 .sh-go{width:100%;justify-content:center;margin-top:20px}
+.sh-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sh-row .btn{min-height:38px;padding:8px 14px;font-size:14px}
+.chip small{font-weight:500;opacity:.75;margin-left:4px}
+.pk{position:fixed;inset:0;z-index:80;background:var(--paper);display:flex;flex-direction:column}
+.pk[hidden]{display:none}
+.pk-top{background:var(--card);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.pk-top .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pk-top input[type=text]{flex:1;min-width:180px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.pk-top .btn{min-height:38px;padding:8px 14px;font-size:14px}
+.pk-n{font-weight:700;color:var(--muted);margin-right:auto}
+.pk-grid{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start}
+@media (max-width:600px){.pk-grid{grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}}
+.pk-t{position:relative;display:block;width:100%;height:0;padding:0 0 100%;border:0;border-radius:8px;overflow:hidden;background:var(--sand)}
+.pk-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.pk-t img.in{opacity:1}
+.pk-t.off img.in{opacity:.32}
+.pk-t i{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:15px;line-height:26px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pk-t.off i{background:rgba(255,255,255,.9);color:transparent;border:2px solid var(--line)}
+.pk-t b{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}
+.pk-foot{background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pk-foot .btn.main{margin-left:auto}
 .ss-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--paper);border-top:1px solid var(--line);transition:opacity .4s}
 .ss.idle .ss-ui{opacity:0}
 .ss-bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -191,7 +213,11 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <div class="sheet" id="sheet" hidden>
   <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
-    <h3>Photos</h3><div class="sh-chips" id="shGroups"></div><p class="sh-hint" id="shCount"></p>
+    <h3>Which slideshow</h3><div class="sh-chips" id="shShows"></div>
+    <div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
+    <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
+    <label class="sh-check" id="shOneWrap"><input type="checkbox" id="shOne"> One photo per moment (skips repeat shots taken seconds apart)</label></div>
+    <p class="sh-hint" id="shCount"></p>
     <h3>Speed <span id="shSpeedLbl"></span></h3><input type="range" id="shSpeed" min="2" max="12" step="1" aria-label="Seconds per photo">
     <h3>Effect</h3><div class="sh-chips" id="shFx"><button type="button" class="chip" data-fx="fade">Fade</button><button type="button" class="chip" data-fx="zoom">Gentle zoom</button><button type="button" class="chip" data-fx="slide">Slide</button></div>
     <h3>Music</h3><div id="shMusic"></div>
@@ -203,6 +229,15 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
     <button class="btn main sh-go">Start slideshow</button>
   </form>
+</div>
+
+<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Pick photos">
+  <div class="pk-top">
+    <div class="r"><input type="text" id="pkName" maxlength="40" placeholder="Name this slideshow, e.g. Couples" aria-label="Slideshow name"><button type="button" class="icon" id="pkClose" aria-label="Close">✕</button></div>
+    <div class="r"><span class="pk-n" id="pkN"></span><button type="button" class="btn soft" id="pkAll">Tick all</button><button type="button" class="btn soft" id="pkNone">Untick all</button><button type="button" class="btn soft" id="pkOne" hidden>Untick repeat shots</button></div>
+  </div>
+  <div class="pk-grid" id="pkGrid"></div>
+  <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
 <script>window.GALLERY={"locked": true};</script>
@@ -530,20 +565,45 @@ function musicMute(m) {
 let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0, deck = [];
 
 // ---------- slideshow setup: which photos, speed, effect, songs (remembered on this device) ----------
-const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false, cards: true }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
+const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false, cards: true, one: true, show: "" }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
 const localSongs = [];  // songs picked from this device for this visit
-const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards, seen: SS.seen }));
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards, seen: SS.seen, one: SS.one, show: SS.show }));
+
+// ---------- saved slideshows: named photo sets. Organisers share them with everyone (shows.php);
+// anyone else can keep their own on this device. Repeat shots are found when the album is built,
+// only by time taken and picture likeness (never by who is in the photo). ----------
+const SHOWS = { shared: [], mine: [], admin: false, key: "g-shows:" + location.pathname, orgKey: "g-org:" + location.pathname };
+try { SHOWS.mine = JSON.parse(localStorage.getItem(SHOWS.key) || "[]"); } catch {}
+(() => { const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/); if (CFG.locked && m) { localStorage.setItem(SHOWS.orgKey, m[1]); history.replaceState(null, "", location.pathname + location.search); } })();
+const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
+const allShows = () => [...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
+const curShow = () => allShows().find(x => x.id === SS.show) || null;
+async function showsLoad() {
+  if (!H.token) return;
+  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}`, { cache: "no-store" });
+    if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; } } catch {}
+}
+async function showsSend(body) {
+  const r = await fetch(`../shows.php?org=${encodeURIComponent(ORG())}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, ...body }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Could not save. Please try again.");
+  SHOWS.shared = d.shows || [];
+}
+const saveMine = () => localStorage.setItem(SHOWS.key, JSON.stringify(SHOWS.mine));
 const GNAME = g => g === "__best" ? "Best of" : g;
 const groupPhotos = g => g === "__best" ? best() : A.photos.filter(p => p.group === g);
-const pickDeck = () => SS.groups.length ? [...new Set(SS.groups.flatMap(groupPhotos))] : A.photos;
+const basePhotos = () => { const s = curShow(); if (s) { const on = new Set(s.ids); return A.photos.filter(p => on.has(p.id)); }
+  return SS.one ? A.photos.filter(p => !p.alt) : A.photos; };
+const pickDeck = () => curShow() ? basePhotos() : SS.groups.length ? [...new Set(SS.groups.flatMap(g => groupPhotos(g).filter(p => !(SS.one && p.alt))))] : basePhotos();
 // with title cards: opening card, then each section with its own card, then a closing card
 function buildDeck() {
   if (!SS.cards) return pickDeck();
-  const order = SS.groups.length ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
-  const out = [{ card: A.title, sub: A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set();
-  for (const g of order) { const ps = groupPhotos(g).filter(p => !used.has(p.id)); if (!ps.length) continue;
+  const pool = new Set(pickDeck().map(p => p.id)), show = curShow();
+  const order = SS.groups.length && !show ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
+  const out = [{ card: show ? show.name : A.title, sub: show ? A.title : A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set();
+  for (const g of order) { const ps = groupPhotos(g).filter(p => !used.has(p.id) && pool.has(p.id)); if (!ps.length) continue;
     out.push({ card: GNAME(g), sub: `${ps.length} photos` }); ps.forEach(p => { used.add(p.id); out.push(p); }); }
-  if (!SS.groups.length) { const rest = A.photos.filter(p => !used.has(p.id)); if (rest.length) { out.push({ card: "More memories", sub: "" }); out.push(...rest); } }
+  if (!SS.groups.length || show) { const rest = A.photos.filter(p => !used.has(p.id) && pool.has(p.id)); if (rest.length) { out.push({ card: "More memories", sub: "" }); out.push(...rest); } }
   out.push({ card: "Thank you", sub: A.closing || A.eyebrow || "" });
   return out;
 }
@@ -553,7 +613,9 @@ function applySpeed() {
   if (SS.fit && total && deck.length) s = Math.min(12, Math.max(2, total / deck.length));
   SLIDE_MS = Math.round(s * 1000); ss.style.setProperty("--slide", (SLIDE_MS / 1000 + 1) + "s");
 }
-function openSetup() {
+async function openSetup() {
+  await showsLoad();
+  if (SS.show && !curShow()) SS.show = "";
   const groups = [...new Set(A.photos.map(p => p.group).filter(Boolean))];
   if (best().length) groups.unshift("__best");
   SS.groups = SS.groups.filter(g => groups.includes(g));
@@ -563,6 +625,15 @@ function openSetup() {
   const seen = SS.seen || []; albumSongs.forEach(s => { if (!seen.includes(s.id) && !SS.songs.includes(s.id)) SS.songs.push(s.id); });
   SS.seen = albumSongs.map(s => s.id);
   const paintAll = () => {
+    const show = curShow(), list = allShows();
+    $("#shShows").innerHTML = `<button type="button" class="chip" data-s="" aria-pressed="${!show}">Whole album</button>` +
+      list.map(x => `<button type="button" class="chip" data-s="${esc(x.id)}" aria-pressed="${show && show.id === x.id}">${esc(x.name)}<small>${x.ids.length}${x.shared ? "" : " · this device"}</small></button>`).join("");
+    const canEdit = show && (!show.shared || SHOWS.admin);
+    $("#shShowBtns").innerHTML = `<button type="button" class="btn soft" data-act="new">＋ New slideshow</button>` +
+      (canEdit ? `<button type="button" class="btn soft" data-act="edit">✎ Change photos</button><button type="button" class="btn soft" data-act="del">Delete</button>` : "");
+    $("#shShowHint").hidden = !SHOWS.admin; $("#shShowHint").textContent = SHOWS.admin ? "You are signed in as an organiser: slideshows you save can be shared with everyone in the album." : "";
+    $("#shSecWrap").hidden = !!show;
+    $("#shOneWrap").hidden = !A.photos.some(p => p.alt); $("#shOne").checked = SS.one;
     $("#shGroups").innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!SS.groups.length}">All</button>` +
       groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${g === "__best" ? "♥ " : ""}${esc(GNAME(g))}</button>`).join("");
     const n = pickDeck().length;
@@ -578,6 +649,14 @@ function openSetup() {
   };
   $("#shGroups").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const g = c.dataset.g;
     SS.groups = !g ? [] : SS.groups.includes(g) ? SS.groups.filter(x => x !== g) : [...SS.groups, g]; paintAll(); };
+  $("#shShows").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; SS.show = c.dataset.s; paintAll(); };
+  $("#shOne").onchange = e => { SS.one = e.target.checked; paintAll(); };
+  $("#shShowBtns").onclick = async e => { const b = e.target.closest("[data-act]"); if (!b) return; const show = curShow();
+    if (b.dataset.act === "new") picker(null, paintAll);
+    else if (b.dataset.act === "edit") picker(show, paintAll);
+    else if (b.dataset.act === "del" && confirmInline(b, `Delete "${show.name}"?`)) {
+      try { if (show.shared) await showsSend({ op: "del", id: show.id }); else { SHOWS.mine = SHOWS.mine.filter(x => x.id !== show.id); saveMine(); } SS.show = ""; paintAll(); }
+      catch (err) { $("#shShowHint").hidden = false; $("#shShowHint").textContent = err.message; } } };
   $("#shSpeed").oninput = e => { SS.speed = +e.target.value; paintAll(); };
   $("#shFx").onclick = e => { const c = e.target.closest(".chip"); if (c) { SS.fx = c.dataset.fx; paintAll(); } };
   $("#shMusic").onchange = e => { const k = e.target.dataset.k; if (!k) return;
@@ -594,6 +673,56 @@ function openSetup() {
   $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
   $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, buildDeck()); };
   paintAll(); $("#sheet").hidden = false; $(".sh-go").focus({ preventScroll: true });
+}
+
+// two taps to delete instead of a pop-up: the first tap asks, the second within 4 s does it
+function confirmInline(b, q) {
+  if (b.dataset.sure) return true;
+  const was = b.textContent; b.dataset.sure = 1; b.textContent = q + " Tap again";
+  setTimeout(() => { delete b.dataset.sure; b.textContent = was; }, 4000);
+  return false;
+}
+// full-screen photo picker: tick the photos for a named slideshow
+function picker(show, done) {
+  const on = new Set(show ? show.ids : A.photos.filter(p => !p.alt).map(p => p.id));
+  const pk = $("#pk"), grid = $("#pkGrid");
+  $("#pkName").value = show ? show.name : "";
+  $("#pkOne").hidden = !A.photos.some(p => p.alt);
+  $("#pkShareWrap").hidden = !SHOWS.admin || (show && !show.shared);
+  $("#pkShare").checked = SHOWS.admin && (!show || !!show.shared);
+  const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
+  const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`; };
+  grid.innerHTML = A.photos.map((p, i) => `<button type="button" class="pk-t${on.has(p.id) ? "" : " off"}" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" aria-label="Photo ${i + 1}">
+    <img loading="lazy" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"><i>✓</i>${p.alt ? "<b>repeat</b>" : ""}</button>`).join("");
+  hydrate(grid);
+  const paint = () => { grid.querySelectorAll(".pk-t").forEach(t => { const y = on.has(t.dataset.id); t.classList.toggle("off", !y); t.setAttribute("aria-pressed", y); }); count(); };
+  grid.onclick = e => { const t = e.target.closest(".pk-t"); if (!t) return; on.has(t.dataset.id) ? on.delete(t.dataset.id) : on.add(t.dataset.id); paint(); };
+  $("#pkAll").onclick = () => { A.photos.forEach(p => on.add(p.id)); paint(); };
+  $("#pkNone").onclick = () => { on.clear(); paint(); };
+  $("#pkOne").onclick = () => { A.photos.forEach(p => { if (p.alt) on.delete(p.id); }); paint(); };
+  $("#pkShare").onchange = where;
+  const close = () => { pk.hidden = true; done && done(); };
+  $("#pkClose").onclick = close;
+  $("#pkSave").onclick = async () => {
+    const name = $("#pkName").value.trim();
+    if (!name) { $("#pkName").focus(); $("#pkName").placeholder = "Please give it a name first"; return; }
+    if (!on.size) { $("#pkWhere").textContent = "Tick at least one photo."; return; }
+    const ids = A.photos.filter(p => on.has(p.id)).map(p => p.id);
+    const btn = $("#pkSave"); btn.disabled = true;
+    try {
+      if (SHOWS.admin && $("#pkShare").checked) {
+        await showsSend({ op: "save", show: { id: show && show.shared ? show.id : undefined, name, ids } });
+        if (show && !show.shared) { SHOWS.mine = SHOWS.mine.filter(x => x.id !== show.id); saveMine(); }
+        SS.show = (SHOWS.shared.find(x => x.name === name && x.ids.length === ids.length) || {}).id || "";
+      } else {
+        const id = show && !show.shared ? show.id : "m" + Math.random().toString(36).slice(2, 10);
+        SHOWS.mine = [...SHOWS.mine.filter(x => x.id !== id), { id, name, ids }]; saveMine(); SS.show = id;
+      }
+      saveSS(); close();
+    } catch (err) { $("#pkWhere").textContent = err.message; }
+    btn.disabled = false;
+  };
+  count(); where(); pk.hidden = false; $("#pkName").focus({ preventScroll: true });
 }
 
 function slideshow(i, list) {

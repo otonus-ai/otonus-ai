@@ -88,6 +88,10 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
       <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
       <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
     </div>
+    <div class="card"><h3>Paste a payments list</h3><p class="muted" style="margin:4px 0 10px">Paste lines like <b>NAME $140</b>. Each name is matched to a guest, or added as a new guest. You check the matches before anything is saved. Guests already marked paid are never changed.</p>
+      <textarea id="payT" rows="5" style="width:100%;font:14px/1.4 Inter,system-ui,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:10px;box-sizing:border-box" placeholder="NAME $140"></textarea>
+      <div class="grid2" style="margin-top:8px"><div><label for="payP">Price per person ($)</label><input id="payP" type="number" min="1" step="1" value="70" inputmode="decimal"></div><div style="align-self:end"><button class="btn sec" id="payC" style="width:100%">Check the list</button></div></div>
+      <div id="payR"></div><p class="msg" id="payM"></p></div>
     <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
     <div class="card" id="glist"></div>
     <a class="btn sec" id="csvG">Download guest list (Excel)</a>
@@ -196,14 +200,14 @@ function rGuests(){const t=gTotals();
     <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
     ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
     ${!g.paid&&g.status==='coming'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent('Hi '+g.name.split(' ')[0]+', a friendly reminder about the Tamils in Railway Christmas party on Saturday, December 12'+(due?' ($'+due+')':'')+'. Thank you!')}">WhatsApp reminder</a>`:''}<button class="btn del">Remove</button></div>`;
-    const set=f=>api('guest',{phone:g.phone,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f)rGuests()}});
+    const set=f=>api('guest',{phone:g.phone,tok:g.tok,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f)rGuests()}});
     d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
     d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
     d.querySelector('.me').onchange=e=>set({method:e.target.value});
     d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
     d.querySelector('.nt').onchange=e=>set({note:e.target.value});
-    d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
-    twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests()}}));
+    d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,tok:g.tok,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
+    twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone,tok:g.tok}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests()}}));
     L.append(d)})}
 $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
@@ -251,7 +255,7 @@ function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>$
   const L=$('dlist');L.innerHTML=list.length?'':'<p class="muted">Nobody matches. Add them on the Guests tab.</p>';
   list.slice(0,60).forEach(g=>{const d=document.createElement('div');d.className='row2';
     d.innerHTML=`<div><div class="nm" style="font:700 16px Montserrat;color:var(--pine)">${esc(g.name)}</div><div class="muted">${esc(g.phone)} ${g.paid?'<span class="tag paid">Paid</span>':'<span class="tag unpaid">Not paid</span>'}</div></div><label class="tick"><input type="checkbox" ${g.arrived?'checked':''}> Arrived</label>`;
-    d.querySelector('input').onchange=e=>{const want=e.target.checked;api('guest',{phone:g.phone,set:{arrived:want}}).then(r=>{if(r.ok){g.arrived=want;rDoor();recheck(()=>{const x=S.guests.find(y=>digits(y.phone)===digits(g.phone));return !x||!!x.arrived===want})}else{e.target.checked=!want;note('Didn\u2019t save. Check your signal and tap again.')}})};L.append(d)})}
+    d.querySelector('input').onchange=e=>{const want=e.target.checked;api('guest',{phone:g.phone,tok:g.tok,set:{arrived:want}}).then(r=>{if(r.ok){g.arrived=want;rDoor();recheck(()=>{const x=S.guests.find(y=>y.tok===g.tok);return !x||!!x.arrived===want})}else{e.target.checked=!want;note('Didn\u2019t save. Check your signal and tap again.')}})};L.append(d)})}
 $('dq').oninput=rDoor;
 
 /* budget */
@@ -267,6 +271,24 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
   const L=$('plist');L.innerHTML=posts.length?'':'<p class="muted">No posts yet.</p>';
   posts.forEach(it=>{const e=document.createElement('div');e.className='post';e.innerHTML=`${it.photo?`<img src="room.php?a=img&id=${it.id}" alt="" loading="lazy">`:'<div style="width:90px;height:90px;border-radius:10px;background:var(--sage);display:grid;place-items:center;color:var(--mut);font-size:13px">Wish</div>'}<div><b>${esc(it.name)}</b><div class="muted">${esc(it.text)}</div></div><button class="btn del">Delete</button>`;
     twoTap(e.querySelector('.del'),'Delete',async()=>{const fd=new FormData();fd.append('org',ORG);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));if(r.ok){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}else note('Couldn\u2019t delete that post. Check your signal and try again.')});L.append(e)})}
+
+/* payments list: match pasted names to guests, show, then save */
+function nk(s){return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}
+function nameScore(a,b){const A=nk(a).split(' ').filter(Boolean),B=nk(b).split(' ').filter(Boolean);if(!A.length||!B.length)return 0;if(A.join(' ')===B.join(' '))return 9;let n=0;for(const x of A)if(B.some(y=>x===y||(x.length>=4&&y.length>=4&&(x.startsWith(y)||y.startsWith(x)))))n++;return n}
+let payRows=[];
+$('payC').onclick=()=>{const price=+$('payP').value||0;payRows=[];
+  for(const line of $('payT').value.split(/\n/)){const m=line.match(/^\s*(.+?)[\s:$-]*\$?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*$/);if(!m)continue;const name=m[1].replace(/[\s$:-]+$/,'').trim();const amount=+m[2].replace(/,/g,'');if(!name||!amount||!/[a-z]/i.test(name))continue;
+    const sc=S.guests.map(g=>({g,s:nameScore(name,g.name)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+    const best=sc[0]&&(sc.length===1||sc[0].s>sc[1].s)?sc[0]:null;
+    payRows.push({name,amount,people:price?Math.max(1,Math.round(amount/price)):1,cands:sc.slice(0,4),pick:best?best.g.tok:'new',sure:!!best&&best.s>=2})}
+  const R=$('payR');if(!payRows.length){R.innerHTML='';$('payM').textContent='No lines with a name and an amount found.';return}
+  const tot=payRows.reduce((s,r)=>s+r.amount,0),ppl=payRows.reduce((s,r)=>s+r.people,0);
+  R.innerHTML=`<p style="margin:12px 0 6px"><b>${payRows.length} payments · $${tot.toLocaleString()} · ${ppl} people</b></p>`+payRows.map((r,i)=>{const chk=r.pick!=='new'&&!r.sure;return `<div style="display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #eee;${chk?'background:#fff6e0;border-radius:8px':''}"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="muted">$${r.amount} · ${r.people} ${r.people>1?'people':'person'}${chk?' · please check this match':''}</div></div><select data-i="${i}" style="max-width:50%">${r.cands.map(c=>`<option value="${c.g.tok}" ${c.g.tok===r.pick?'selected':''}>= ${esc(c.g.name)}${c.g.paid?' (paid)':''}</option>`).join('')}<option value="new" ${r.pick==='new'?'selected':''}>Add as new guest</option><option value="skip">Skip</option></select></div>`}).join('')+`<button class="btn pri" id="payS" style="margin-top:10px">Save these payments</button>`;
+  R.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{payRows[+sel.dataset.i].pick=sel.value});
+  $('payM').textContent='Check the matches (yellow ones especially), then tap Save.';$('payM').className='msg';
+  $('payS').onclick=async()=>{const b=$('payS');b.disabled=true;const rows=payRows.filter(r=>r.pick!=='skip').map(r=>({name:r.name,amount:r.amount,tok:r.pick==='new'?'':r.pick}));
+    const r=await api('pay_import',{price,rows});if(!r.ok){b.disabled=false;$('payM').textContent='Didn’t save. Check your signal and try again.';$('payM').className='msg err';return}
+    $('payR').innerHTML='';$('payT').value='';$('payM').className='msg';$('payM').textContent=`Saved: ${r.updated} guests marked paid, ${r.added} new guests added.`+(r.skipped.length?` Not changed: ${r.skipped.join(', ')}.`:'');load()}};
 
 /* settings */
 $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};

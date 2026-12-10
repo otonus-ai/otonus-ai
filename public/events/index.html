@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celebrations by Otonus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, human, a family function hall on the evening of the event.
+   IDEA: a printed invitation card on a decorated table, under a marigold and mango-leaf thoranam.
+   PICTURE: real-looking thoranam, warm string-light bokeh, the invitation card and a phone with the live room.
+   COLOUR and TYPE: ivory paper, marigold saffron, mango-leaf green, a touch of rose; DM Serif Display + Nunito Sans.
+   LAYOUT: header, hero scene, event cards on paper, how it works, footer. Same flow as the backup version. */
+:root{color-scheme:light;--bg:#fff8ee;--paper:#fffdf8;--ink:#3b2414;--soft:#7a5a44;--mari:#f29a17;--mari2:#ffc94a;--leaf:#2f7a3b;--rose:#d9536f;--line:#efdcc4;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:10px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);margin-right:auto;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.brand b{font:400 24px/1 "DM Serif Display",serif}.brand small{display:block;font:700 11px/1 "Nunito Sans";color:var(--soft);margin-top:3px}
+.btn{white-space:nowrap;border:0;border-radius:999px;padding:11px 20px;min-height:44px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}
+.btn:focus-visible,.tile:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+.pri{background:linear-gradient(180deg,#e2577a,#c23d5e);color:#fff;box-shadow:0 8px 18px -10px #a3243f}
+.pri:hover,.gold:hover{transform:translateY(-1px)}
+.gold{background:linear-gradient(180deg,#ffc94a,#f29a17);color:#3b2000;box-shadow:0 8px 18px -10px #b86a00}
+.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px #e7cfb1 inset}
+.who{display:none;align-items:center;gap:8px;font-weight:700}.who i{width:34px;height:34px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-style:normal}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 75% 40%,#fff3dc 0,#fde6c2 45%,#f7d4a6 100%)}
+.thoranam{position:absolute;left:0;right:0;top:0;width:100%;height:120px;pointer-events:none;z-index:2}
+.bokeh{position:absolute;inset:0;pointer-events:none}
+.bokeh i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,226,150,.95),rgba(255,190,90,.35) 55%,transparent 70%);filter:blur(1.5px)}
+.hgrid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding-top:96px;padding-bottom:34px}
+.hero h1{font-size:clamp(38px,5.6vw,62px);text-wrap:balance;margin-bottom:12px}
+.hero h1 em{font-style:italic;color:var(--rose)}
+.lead{font-size:17.5px;color:#5e4330;max-width:33em;margin:0 0 16px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.85);border-radius:999px;padding:5px 13px 5px 6px;font-weight:700;font-size:14px;box-shadow:0 4px 12px -8px #8a5220}
+.pill img{width:26px;height:26px}
+.stage{position:relative;height:450px}
+.card{position:absolute;left:2%;top:40px;width:230px;height:320px;background:#fffaf0;border-radius:6px;transform:rotate(-7deg);box-shadow:0 2px 0 #e9dcc5,0 28px 40px -22px rgba(80,40,10,.55),0 6px 12px -6px rgba(80,40,10,.3);padding:20px;text-align:center;
+ background-image:linear-gradient(#fffaf0,#fff3df)}
+.card:before{content:"";position:absolute;inset:9px;border:1.5px solid #d4a64a;border-radius:3px;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #e7c87e}
+.card small{display:block;font-size:11px;letter-spacing:.5px;color:#9b7440;margin-top:22px}
+.card h3{font-size:30px;color:#6b2a1c;margin:8px 0 4px}
+.card p{margin:0;font-size:12.5px;color:#7a5a44}
+.card img{width:58px;margin-top:10px}
+.card .q{width:64px;height:64px;margin:12px auto 0;display:block}
+.phone{position:absolute;right:4%;top:6px;width:236px;height:440px;border-radius:40px;background:linear-gradient(135deg,#f4f4f6,#c9cbd1 40%,#eef0f3 60%,#b9bcc4);padding:8px;box-shadow:0 34px 50px -28px rgba(60,30,10,.65),0 4px 10px -4px rgba(60,30,10,.35)}
+.scr{height:100%;border-radius:33px;background:#fffaf3;overflow:hidden;display:flex;flex-direction:column;border:2px solid #1c1c1f}
+.rmh{padding:16px 12px 9px;background:linear-gradient(135deg,#f6b23b,#e4762a);color:#fff}
+.rmh small{display:block;font-size:11px;opacity:.95}.rmh b{font:400 18px/1.1 "DM Serif Display"}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:10px;background:rgba(255,255,255,.25);border-radius:99px;padding:1px 8px;margin-top:4px}
+.live:before{content:"";width:6px;height:6px;border-radius:50%;background:#7dffb0}
+.feed{flex:1;padding:9px;display:flex;flex-direction:column;gap:7px;font-size:11.5px}
+.msg{max-width:86%;background:#fff;border-radius:14px 14px 14px 4px;padding:6px 9px;box-shadow:0 3px 10px -7px #8a5220}
+.msg.me{align-self:flex-end;background:#fdebd0;border-radius:14px 14px 4px 14px}
+.msg u{text-decoration:none;font-weight:800;color:#c23d5e;display:block;font-size:10.5px}
+.snaps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:3px}
+.snap{height:58px;border-radius:9px;display:grid;place-items:center;overflow:hidden;position:relative}
+.snap img{width:40px;height:40px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.s1{background:radial-gradient(circle at 30% 30%,#ffe6a8,#e39a3b 60%,#8d4a1b)}.s2{background:radial-gradient(circle at 60% 40%,#ffd9c4,#d86f5a 60%,#6e2c25)}
+.voice{display:flex;align-items:center;gap:6px}.voice i{width:22px;height:22px;border-radius:50%;background:#c23d5e;display:grid;place-items:center}
+.voice i:after{content:"";border-left:7px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.wave{flex:1;height:16px;background:repeating-linear-gradient(90deg,#d79a8a 0 2px,transparent 2px 5px)}
+.compose{margin:0 9px 11px;background:#fff;border-radius:99px;padding:7px 11px;font-size:11px;color:#a08670;display:flex;justify-content:space-between;box-shadow:0 3px 10px -7px #8a5220}
+.compose b{color:#c23d5e}
+.diya{position:absolute;left:44%;bottom:6px;width:92px;filter:drop-shadow(0 12px 10px rgba(90,40,0,.35))}
+.glow{position:absolute;left:calc(44% + 20px);bottom:58px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,110,.9),transparent 70%);animation:fl 2.6s ease-in-out infinite}
+@keyframes fl{50%{opacity:.65;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none}}
+/* photo hero */
+.hero{background:#fbe9cf}
+.hphoto{position:absolute;inset:0;background:url(img/hero-wide.jpg) 70% 30%/cover no-repeat}
+.hphoto:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,248,238,.97) 0,rgba(255,248,238,.9) 30%,rgba(255,248,238,.35) 52%,rgba(255,248,238,0) 68%)}
+.hgrid{grid-template-columns:minmax(0,560px) 1fr;min-height:min(640px,78vh);padding-top:40px}
+.livebox{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:center}
+.how .phone{color:var(--ink);position:relative;right:auto;top:auto;margin:0 auto}
+@media(max-width:860px){.hphoto{position:relative;height:auto;aspect-ratio:4/5;max-height:72vh;background-image:url(img/hero-phone.jpg);background-position:50% 40%}
+ .hphoto:after{background:linear-gradient(180deg,rgba(255,248,238,0) 70%,#fbe9cf 100%)}
+ .hgrid{min-height:0;padding-top:4px;grid-template-columns:1fr}
+ .livebox{grid-template-columns:1fr}}
+/* events */
+.sic{width:64px;height:64px;border-radius:16px;object-fit:cover;filter:none!important;box-shadow:0 6px 14px -8px rgba(0,0,0,.4)}
+.snap img.sp{width:100%;height:100%;object-fit:cover;filter:none}
+.pill:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mari);margin-left:6px}
+.tile.plus .ph{background:repeating-linear-gradient(45deg,#fff6e8 0 10px,#fdeed6 10px 20px);display:grid;place-items:center;font:400 54px/1 "DM Serif Display";color:#c23d5e}
+.tile.plus .ph:before,.tile.plus .ph:after{display:none}
+.ph.photo{overflow:hidden}.ph.photo:before,.ph.photo:after{display:none}.ph.photo img{width:100%;height:100%;object-fit:cover;filter:none}
+.tile:has(.photo) b{margin-top:0}
+.picked img.pp{width:62px;height:46px;border-radius:10px;object-fit:cover}
+.band{padding:clamp(24px,3.6vw,48px) 0}
+.sh{display:flex;flex-wrap:wrap;align-items:end;gap:10px 18px;margin-bottom:12px}
+.sh h2{font-size:clamp(32px,4vw,46px);margin-right:auto}
+.sh p{margin:4px 0 0;color:var(--soft)}
+.find{position:relative;flex:0 1 330px}
+.find input{width:100%;height:48px;border-radius:999px;border:1.5px solid #e7cfb1;background:#fff;padding:0 18px 0 44px;font-size:16px}
+.find:before{content:"";position:absolute;left:17px;top:15px;width:13px;height:13px;border:2.5px solid #b58a62;border-radius:50%}
+.find:after{content:"";position:absolute;left:31px;top:30px;width:7px;height:2.5px;background:#b58a62;transform:rotate(45deg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;position:sticky;top:62px;z-index:5;background:linear-gradient(var(--bg) 75%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:8px 15px;min-height:40px;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:0 0 0 1.5px #ecd8bd inset}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff8ee;box-shadow:none}
+.grp{margin-top:14px}.grp h3{font-size:26px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;border:0;text-align:center;cursor:pointer;border-radius:var(--r);padding:0 0 12px;overflow:hidden;background:var(--paper);box-shadow:0 1px 2px rgba(90,50,20,.12),0 12px 22px -16px rgba(90,50,20,.55);transition:transform .18s,box-shadow .18s}
+.tile:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 2px 3px rgba(90,50,20,.14),0 20px 30px -16px rgba(90,50,20,.6)}
+.ph{width:100%;aspect-ratio:4/3;display:grid;place-items:center;position:relative;margin-bottom:9px;background:radial-gradient(90% 80% at 50% 35%,var(--c1),var(--c2))}
+.ph:before{content:"";position:absolute;left:22%;right:22%;bottom:14px;height:12px;border-radius:50%;background:radial-gradient(rgba(60,25,5,.38),transparent 70%)}
+.ph:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 22%,rgba(255,240,200,.75) 0 3px,transparent 4px),radial-gradient(circle at 82% 18%,rgba(255,240,200,.6) 0 5px,transparent 7px),radial-gradient(circle at 70% 75%,rgba(255,240,200,.4) 0 4px,transparent 6px);filter:blur(1px)}
+.ph img{width:72px;height:72px;position:relative;z-index:1;filter:drop-shadow(0 6px 5px rgba(60,25,5,.3))}
+.tile b{display:block;font:700 15.5px/1.2 "Nunito Sans";padding:0 8px;text-wrap:balance}
+.tile .tag{position:absolute;top:8px;left:8px;z-index:2;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);color:#a3243f;border-radius:99px;padding:1px 8px}
+.none{display:none;padding:26px;text-align:center;color:var(--soft);background:#fff;border-radius:var(--r)}
+.note{font-size:14px;color:var(--soft);margin:16px 0 0}
+.how{background:linear-gradient(135deg,#2f6e3a,#3f8a47);color:#fffaf0;border-radius:28px;padding:clamp(22px,3.4vw,40px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;box-shadow:0 30px 50px -36px #1d4a24;position:relative;overflow:hidden}
+.how h2{grid-column:1/-1;font-size:clamp(30px,3.6vw,40px)}
+.step{background:rgba(255,250,240,.1);border-radius:20px;padding:16px;border:1px solid rgba(255,250,240,.25)}
+.step img{width:56px;height:56px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.step h3{font-size:23px;margin:6px 0 4px}.step p{margin:0;font-size:15.5px;opacity:.95}
+footer{padding:26px 0 34px;color:var(--soft);font-size:14.5px}
+.fr{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}.fr b{color:var(--ink)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(50,25,10,.4);display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:#fffaf3;border-radius:28px 28px 0 0;padding:20px 20px 24px;box-shadow:0 -20px 50px -20px #5a2a0a;animation:up .22s ease-out}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:28px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.sx{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sx h3{font-size:28px;margin-right:auto}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#f6e6d0;font-size:22px;cursor:pointer}
+.fld{display:block;margin:0 0 12px;font-weight:700;font-size:15px}
+.fld input{display:block;width:100%;margin-top:5px;height:50px;border-radius:14px;border:1.5px solid #e7cfb1;background:#fff;padding:0 14px;font-size:16px;font-weight:400}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{width:100%}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:12px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px #e7cfb1 inset}
+.g{width:20px;height:20px}
+.why{background:#fff;border-radius:16px;padding:10px 13px;font-size:14px;color:var(--soft);margin-top:12px;box-shadow:0 0 0 1px #f0dfc8 inset}
+.code{display:flex;gap:8px;justify-content:space-between;margin:6px 0 14px}
+.code input{width:100%;height:56px;text-align:center;font-size:24px;font-weight:700;border-radius:14px;border:1.5px solid #e7cfb1;background:#fff}
+.picked{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:9px 12px;margin-bottom:12px;box-shadow:0 0 0 1px #f0dfc8 inset}
+.picked img{width:46px;height:46px}.picked b{display:block;font:400 20px/1.1 "DM Serif Display"}.picked span{font-size:13.5px;color:var(--soft)}
+.picked button{margin-left:auto;border:0;background:none;color:#c23d5e;font-weight:700;cursor:pointer;min-height:44px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0 14px}
+.seg label{background:#fff;border-radius:14px;padding:10px;box-shadow:0 0 0 1.5px #e7cfb1 inset;cursor:pointer;font-size:14px;font-weight:600}
+.seg input{accent-color:#c23d5e;margin-right:6px}
+.seg label:has(input:checked){box-shadow:0 0 0 2px #c23d5e inset;background:#fff3f5}
+.done{text-align:center}.done img.big{width:84px;height:84px}
+.done h3{font-size:30px;margin:4px 0}
+.pass{background:#fff;border-radius:22px;padding:14px;margin:12px auto;max-width:260px;box-shadow:0 14px 30px -18px #5a2a0a}
+.pass svg{width:180px;display:block;margin:0 auto}
+.link{font-weight:700;color:#c23d5e;word-break:break-all}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14.5px;z-index:60;display:none}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr;padding-top:0;margin-top:-28px}.stage{height:440px;max-width:430px;margin:0 auto;width:100%}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.ph img{width:56px;height:56px}.tile b{font-size:14px}.tile .tag{display:none}.how{grid-template-columns:1fr}.card{width:180px;height:262px;left:0;padding:14px}.card h3{font-size:24px}.card small{margin-top:14px}.phone{width:210px;height:400px;right:0}.diya{left:30%;width:76px}.glow{left:calc(30% + 16px);bottom:48px}#whoN{display:none}.hd .btn{padding:10px 14px}.thoranam{height:90px}.brand b{font-size:21px}}
+</style></head><body>
+<header><div class="wrap hd">
+  <a class="brand" href="#top"><span><b>Celebrations</b><small>by Otonus</small></span></a>
+  <button class="btn ghost" id="hdIn" type="button">Sign in</button>
+  <div class="who" id="who"><i id="whoI">S</i><span id="whoN"></span></div>
+  <button class="btn pri" id="hdNew" type="button">Create</button>
+</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="mgG" cx="45%" cy="40%"><stop offset="0" stop-color="#ffe07a"/><stop offset=".45" stop-color="#ffab1f"/><stop offset=".85" stop-color="#e86f0c"/><stop offset="1" stop-color="#b4500a"/></radialGradient>
+  <linearGradient id="lfG" x1="0" x2="1"><stop offset="0" stop-color="#2e6b2a"/><stop offset=".5" stop-color="#5aa43c"/><stop offset="1" stop-color="#2a5f27"/></linearGradient>
+  <filter id="ruf" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <g id="mg"><g filter="url(#ruf)"><circle r="16" fill="url(#mgG)"/><circle r="12" fill="none" stroke="#d9620a" stroke-width="1.6" stroke-dasharray="2 2.4" opacity=".7"/><circle r="7.5" fill="none" stroke="#c9580a" stroke-width="1.4" stroke-dasharray="1.6 2" opacity=".75"/></g><circle r="3" fill="#b8540c" opacity=".7"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff3b0" opacity=".45"/></g>
+  <g id="lf"><path d="M0 0C11 10 13 38 0 60C-13 38-11 10 0 0Z" fill="url(#lfG)"/><path d="M0 4V56" stroke="#a9d98a" stroke-width="1.2" opacity=".7"/></g>
+</defs></svg>
+<main id="top">
+<section class="hero">
+  <div class="hphoto" role="img" aria-label="A Tamil family celebrating together in a decorated hall"></div>
+  <div class="wrap hgrid">
+  <div><h1>Every celebration, <em>one simple link.</em></h1>
+    <p class="lead">Create your event in a minute. Guests scan one QR code, type their name, and share photos, short videos and wishes together in one live room. Everything is kept safe as a keepsake afterwards.</p>
+    <div class="cta"><button class="btn gold" id="heroNew" type="button">Create your event</button><button class="btn ghost" id="heroIn" type="button">Sign in</button></div>
+    <div class="pills" id="pills"></div>
+  </div>
+  </div>
+</div></section>
+
+<section class="band" id="events"><div class="wrap">
+  <div class="sh"><div><h2>What are you celebrating?</h2><p>Tap an event to start. Family and community events first, then everything else.</p></div>
+    <label class="find"><span hidden>Search events</span><input id="q" type="search" aria-label="Search events" autocomplete="off"></label></div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Event categories"></div>
+  <div id="groups"></div>
+  <div class="none" id="none">No event by that name yet. Tap “Something else” to create it your own way.</div>
+  <p class="note">Draft list of event types for you to correct: add, remove or rename anything.</p>
+</div></section>
+
+<section class="band"><div class="wrap"><div class="how" style="display:block">
+  <h2 style="margin-bottom:14px">Simple for everyone</h2>
+  <div class="livebox"><div style="display:grid;gap:14px"><div class="step"><img class="sic" src="img/icon-create.jpg" alt=""><h3>1. Create</h3><p>Pick the event, add the name, date and place. Sign in with your phone number when you publish.</p></div>
+  <div class="step"><img class="sic" src="img/icon-share-qr.jpg" alt=""><h3>2. Share one QR</h3><p>One link and one QR code for WhatsApp, the invitation card and the hall door. Guests type only their name.</p></div>
+  <div class="step"><img class="sic" src="img/icon-live-room.jpg" alt=""><h3>3. One live room</h3><p>Snaps, short videos, voice and written wishes flow in like a chat, and you keep them all after the day.</p></div></div>
+  <div aria-hidden="true"><div class="phone"><div class="scr">
+      <div class="rmh"><small>Live room</small><b>Anika's Coming of Age</b><br><span class="live">82 guests here</span></div>
+      <div class="feed">
+        <div class="msg"><u>Priya</u>Our first snaps from the stage!<div class="snaps"><div class="snap"><img class="sp" src="img/puberty-ceremony.jpg" alt=""></div><div class="snap"><img class="sp" src="img/cat-birthdays.jpg" alt=""></div></div></div>
+        <div class="msg"><u>Kumar uncle</u><div class="voice"><i></i><div class="wave"></div><small>0:24</small></div></div>
+        <div class="msg me"><u>You</u>Congratulations Anika! Have a beautiful day 💛</div>
+      </div>
+      <div class="compose">Say something, add a snap<b>Send</b></div>
+    </div></div></div></div>
+</div></div></section>
+</main>
+<footer><div class="wrap fr"><b>Celebrations by Otonus</b><span>Made in Toronto by Otonus.ai</span><span>info@otonus.ai</span><span>437-535-3926</span></div></footer>
+<div class="scrim" id="sIn" role="dialog" aria-modal="true" aria-labelledby="tIn"><div class="sheet">
+  <div class="sx"><h3 id="tIn">Sign in</h3><button class="x" data-close type="button" aria-label="Close">×</button></div>
+  <div id="inA">
+    <label class="fld">Mobile number<input id="ph" type="tel" inputmode="tel" autocomplete="tel"></label>
+    <button class="btn pri full" id="sendCode" type="button">Text me a code</button>
+    <div class="or">or</div>
+    <button class="btn gbtn full" id="gIn" type="button"><svg class="g" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+    <p class="why">No password to remember. Like WhatsApp and Partiful, we text you a one-time code. Guests never need to sign in.</p>
+  </div>
+  <div id="inB" hidden>
+    <p style="margin:0 0 6px">Enter the 6-digit code we sent to <b id="phShow"></b>.</p>
+    <div class="code" id="code"></div>
+    <button class="btn pri full" id="verify" type="button">Sign in</button>
+    <p class="why">Preview only: any 6 digits work. No text message is sent.</p>
+  </div>
+</div></div>
+
+<div class="scrim" id="sNew" role="dialog" aria-modal="true" aria-labelledby="tNew"><div class="sheet">
+  <div class="sx"><h3 id="tNew">Create your event</h3><button class="x" data-close type="button" aria-label="Close">×</button></div>
+  <form id="fNew">
+    <div class="picked"><img id="pkI" alt=""><div><b id="pkN"></b><span id="pkT"></span></div><button type="button" id="change">Change</button></div>
+    <label class="fld">Event name<input id="eN" required autocomplete="off"></label>
+    <div class="row2"><label class="fld">Date<input id="eD" type="date" required></label><label class="fld">Start time<input id="eT" type="time" value="18:00"></label></div>
+    <label class="fld">Venue or address (optional)<input id="eV" autocomplete="off"></label>
+    <div class="fld" style="margin:0">Who can join?</div>
+    <div class="seg"><label><input type="radio" name="acc" value="open" checked>Anyone with the QR</label><label><input type="radio" name="acc" value="approve">Only guests I approve</label></div>
+    <button class="btn gold full" type="submit">Publish my event</button>
+  </form>
+  <div class="done" id="done" hidden>
+    <img class="big sic" src="img/icon-share-qr.jpg" alt="">
+    <h3>Your event is ready!</h3>
+    <p style="margin:0;color:var(--soft)" id="dnT"></p>
+    <div class="pass"><svg viewBox="0 0 29 29" id="qrDone" shape-rendering="crispEdges"></svg><p class="link" id="dnL"></p></div>
+    <div class="acts"><a class="btn pri" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn ghost" id="copy" type="button">Copy link</button></div>
+    <p class="why">Preview: the link and QR are samples. Next step is the live room behind them.</p>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const I={};
+const CAT=[
+ ["pop","Popular",""],["kids","Baby & kids","குழந்தைகள்"],["age","Coming of age","பருவ விழாக்கள்"],["wed","Weddings","திருமணம்"],
+ ["bday","Birthdays & milestones","பிறந்தநாள்"],["home","Home & family","குடும்பம்"],["fest","Festivals & faith","பண்டிகைகள்"],
+ ["mem","Remembrance","நினைவேந்தல்"],["com","Community & sports","சமூகம்"],["work","Work & business","வணிகம்"]];
+const C={kids:["#ffe9ef","#f6b9c6"],age:["#fff2d6","#f4c77a"],wed:["#ffe7da","#f0a98a"],bday:["#fff0db","#f2bd7c"],home:["#eef6e6","#b9d8a2"],fest:["#fff1cf","#f0b54a"],mem:["#f3efe8","#cdbfae"],com:["#e8f4ea","#9fcca8"],work:["#eef1f6","#bcc6d6"],x:["#fff5e6","#f3cf95"]};
+// [icon, English, Tamil, category, popular]
+const E=[
+ ["blossom","Puberty ceremony","சாமத்திய வீடு · மஞ்சள் நீராட்டு விழா","age",1],
+ ["wedding","Wedding","திருமணம்","wed",1],
+ ["ring","Engagement","நிச்சயதார்த்தம்","wed",1],
+ ["clink","Wedding reception","திருமண வரவேற்பு","wed",1],
+ ["pregnant","Baby shower","வளைகாப்பு · சீமந்தம்","kids",1],
+ ["house","Housewarming","புதுமனை புகுவிழா","home",1],
+ ["cake","Birthday","பிறந்தநாள்","bday",1],
+ ["bell","60th birthday","மணிவிழா · சஷ்டியப்த பூர்த்தி","bday",1],
+ ["dancer","Arangetram","அரங்கேற்றம்","age",1],
+ ["family","Family get-together","குடும்ப ஒன்றுகூடல்","home",1],
+ ["baby","Naming ceremony","பெயர் சூட்டு விழா","kids"],
+ ["rice","First rice feeding","அன்னப்பிராசனம்","kids"],
+ ["ear","Ear piercing","காது குத்து","kids"],
+ ["barber","First haircut","முடி இறக்குதல்","kids"],
+ ["cupcake","First birthday","முதல் பிறந்தநாள்","kids"],
+ ["writing","First letters (Vidyarambam)","ஏடு தொடக்கம்","kids"],
+ ["balloon","Kids' birthday party","குழந்தைகள் பிறந்தநாள்","kids"],
+ ["thread","Sacred thread ceremony","பூணூல் கல்யாணம்","age"],
+ ["grad","Graduation","பட்டமளிப்பு விழா","age"],
+ ["hand","Mehndi night","மெஹந்தி","wed"],
+ ["hibiscus","Nalangu","நலங்கு","wed"],
+ ["bride","Bridal shower","மணப்பெண் விருந்து","wed"],
+ ["couple","Wedding anniversary","திருமண நாள்","wed"],
+ ["medal","Silver or golden wedding","வெள்ளி விழா · பொன் விழா","wed"],
+ ["popper","Surprise party","திடீர் கொண்டாட்டம்","bday"],
+ ["star","50th birthday","50வது பிறந்தநாள்","bday"],
+ ["crown","70th birthday","பீமரத சாந்தி","bday"],
+ ["moon","80th birthday","சதாபிஷேகம்","bday"],
+ ["beach","Retirement","பணி ஓய்வு விழா","home"],
+ ["plane","Farewell or welcome home","வழியனுப்பு · வரவேற்பு","home"],
+ ["pray","Pooja at home","வீட்டுப் பூஜை","home"],
+ ["rice2","Thai Pongal","தைப்பொங்கல்","fest",1],
+ ["sunrise","Tamil New Year","தமிழ்ப் புத்தாண்டு","fest"],
+ ["diya","Deepavali","தீபாவளி","fest",1],
+ ["dolls","Navarathri","நவராத்திரி","fest"],
+ ["temple","Temple festival","தேர்த் திருவிழா","fest"],
+ ["candle","Karthigai Deepam","கார்த்திகை தீபம்","fest"],
+ ["tree","Christmas party","கிறிஸ்துமஸ்","fest",1],
+ ["fireworks","New Year's Eve","புத்தாண்டுக் கொண்டாட்டம்","fest"],
+ ["crescent","Eid celebration","பெருநாள்","fest"],
+ ["leaf","Tamil Heritage Month","தமிழ் மரபுத் திங்கள்","fest"],
+ ["dove","Memorial","நினைவேந்தல்","mem"],
+ ["white","31st day remembrance","அந்தியேட்டி","mem"],
+ ["lotus","Death anniversary","திவசம்","mem"],
+ ["bouquet","Celebration of life","வாழ்க்கைக் கொண்டாட்டம்","mem"],
+ ["handshake","Association event","ஊர் ஒன்றியம் · சங்கம்","com",1],
+ ["school","Old students' association","பழைய மாணவர் சங்கம்","com"],
+ ["books","Tamil school annual day","தமிழ்ப் பள்ளி ஆண்டு விழா","com"],
+ ["masks","Cultural show","கலை விழா","com"],
+ ["musical","Music concert","இசை நிகழ்ச்சி","com"],
+ ["heart","Fundraiser","நிதி சேகரிப்பு","com"],
+ ["cricket","Cricket tournament","கிரிக்கெட் போட்டி","com"],
+ ["bowling","Bowling league","பந்துருட்டு","com"],
+ ["volley","Volleyball tournament","கைப்பந்துப் போட்டி","com"],
+ ["trophy","Sports day","விளையாட்டுப் போட்டி","com"],
+ ["basket","Summer picnic","கோடைகால ஒன்றுகூடல்","com"],
+ ["tent","Camping trip","முகாம்","com"],
+ ["book","Book launch","நூல் வெளியீடு","com"],
+ ["clipboard","General meeting","பொதுக்கூட்டம்","com"],
+ ["briefcase","Corporate event","நிறுவன நிகழ்வு","work"],
+ ["partyface","Office party","அலுவலக விருந்து","work"],
+ ["ribbon","Grand opening","திறப்பு விழா","work"],
+ ["rocket","Product launch","அறிமுக விழா","work"],
+ ["mic","Seminar or conference","கருத்தரங்கு","work"],
+ ["tools","Workshop","பயிற்சிப் பட்டறை","work"],
+ ["speech","Networking meetup","சந்திப்பு","work"],
+ ["sparkles","Something else","உங்கள் விருப்பம்","x"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#pills").innerHTML=[["qr","One QR code"],["writing","Name only"],["speech","One live room"]].map(p=>`<span class="pill">${p[1]}</span>`).join("");
+let cat="pop",q="";
+$("#chips").innerHTML=[["all","All events"],...CAT].map(c=>`<button class="chip" type="button" data-c="${c[0]}" aria-pressed="${c[0]==cat}">${c[1]}</button>`).join("");
+const P={"Puberty ceremony":"puberty-ceremony","Wedding":"wedding","Engagement":"engagement","Wedding reception":"wedding-reception","Baby shower":"baby-shower","Housewarming":"housewarming","Birthday":"birthday","60th birthday":"60th-birthday","Arangetram":"arangetram","Family get-together":"family-get-together","Thai Pongal":"thai-pongal","Deepavali":"deepavali","Christmas party":"christmas-party","Association event":"association-event"};
+const CP={kids:"cat-baby-kids",age:"cat-coming-of-age",wed:"cat-weddings",bday:"cat-birthdays",home:"cat-home-family",fest:"cat-festivals",mem:"cat-remembrance",com:"cat-community-sports",work:"cat-work-business"};
+const POS=["50% 45%","15% 35%","85% 35%","30% 75%","70% 75%","50% 20%","10% 70%","90% 70%"];
+const photo=e=>P[e[1]]||CP[e[3]];
+const tile=(e,i)=>{const f=photo(e),own=!!P[e[1]];if(!f)return `<button class="tile plus" type="button" data-e="${i}"><div class="ph">+</div><b>${esc(e[1])}</b></button>`;return `<button class="tile" type="button" data-e="${i}">${e[4]&&cat!="pop"?'<span class="tag">Popular</span>':""}<div class="ph photo"><img src="img/${f}.jpg" alt="" loading="lazy" ${own?"":`style="transform:scale(1.75);transform-origin:${POS[i%POS.length]}"`}></div><b>${esc(e[1])}</b></button>`};
+function draw(){
+  const t=q.trim().toLowerCase(),idx=E.map((e,i)=>[e,i]);
+  let html="";
+  if(t){const m=idx.filter(([e])=>e[1].toLowerCase().includes(t));html=m.length?`<div class="grid">${m.map(([e,i])=>tile(e,i)).join("")}</div>`:"";$("#none").style.display=m.length?"none":"block"}
+  else{$("#none").style.display="none";
+    const cats=cat=="all"?CAT.slice(1):CAT.filter(c=>c[0]==cat);
+    const x=E.length-1;
+    html=cats.map((c,k)=>{const m=idx.filter(([e])=>c[0]=="pop"?e[4]:e[3]==c[0]);if(k==cats.length-1)m.push([E[x],x]);return `<div class="grp">${cat=="all"?`<h3>${c[1]}</h3>`:""}<div class="grid">${m.map(([e,i])=>tile(e,i)).join("")}</div></div>`}).join("")}
+  $("#groups").innerHTML=html}
+draw();
+$("#chips").addEventListener("click",ev=>{const b=ev.target.closest(".chip");if(!b)return;cat=b.dataset.c;q="";$("#q").value="";document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));draw()});
+$("#q").addEventListener("input",ev=>{q=ev.target.value;draw()});
+// QR-like pattern (sample)
+function qr(svg,seed){let s=seed,r=()=>(s=(s*9301+49297)%233280)/233280,o="";
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#0c2550"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1f63f0"/>`;
+  for(let y=0;y<29;y++)for(let x=0;x<29;x++){if((x<8&&y<8)||(x>20&&y<8)||(x<8&&y>20))continue;if(r()>.52)o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#0c2550"/>`}
+  svg.innerHTML=`<rect width="29" height="29" fill="#fff"/>`+o+fin(0,0)+fin(22,0)+fin(0,22)}
+
+// sheets
+let user=null,pick=0,pending=false;
+try{user=JSON.parse(localStorage.getItem("oe_user")||"null")}catch(e){}
+const open=id=>{$(id).classList.add("on");document.body.style.overflow="hidden"};
+const close=()=>{document.querySelectorAll(".scrim").forEach(s=>s.classList.remove("on"));document.body.style.overflow=""};
+document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",ev=>{if(ev.target===s||ev.target.closest("[data-close]"))close()}));
+addEventListener("keydown",ev=>{if(ev.key=="Escape")close()});
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2200)};
+function who(){const on=!!user;$("#hdIn").style.display=on?"none":"";$("#heroIn").style.display=on?"none":"";$("#who").style.display=on?"flex":"none";if(on){$("#whoN").textContent=user.n;$("#whoI").textContent=user.n.slice(-2)}}
+who();
+function signIn(){location.href="app.html";return;$("#inA").hidden=false;$("#inB").hidden=true;open("#sIn")}
+$("#hdIn").onclick=$("#heroIn").onclick=()=>{pending=false;signIn()};
+$("#code").innerHTML=Array.from({length:6},(_,i)=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}">`).join("");
+const digits=[...document.querySelectorAll("#code input")];
+digits.forEach((d,i)=>{d.addEventListener("input",()=>{d.value=d.value.replace(/\D/g,"");if(d.value&&digits[i+1])digits[i+1].focus()});d.addEventListener("keydown",ev=>{if(ev.key=="Backspace"&&!d.value&&digits[i-1])digits[i-1].focus()})});
+$("#sendCode").onclick=()=>{const p=$("#ph").value.replace(/[^\d+]/g,"");if(p.replace(/\D/g,"").length<10){toast("Please enter your full mobile number");return}
+  $("#phShow").textContent=$("#ph").value;$("#inA").hidden=true;$("#inB").hidden=false;digits.forEach(d=>d.value="");digits[0].focus()};
+function finish(n){user={n};try{localStorage.setItem("oe_user",JSON.stringify(user))}catch(e){}who();close();toast("You're signed in");if(pending){pending=false;publish()}}
+$("#verify").onclick=()=>{if(digits.map(d=>d.value).join("").length<6){toast("Enter all 6 digits");return}finish($("#ph").value.trim())};
+$("#gIn").onclick=()=>finish("Google account");
+// create
+function startNew(i){location.href="app.html?type="+encodeURIComponent(E[i][1]);return;pick=i;const e=E[i];const f=photo(e);$("#pkI").src=f?`img/${f}.jpg`:"img/icon-create.jpg";$("#pkI").className="pp";$("#pkN").textContent=e[1];$("#pkT").textContent="";$("#fNew").hidden=false;$("#done").hidden=true;
+  if(!$("#eD").value){const d=new Date();d.setDate(d.getDate()+21);$("#eD").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+  open("#sNew");setTimeout(()=>$("#eN").focus(),250)}
+$("#groups").addEventListener("click",ev=>{const t=ev.target.closest(".tile");if(t)startNew(+t.dataset.e)});
+$("#hdNew").onclick=$("#heroNew").onclick=()=>{close();location.hash="events";toast("Pick what you are celebrating")};
+$("#change").onclick=()=>{close();location.hash="events"};
+$("#fNew").addEventListener("submit",ev=>{ev.preventDefault();if(!user){pending=true;close();signIn();toast("Sign in to publish. Your event is kept.");return}publish()});
+function publish(){const n=$("#eN").value.trim()||E[pick][1],slug=n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,28)||"event";
+  const url=`https://otonus.ai/e/${slug}`;const d=new Date($("#eD").value+"T"+($("#eT").value||"18:00"));
+  $("#dnT").textContent=`${n} · ${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;
+  $("#dnL").textContent=url.replace("https://","");qr($("#qrDone"),n.length*37+11);
+  $("#wa").href="https://wa.me/?text="+encodeURIComponent(`You're invited to ${n}! Join here: ${url}`);
+  $("#fNew").hidden=true;$("#done").hidden=false;open("#sNew")}
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText("https://"+$("#dnL").textContent);toast("Link copied")}catch(e){toast("Copy not allowed here")}};
+}
+
+</script>
+</body></html>

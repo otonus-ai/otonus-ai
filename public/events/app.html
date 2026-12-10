@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My events · Otonus Events</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header><div class="hd"><a class="brand" href="./"><b>Celebrations</b><small>by Otonus</small></a><a id="who" href="#profile" class="av" hidden aria-label="My profile"></a></div></header>
+<main id="app"><p class="muted">Loading…</p></main>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const TYPES=["Puberty ceremony", "Wedding", "Engagement", "Wedding reception", "Baby shower", "Housewarming", "Birthday", "60th birthday", "Arangetram", "Family get-together", "Naming ceremony", "First rice feeding", "Ear piercing", "First haircut", "First birthday", "First letters (Vidyarambam)", "Kids' birthday party", "Sacred thread ceremony", "Graduation", "Mehndi night", "Nalangu", "Bridal shower", "Wedding anniversary", "Silver or golden wedding", "Surprise party", "50th birthday", "70th birthday", "80th birthday", "Retirement", "Farewell or welcome home", "Pooja at home", "Thai Pongal", "Tamil New Year", "Deepavali", "Navarathri", "Temple festival", "Karthigai Deepam", "Christmas party", "New Year's Eve", "Eid celebration", "Tamil Heritage Month", "Memorial", "31st day remembrance", "Death anniversary", "Celebration of life", "Association event", "Old students' association", "Tamil school annual day", "Cultural show", "Music concert", "Fundraiser", "Cricket tournament", "Bowling league", "Volleyball tournament", "Sports day", "Summer picnic", "Camping trip", "Book launch", "General meeting", "Corporate event", "Office party", "Grand opening", "Product launch", "Seminar or conference", "Workshop", "Networking meetup", "Something else"];
+const API="api.php";
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",2600)};
+async function call(a,body,q=""){const r=await fetch(`${API}?a=${a}${q}`,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin"});let j={};try{j=await r.json()}catch(e){}return j}
+const ERR={email:"Please check the email address.",phone:"Please enter your full mobile number.",code:"That code is not right or has expired. Try again.",slow:"Too many tries. Please wait a few minutes.",mail:"The code email could not be sent. Try again in a minute.",sms:"The text message could not be sent. Try again, or use another way.",google:"Google sign-in did not work. Try again.",link:"That admin link did not work.",title:"Please give the event a name.",date:"Please pick the date.",who:"Enter a mobile number or an email address.",signin:"Please sign in again.",storage:"The server could not save. Try again.",taken:"That is already used by another account. Sign in with it instead.",photo:"That picture could not be used. Try another photo.",off:"Phone codes are not switched on yet.",owner:"Only the owner can do that.",bad_google_client_id:"That Google Client ID does not look right. It ends with .apps.googleusercontent.com",bad_twilio_sid:"The Account SID starts with AC and has 34 characters.",bad_twilio_token:"The Auth Token has 32 letters and numbers.",bad_twilio_verify_sid:"The Verify Service SID starts with VA and has 34 characters."};
+const err=j=>ERR[j.error]||"Something went wrong. Please try again.";
+const longDate=(d,t)=>{if(!d)return"";const x=new Date(d+"T"+(t||"12:00"));return x.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"})+(t?", "+x.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"")};
+const cal=d=>{const x=new Date(d+"T12:00");return `<div class="cal"><span>${x.toLocaleDateString(undefined,{month:"short"}).toUpperCase()}</span><b>${x.getDate()}</b></div>`};
+let me=null,methods={};
+
+// ---------- sign in ----------
+function signin(step){
+  const g=methods.google, p=methods.phone;
+  app.innerHTML=`<h1 class="title">Sign in to create and manage your events</h1>
+  <div class="card">
+   ${p?`<div id="pA"><label class="fld">Mobile number<input id="ph" type="tel" inputmode="tel" autocomplete="tel"></label><button class="btn pri full" id="pGo" type="button">Text me a code</button></div>
+   <div id="pB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we texted to <b id="phS"></b>.</p><div class="code" id="pC"></div><button class="btn pri full" id="pV" type="button">Sign in</button></div><div class="or">or</div>`:""}
+   ${g?`<div id="gbtn" style="display:flex;justify-content:center"></div><div class="or">or</div>`:""}
+   <div id="eA"><label class="fld">Email address<input id="em" type="email" inputmode="email" autocomplete="email"></label><button class="btn ${p||g?"ghost":"pri"} full" id="eGo" type="button">Email me a code</button></div>
+   <div id="eB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we emailed to <b id="emS"></b>. Check Spam if it is not there.</p><div class="code" id="eC"></div><button class="btn pri full" id="eV" type="button">Sign in</button></div>
+   <p class="err" id="err"></p>
+   <p class="why">No password to remember. Guests never sign in; they only type their name.${!p||!g?" Phone and Google sign-in switch on as soon as they are set up.":""}</p>
+  </div>`;
+  const boxes=id=>{const c=$(id);c.innerHTML=`<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code">`;const x=c.querySelector("input");x.addEventListener("input",()=>{x.value=x.value.replace(/\D/g,"").slice(0,6)});return()=>x.value};
+  const say=m=>$("#err").textContent=m||"";
+  const eCode=boxes("#eC");
+  $("#eGo").onclick=async()=>{say();const email=$("#em").value.trim();if(!email){say(ERR.email);return}$("#eGo").disabled=true;const j=await call("email_start",{email});$("#eGo").disabled=false;if(!j.ok){say(err(j));return}$("#emS").textContent=email;$("#eA").hidden=true;$("#eB").hidden=false;$("#eC input").focus()};
+  $("#eV").onclick=async()=>{say();const j=await call("email_verify",{email:$("#em").value.trim(),code:eCode()});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()};
+  if(p){const pCode=boxes("#pC");
+    $("#pGo").onclick=async()=>{say();const phone=$("#ph").value.trim();$("#pGo").disabled=true;const j=await call("phone_start",{phone});$("#pGo").disabled=false;if(!j.ok){say(err(j));return}$("#phS").textContent=phone;$("#pA").hidden=true;$("#pB").hidden=false;$("#pC input").focus()};
+    $("#pV").onclick=async()=>{say();const j=await call("phone_verify",{phone:$("#ph").value.trim(),code:pCode()});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()}}
+  if(g){const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=()=>{google.accounts.id.initialize({client_id:methods.google_client_id,callback:async r=>{const j=await call("google",{credential:r.credential});if(!j.ok){say(err(j));return}location.hash=location.hash||"events";boot()}});google.accounts.id.renderButton($("#gbtn"),{theme:"outline",size:"large",shape:"pill",text:"continue_with",width:300})};document.head.appendChild(s)}
+}
+function askName(){
+  app.innerHTML=`<h1 class="title">Welcome! What should we call you?</h1><div class="card"><label class="fld">Your name<input id="nm" autocomplete="name"></label><button class="btn pri full" id="go" type="button">Continue</button><p class="err" id="err"></p></div>`;
+  $("#go").onclick=async()=>{const name=$("#nm").value.trim();if(!name){$("#err").textContent="Please type your name.";return}const j=await call("name",{name});if(!j.ok){$("#err").textContent=err(j);return}await load();header();route()};
+}
+// ---------- my events ----------
+function list(){
+  const ev=me.events||[],old=me.earlier||[];
+  app.innerHTML=`<h1 class="title">${me.user.role=="owner"?"All events":"My events"}</h1>
+  <button class="btn gold full" id="new" type="button" style="margin-bottom:14px">Create an event</button>
+  ${ev.length?ev.map(e=>`<div class="card"><div class="ev">${cal(e.date)}<div><h3>${esc(e.title)}${e.mine?"":`<span class="pill">${me.user.role=="owner"&&e.by_name?esc("By "+e.by_name):"Co-organiser"}</span>`}</h3><p>${esc(e.type)} · ${esc(longDate(e.date,e.time))}${e.venue?" · "+esc(e.venue):""}</p><p>${e.guests} ${e.guests==1?"guest":"guests"} joined</p></div></div>
+    <div class="acts"><a class="btn pri sm" href="#manage-${e.id}">Manage</a><a class="btn ghost sm" href="e.php?s=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Open guest page</a></div></div>`).join("")
+   :`<div class="card"><p style="margin:0">No events yet. Tap <b>Create an event</b> to make your first one. It takes a minute.</p></div>`}
+  ${old.length?`<h2 style="font-size:26px;margin:22px 0 10px">Earlier events</h2>${old.map(o=>`<div class="card"><div class="ev">${cal(o.date)}<div><h3>${esc(o.title)}</h3><p>${esc(o.note)}</p></div></div><div class="acts"><a class="btn ghost sm" href="${esc(o.url)}" target="_blank" rel="noopener">Open page</a></div></div>`).join("")}`:""}`;
+  $("#new").onclick=()=>location.hash="new";
+}
+function create(pre){
+  const d=new Date();d.setDate(d.getDate()+21);const dd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  app.innerHTML=`<h1 class="title">Create your event</h1><form class="card" id="f">
+   <label class="fld">What are you celebrating?<select id="ty">${TYPES.map(t=>`<option${t==pre?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+   <label class="fld">Event name<input id="ti" required maxlength="90" autocomplete="off"></label>
+   <div class="row2"><label class="fld">Date<input id="da" type="date" required value="${dd}"></label><label class="fld">Start time<input id="tm" type="time" value="18:00"></label></div>
+   <label class="fld">Venue or address (optional)<input id="ve" maxlength="160" autocomplete="off"></label>
+   <div class="fld" style="margin:0">Who can join?</div>
+   <div class="seg"><label><input type="radio" name="acc" value="open" checked>Anyone with the link or QR</label><label><input type="radio" name="acc" value="approve">Only guests I approve</label></div>
+   <button class="btn gold full" type="submit">Create my event</button><p class="err" id="err"></p>
+   <p class="why"><a href="#events">Back to my events</a></p></form>`;
+  $("#f").onsubmit=async e=>{e.preventDefault();const j=await call("create",{type:$("#ty").value,title:$("#ti").value.trim(),date:$("#da").value,time:$("#tm").value,venue:$("#ve").value.trim(),access:document.querySelector("input[name=acc]:checked").value});
+    if(!j.ok){$("#err").textContent=err(j);return}toast("Your event is ready");await load();location.hash="manage-"+j.event.id};
+}
+async function manage(id){
+  const j=await call("event",null,"&id="+encodeURIComponent(id));
+  if(!j.ok){app.innerHTML=`<div class="card"><p>This event was not found, or you are not one of its organisers.</p><a class="btn ghost" href="#events">Back to my events</a></div>`;return}
+  const e=j.event,url=new URL("e.php?s="+encodeURIComponent(e.slug),location.href).href;
+  const waiting=j.guests.filter(g=>g.status=="waiting");
+  app.innerHTML=`<p><a href="#events">‹ My events</a></p><div class="card"><div class="ev">${cal(e.date)}<div><h1 style="font-size:28px">${esc(e.title)}</h1><p>${esc(e.type)} · ${esc(longDate(e.date,e.time))}${e.venue?" · "+esc(e.venue):""}</p></div></div></div>
+  <div class="card" style="text-align:center"><h2 style="font-size:24px;margin-bottom:10px">Share one link and one QR</h2><div class="qr" id="qr"></div><p class="link">${esc(url)}</p>
+   <div class="acts" style="justify-content:center"><a class="btn pri sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("You're invited to "+e.title+"! "+url)}">Share on WhatsApp</a><button class="btn ghost sm" id="cp" type="button">Copy link</button><a class="btn ghost sm" href="${esc(url)}" target="_blank" rel="noopener">Open guest page</a></div></div>
+  <div class="card"><h2 style="font-size:24px">Guests (${j.guests.length})</h2>${e.access=="approve"?`<p class="muted" style="margin:4px 0 0">You approve each guest. ${waiting.length} waiting.</p>`:""}
+   <ul class="list">${j.guests.length?j.guests.map(g=>`<li><span>${esc(g.name)}${g.status=="waiting"?'<span class="pill">Waiting</span>':g.status=="no"?'<span class="pill">Declined</span>':""}</span>${e.access=="approve"&&g.status!="in"?`<button class="btn pri sm" data-g="${g.id}" data-s="in" type="button">Approve</button>`:""}${e.access=="approve"&&g.status!="no"?`<button class="btn ghost sm" data-g="${g.id}" data-s="no" type="button">Decline</button>`:""}</li>`).join(""):`<li><span class="muted">No guests yet. Share the link or QR.</span></li>`}</ul></div>
+  <div class="card"><h2 style="font-size:24px">Organisers</h2><p class="muted" style="margin:4px 0 8px">Add helpers by mobile number or email. They sign in with that number or email and see this event in their list.</p>
+   <ul class="list">${j.organisers.map(o=>`<li><span>${esc(o)}</span><button class="btn ghost sm" data-rm="${esc(o)}" type="button">Remove</button></li>`).join("")}</ul>
+   <div class="row2" style="margin-top:10px;grid-template-columns:1fr auto"><input id="ow" style="height:46px;border-radius:14px;border:1.5px solid #e7cfb1;padding:0 12px;font-size:16px" aria-label="Mobile number or email" autocomplete="off"><button class="btn pri sm" id="oadd" type="button">Add</button></div><p class="err" id="err"></p></div>
+  ${j.can_delete?`<p style="text-align:center"><button class="btn ghost sm" id="del" type="button">Delete this event</button></p><div id="delc" hidden class="card" style="text-align:center"><p style="margin-top:0">Delete <b>${esc(e.title)}</b> and its guest list? This cannot be undone.</p><button class="btn pri sm" id="dely" type="button">Yes, delete</button> <button class="btn ghost sm" id="deln" type="button">No, keep it</button></div>`:""}`;
+  try{new QRCode($("#qr"),{text:url,width:200,height:200,colorDark:"#3b2414",colorLight:"#ffffff"})}catch(x){$("#qr").textContent="QR code could not load. The link above works."}
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link copied")}catch(x){toast("Copy did not work. Press and hold the link to copy.")}};
+  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=async()=>{await call("guest_set",{id,gid:b.dataset.g,status:b.dataset.s});manage(id)});
+  app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{await call("org_remove",{id,who:b.dataset.rm});manage(id)});
+  $("#oadd").onclick=async()=>{const r=await call("org_add",{id,who:$("#ow").value.trim()});if(!r.ok){$("#err").textContent=err(r);return}toast("Organiser added");manage(id)};
+  if(j.can_delete){$("#del").onclick=()=>{$("#delc").hidden=false;$("#del").hidden=true};$("#deln").onclick=()=>{$("#delc").hidden=true;$("#del").hidden=false};$("#dely").onclick=async()=>{const r=await call("delete",{id});if(!r.ok){toast(err(r));return}toast("Event deleted");await load();location.hash="events"}}
+}
+
+// ---------- profile ----------
+const avatar=(u,size)=>u.photo?`<img src="${esc(u.photo)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block">`:`<span style="width:${size}px;height:${size}px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font:400 ${Math.round(size*.45)}px 'DM Serif Display'">${esc((u.name||"?").trim().charAt(0).toUpperCase())}</span>`;
+const fmtPhone=p=>{const m=/^\+1(\d{3})(\d{3})(\d{4})$/.exec(p||"");return m?`(${m[1]}) ${m[2]}-${m[3]}`:p};
+function profile(){
+  const u=me.user,n=(me.events||[]).length;
+  app.innerHTML=`<p><a href="#events">‹ My events</a></p><h1 class="title">My profile</h1>
+  <div class="card" style="display:flex;gap:16px;align-items:center">${avatar(u,84)}<div><h2 style="font-size:26px">${esc(u.name)}</h2><p class="muted" style="margin:2px 0 8px">${u.role=="owner"?"Owner of Otonus Events":"Organiser"} · ${n} ${n==1?"event":"events"}</p>
+   <label class="btn ghost sm" style="cursor:pointer">${u.photo?"Change photo":"Add a photo"}<input type="file" accept="image/*" id="ph" hidden></label> ${u.photo?`<button class="btn ghost sm" id="phx" type="button">Remove</button>`:""}</div></div>
+  <div class="card"><label class="fld">Your name<input id="nm" value="${esc(u.name)}" maxlength="60" autocomplete="name"></label><button class="btn pri sm" id="nmS" type="button">Save name</button></div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:6px">Ways to sign in</h2><p class="muted" style="margin:0 0 6px">Add both, so you can sign in either way and organisers can find you.</p>
+   <ul class="list"><li><span><b>Mobile</b><br>${u.phone?esc(fmtPhone(u.phone)):'<span class="muted">Not added</span>'}</span><button class="btn ghost sm" id="addP" type="button">${u.phone?"Change":"Add"}</button></li>
+   <li><span><b>Email</b><br>${u.email?esc(u.email):'<span class="muted">Not added</span>'}</span><button class="btn ghost sm" id="addE" type="button">${u.email?"Change":"Add"}</button></li></ul>
+   <div id="add" hidden style="margin-top:10px"><label class="fld" id="addL"><span></span><input id="addV"></label><button class="btn pri sm" id="addGo" type="button">Send me a code</button>
+    <div id="addB" hidden><p style="margin:10px 0 4px">Enter the 6-digit code we sent.</p><div class="code" id="addC"></div><button class="btn pri sm" id="addOk" type="button">Confirm</button></div></div>
+   <p class="err" id="err"></p></div>
+  ${u.role=="owner"?`<div class="card"><h2 style="font-size:22px">Owner settings</h2><p class="muted" style="margin:4px 0 10px">Switch on Google and phone sign-in for everyone.</p><a class="btn ghost sm" href="#settings">Sign-in settings</a></div>`:""}
+  <div class="card"><div class="acts" style="margin:0"><button class="btn ghost sm" id="so" type="button">Sign out</button><button class="btn ghost sm" id="soa" type="button">Sign out on all devices</button>${u.role=="owner"?"":`<button class="btn ghost sm" id="del" type="button">Delete my account</button>`}</div>
+   <div id="delc" hidden style="margin-top:12px"><p style="margin:0 0 8px">Delete your account? Your events move to the Otonus owner so guests keep their links. This cannot be undone.</p><button class="btn pri sm" id="dely" type="button">Yes, delete</button> <button class="btn ghost sm" id="deln" type="button">No, keep it</button></div></div>
+  <p class="muted" style="font-size:13px">Member since ${esc(u.since)}</p>`;
+  const say=m=>$("#err").textContent=m||"";
+  $("#nmS").onclick=async()=>{const name=$("#nm").value.trim();if(!name){say("Please type your name.");return}const j=await call("name",{name});if(!j.ok){say(err(j));return}await refresh();toast("Name saved")};
+  $("#ph").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const jpg=await shrink(f);const j=await call("photo_set",{jpg});if(!j.ok){toast(err(j));return}await refresh();toast("Photo saved")}catch(x){toast(ERR.photo)}};
+  if($("#phx"))$("#phx").onclick=async()=>{await call("photo_remove",{});await refresh()};
+  let kind="";const getCode=(()=>{const c=$("#addC");c.innerHTML=`<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code">`;const x=c.querySelector("input");x.oninput=()=>x.value=x.value.replace(/\D/g,"").slice(0,6);return()=>x.value})();
+  const open=k=>{kind=k;say();if(k=="phone"&&!methods.phone){say("Adding a mobile number switches on with phone codes, once they are set up.");return}$("#add").hidden=false;$("#addB").hidden=true;$("#addL span").textContent=k=="phone"?"Mobile number":"Email address";const v=$("#addV");v.type=k=="phone"?"tel":"email";v.inputMode=k=="phone"?"tel":"email";v.value="";v.focus()};
+  $("#addP").onclick=()=>open("phone");$("#addE").onclick=()=>open("email");
+  $("#addGo").onclick=async()=>{say();const v=$("#addV").value.trim();const j=await call(kind=="phone"?"add_phone_start":"add_email_start",kind=="phone"?{phone:v}:{email:v});if(!j.ok){say(err(j));return}$("#addB").hidden=false;$("#addC input").focus()};
+  $("#addOk").onclick=async()=>{say();const v=$("#addV").value.trim();const j=await call(kind=="phone"?"add_phone_verify":"add_email_verify",kind=="phone"?{phone:v,code:getCode()}:{email:v,code:getCode()});if(!j.ok){say(err(j));return}await refresh();toast(kind=="phone"?"Mobile added":"Email added")};
+  $("#so").onclick=async()=>{await call("signout",{});await boot()};
+  $("#soa").onclick=async()=>{await call("signout_all",{});await boot()};
+  if($("#del")){$("#del").onclick=()=>$("#delc").hidden=false;$("#deln").onclick=()=>$("#delc").hidden=true;$("#dely").onclick=async()=>{const j=await call("delete_account",{});if(!j.ok){toast(err(j));return}location.hash="";await boot()}}
+}
+// Shrink a photo to at most 400 px on the phone before sending it.
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.85))};img.onerror=rej;img.src=url})}
+async function settings(){
+  const j=await call("settings");if(!j.ok){app.innerHTML=`<div class="card"><p>${esc(err(j))}</p></div>`;return}
+  const k=j.keys,row=(id,label,help)=>`<label class="fld">${label} ${k[id]?`<span class="pill">Saved${k[id]=="saved"?"":" "+esc(k[id])}</span>`:""}<input id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" ${id=="twilio_token"?'type="password"':""}></label><p class="muted" style="margin:-6px 0 12px;font-size:13.5px">${help}</p>`;
+  app.innerHTML=`<p><a href="#profile">‹ My profile</a></p><h1 class="title">Sign-in settings</h1>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Google sign-in ${j.google?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("google_client_id","Google Client ID","Ends with .apps.googleusercontent.com")}</div>
+  <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Phone codes (Twilio) ${j.phone?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("twilio_sid","Account SID","Starts with AC")}${row("twilio_token","Auth Token","Kept only on the server. It is never shown again.")}${row("twilio_verify_sid","Verify Service SID","Starts with VA")}</div>
+  <button class="btn pri full" id="sv" type="button">Save</button><p class="err" id="err"></p><p class="why">Leave a box empty to keep what is saved. Type a single - to remove it.</p>`;
+  $("#sv").onclick=async()=>{const b={};["google_client_id","twilio_sid","twilio_token","twilio_verify_sid"].forEach(x=>b[x]=$("#"+x).value.trim());const r=await call("settings_save",b);if(!r.ok){$("#err").textContent=err(r);return}methods=await call("methods");toast("Saved");settings()};
+}
+async function refresh(){await load();header();route()}
+function header(){const u=me&&me.user;$("#who").hidden=!u;if(u)$("#who").innerHTML=avatar(u,38)}
+// ---------- routing ----------
+async function load(){me=await call("me");return me}
+function route(){
+  if(!me||!me.user){signin();return}
+  if(!me.user.name){askName();return}
+  const h=location.hash.slice(1);
+  if(h=="profile")profile();
+  else if(h=="settings")settings();
+  else if(h.startsWith("manage-"))manage(h.slice(7));
+  else if(h=="new")create(sessionStorage.getItem("oe_type")||"");
+  else list();
+}
+async function boot(){
+  const q=new URLSearchParams(location.search);
+  if(q.get("type")){try{sessionStorage.setItem("oe_type",q.get("type"))}catch(e){}if(!location.hash)location.hash="new"}
+  if(q.get("org")){await call("link",{org:q.get("org")});history.replaceState(null,"",location.pathname+location.hash)}
+  methods=await call("methods");await load();
+  header();route();
+}
+addEventListener("hashchange",route);
+boot();
+}
+</script>
+</body></html>

@@ -89,6 +89,30 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .ss.open{display:block}
 .ss img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease}
 .ss img.show{opacity:1}
+.ss img.out{opacity:0}
+.ss.fx-zoom img.show{animation:kb var(--slide,5s) linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.ss.fx-slide img{transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);transform:translateX(7%)}
+.ss.fx-slide img.show{transform:none}
+.ss.fx-slide img.out{transform:translateX(-7%)}
+@media (prefers-reduced-motion:reduce){.ss.fx-zoom img.show{animation:none}.ss.fx-slide img,.ss.fx-slide img.out{transform:none}}
+/* slideshow setup sheet */
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(20,33,61,.38);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-card{background:var(--card);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 20px 22px;box-shadow:0 -6px 30px rgba(0,0,0,.12)}
+@media (min-width:700px){.sheet{align-items:center}.sheet-card{border-radius:20px}}
+.sh-head{display:flex;align-items:center;justify-content:space-between}
+.sh-head h2{font-family:var(--display);font-size:22px;margin:0}
+.sheet-card h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
+.sh-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sh-hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.sheet-card input[type=range]{width:100%;accent-color:var(--navy)}
+.sh-song{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:600}
+.sh-song input{width:20px;height:20px;accent-color:var(--navy)}
+.sh-song small{color:var(--muted);font-weight:500;margin-left:auto}
+.sh-check{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--ink)}
+.sh-check input{width:20px;height:20px;accent-color:var(--navy)}
+.sh-go{width:100%;justify-content:center;margin-top:20px}
 .ss-ui{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--paper);border-top:1px solid var(--line);transition:opacity .4s}
 .ss.idle .ss-ui{opacity:0}
 .ss-bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
@@ -156,7 +180,21 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <button class="icon" id="ssMute" aria-label="Mute music" hidden>🔊</button><button class="icon" id="ssPause" aria-label="Pause">❚❚</button><button class="icon" id="ssClose" aria-label="Close slideshow">✕</button></div>
 </div>
 
-<script>window.GALLERY={locked:true};</script>
+<div class="sheet" id="sheet" hidden>
+  <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
+    <h3>Photos</h3><div class="sh-chips" id="shGroups"></div><p class="sh-hint" id="shCount"></p>
+    <h3>Speed <span id="shSpeedLbl"></span></h3><input type="range" id="shSpeed" min="2" max="12" step="1" aria-label="Seconds per photo">
+    <h3>Effect</h3><div class="sh-chips" id="shFx"><button type="button" class="chip" data-fx="fade">Fade</button><button type="button" class="chip" data-fx="zoom">Gentle zoom</button><button type="button" class="chip" data-fx="slide">Slide</button></div>
+    <h3>Music</h3><div id="shMusic"></div>
+    <label class="btn soft" style="width:100%;justify-content:center" for="shFile">♪ Add songs from this device</label><input type="file" id="shFile" accept="audio/*,.mp3,.m4a" multiple hidden>
+    <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
+    <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
+    <button class="btn main sh-go">Start slideshow</button>
+  </form>
+</div>
+
+<script>window.GALLERY={"locked": true};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -226,12 +264,15 @@ async function openAlbum(raw, remember) {
   show(a, (s, id, ext) => `locked:${s}-${id}`);
   return null;
 }
+// Locked files can also come from a second place (Cloudflare R2, free bandwidth): CFG.files. Falls back to this server.
+const getBin = name => (CFG.files ? fetch(`${CFG.files}e/${name}.bin`).then(r => r.ok ? r : Promise.reject()).catch(() => fetch(`e/${name}.bin`)) : fetch(`e/${name}.bin`))
+  .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
 const blobs = new Map(), fulls = [];
 const MIME = { webp: "image/webp", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
 // Decrypted copy of one file as a blob: URL (cached; only the last 40 big photos are kept in memory)
 function unlockUrl(name, ext = "webp") {
   if (!blobs.has(name)) {
-    blobs.set(name, fetch(`e/${name}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    blobs.set(name, getBin(name)
       .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: MIME[ext] || "application/octet-stream" })))
       .catch(e => { blobs.delete(name); throw e; }));
     if (name.startsWith("full-")) { fulls.push(name); if (fulls.length > 40) { const old = fulls.shift(); blobs.get(old)?.then(u => setTimeout(() => URL.revokeObjectURL(u), 60000)); blobs.delete(old); } }
@@ -309,7 +350,7 @@ function show(a, url) {
   hydrate(app);
   renderGrid();
   if (th.snow) snow($("#snow"));
-  $("#play").onclick = () => slideshow(0);
+  $("#play").onclick = () => openSetup();
   $("#share").onclick = async e => {
     const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
     try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
@@ -394,6 +435,7 @@ $("#lbPlay").onclick = () => { closeViewer(); slideshow(cur); };
 $("#strip").onclick = e => { const b = e.target.closest("button"); if (b) { cur = +b.dataset.k; paint(); } };
 addEventListener("popstate", () => { if (lb.classList.contains("open")) closeViewer(true); if (ss.classList.contains("open")) stopShow(true); });
 addEventListener("keydown", e => {
+  if (!$("#sheet").hidden) { if (e.key === "Escape") $("#sheet").hidden = true; return; }
   if (lb.classList.contains("open")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); if (e.key === "Escape") closeViewer(); }
   else if (ss.classList.contains("open")) { if (e.key === "Escape") stopShow(); if (e.key === " ") { e.preventDefault(); togglePause(); } if (e.key === "ArrowRight") nextSlide(); }
 });
@@ -412,24 +454,23 @@ let SLIDE_MS = 5000;
 // Plays the songs in order (file name order, so "01 ...", "02 ..."), loops, pauses with the slideshow.
 // Nothing downloads until Play is pressed; the browser streams each song (range requests).
 const music = { el: null, i: 0, muted: localStorage.getItem("g-mute") === "1" };
+let playlist = [];  // songs chosen for this slideshow: album songs {id, ext} or device songs {url}
 function musicStart() {
-  const list = A.music || [];
-  $("#ssMute").hidden = !list.length;
-  SLIDE_MS = 5000;
-  if (!list.length) return;
+  $("#ssMute").hidden = !playlist.length;
+  if (!playlist.length) { music.el?.pause(); return; }
   if (!music.el) {
     music.el = new Audio(); music.el.preload = "auto";
-    music.el.onended = () => { music.i = (music.i + 1) % (A.music || []).length; musicLoad(); };
-    music.el.onerror = () => { if ((A.music || []).length > 1) music.el.onended(); };
+    music.el.onended = () => { music.i = (music.i + 1) % playlist.length; musicLoad(); };
+    music.el.onerror = () => { if (playlist.length > 1) music.el.onended(); };
     music.el.onloadedmetadata = () => {
-      // one song: pace the photos so the whole album fits the song (3.5 to 8 seconds a photo)
-      if ((A.music || []).length === 1 && isFinite(music.el.duration))
-        SLIDE_MS = Math.round(Math.min(8000, Math.max(3500, music.el.duration * 1000 / shown.length)));
+      // "fit to music" with one album song: pace the photos so the set fits the song
+      if (SS.fit && playlist.length === 1 && !playlist[0].dur && isFinite(music.el.duration)) { playlist[0].dur = music.el.duration; applySpeed(); }
     };
   }
   music.i = 0; musicLoad(); musicMute(music.muted);
 }
-function musicLoad() { clearInterval(music.fade); const t = A.music[music.i]; music.el.volume = 1; setSrc(music.el, "music", t.id, t.ext).then(musicPlay, () => {}); }
+function musicLoad() { clearInterval(music.fade); const t = playlist[music.i]; music.el.volume = 1;
+  if (t.url) { music.el.src = t.url; musicPlay(); } else setSrc(music.el, "music", t.id, t.ext).then(musicPlay, () => {}); }
 function musicPlay() { if (music.el && !paused) music.el.play().catch(() => {}); }
 function musicPause() { music.el?.pause(); }
 function musicStop() {
@@ -441,9 +482,63 @@ function musicMute(m) {
   if (music.el) music.el.muted = m;
   const b = $("#ssMute"); b.textContent = m ? "🔇" : "🔊"; b.setAttribute("aria-label", m ? "Turn music on" : "Mute music");
 }
-let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0;
-function slideshow(i) {
-  si = i; paused = false; ss.classList.add("open"); document.body.style.overflow = "hidden";
+let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0, deck = [];
+
+// ---------- slideshow setup: which photos, speed, effect, songs (remembered on this device) ----------
+const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
+const localSongs = [];  // songs picked from this device for this visit
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit }));
+const pickDeck = () => SS.groups.length ? A.photos.filter(p => SS.groups.includes(p.group)) : A.photos;
+function applySpeed() {
+  let s = SS.speed;
+  const total = playlist.reduce((t, x) => t + (x.dur || 0), 0);
+  if (SS.fit && total && deck.length) s = Math.min(12, Math.max(2, total / deck.length));
+  SLIDE_MS = Math.round(s * 1000); ss.style.setProperty("--slide", (SLIDE_MS / 1000 + 1) + "s");
+}
+function openSetup() {
+  const groups = [...new Set(A.photos.map(p => p.group).filter(Boolean))];
+  SS.groups = SS.groups.filter(g => groups.includes(g));
+  const albumSongs = A.music || [];
+  if (SS.songs === null) SS.songs = albumSongs.map(s => s.id);  // first time: all album songs on
+  const paintAll = () => {
+    $("#shGroups").innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!SS.groups.length}">All</button>` +
+      groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${esc(g)}</button>`).join("");
+    const n = pickDeck().length;
+    const secs = n * SS.speed;
+    $("#shCount").textContent = `${n} photos, ${secs < 60 ? "under a minute" : `about ${Math.round(secs / 60)} min`} at this speed`;
+    $("#shSpeed").value = SS.speed; $("#shSpeedLbl").textContent = `${SS.speed} seconds a photo`;
+    $("#shFx").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.fx === SS.fx));
+    const songs = [...albumSongs.map(s => ({ key: "a:" + s.id, title: s.title, on: SS.songs.includes(s.id), tag: "album" })),
+                   ...localSongs.map((s, k) => ({ key: "l:" + k, title: s.title, on: s.on, tag: "this device" }))];
+    $("#shMusic").innerHTML = songs.length ? songs.map(s => `<label class="sh-song"><input type="checkbox" data-k="${s.key}" ${s.on ? "checked" : ""}>${esc(s.title)}<small>${s.tag}</small></label>`).join("")
+      : `<p class="sh-hint" style="margin:0 0 10px">No songs yet. Add one from this device, or play without music.</p>`;
+    $("#shFit").checked = SS.fit;
+  };
+  $("#shGroups").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const g = c.dataset.g;
+    SS.groups = !g ? [] : SS.groups.includes(g) ? SS.groups.filter(x => x !== g) : [...SS.groups, g]; paintAll(); };
+  $("#shSpeed").oninput = e => { SS.speed = +e.target.value; paintAll(); };
+  $("#shFx").onclick = e => { const c = e.target.closest(".chip"); if (c) { SS.fx = c.dataset.fx; paintAll(); } };
+  $("#shMusic").onchange = e => { const k = e.target.dataset.k; if (!k) return;
+    if (k[0] === "a") { const id = k.slice(2); SS.songs = e.target.checked ? [...new Set([...SS.songs, id])] : SS.songs.filter(x => x !== id); }
+    else localSongs[+k.slice(2)].on = e.target.checked; };
+  $("#shFile").onchange = e => { for (const f of e.target.files) {
+      const s = { url: URL.createObjectURL(f), title: f.name.replace(/\.[^.]+$/, ""), on: true }; localSongs.push(s);
+      const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { s.dur = a.duration; }; a.src = s.url; }
+    e.target.value = ""; paintAll(); };
+  $("#shFit").onchange = e => { SS.fit = e.target.checked; };
+  $("#shClose").onclick = () => { $("#sheet").hidden = true; };
+  $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
+  $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, pickDeck()); };
+  paintAll(); $("#sheet").hidden = false; $(".sh-go").focus({ preventScroll: true });
+}
+
+function slideshow(i, list) {
+  deck = list || shown;
+  if (!deck.length) return;
+  playlist = [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
+  ss.classList.remove("fx-fade", "fx-zoom", "fx-slide"); ss.classList.add("fx-" + (SS.fx || "fade"));
+  applySpeed();
+  si = i % deck.length; paused = false; ss.classList.add("open"); document.body.style.overflow = "hidden";
   $("#ssTitle").textContent = A.title; $("#ssPause").textContent = "❚❚";
   ss.requestFullscreen?.().catch(() => {});
   navigator.wakeLock?.request("screen").then(l => (ss._lock = l)).catch(() => {});
@@ -451,10 +546,11 @@ function slideshow(i) {
   musicStart(); put(); poke();
 }
 function put() {
-  const img = slides[flip ^= 1], other = slides[flip ^ 1], p = shown[si];
-  const go = () => { img.classList.add("show"); other.classList.remove("show"); t0 = performance.now(); schedule(); };
+  const img = slides[flip ^= 1], other = slides[flip ^ 1], p = deck[si];
+  img.classList.remove("show", "out"); img.style.transformOrigin = `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`;
+  const go = () => { img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(); };
   img.onload = go; img.onerror = () => nextSlide(); setSrc(img, "full", p.id).catch(() => nextSlide());
-  const n = shown[(si + 1) % shown.length]; if (n) preload("full", n.id);
+  const n = deck[(si + 1) % deck.length]; if (n) preload("full", n.id);
 }
 function schedule() {
   clearTimeout(timer); cancelAnimationFrame(raf);
@@ -463,7 +559,7 @@ function schedule() {
   const bar = $("#ssBar"), tick = () => { bar.style.width = Math.min(100, (performance.now() - t0) / SLIDE_MS * 100) + "%"; if (!paused) raf = requestAnimationFrame(tick); };
   tick();
 }
-function nextSlide() { si = (si + 1) % shown.length; put(); }
+function nextSlide() { si = (si + 1) % deck.length; put(); }
 function togglePause() { paused = !paused; $("#ssPause").textContent = paused ? "▶" : "❚❚"; if (!paused) { t0 = performance.now(); schedule(); musicPlay(); } else { clearTimeout(timer); musicPause(); } }
 function stopShow(fromPop) {
   clearTimeout(timer); cancelAnimationFrame(raf); ss.classList.remove("open"); document.body.style.overflow = ""; musicStop();

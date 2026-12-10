@@ -109,7 +109,7 @@ def main():
             music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
 
     photos.sort(key=lambda x: (x[0], x[1]))
-    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note") if k in cfg}
+    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing") if k in cfg}
     album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music})
     with open(f"{a.out}/e/album.bin", "wb") as fh:
         fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))
@@ -119,7 +119,8 @@ def main():
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER)
     wrapped = seal(kdf.derive(pw.encode()), key)
     with open(f"{a.out}/lock.json", "w") as fh:
-        json.dump({"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITER, "salt": b64(salt), "key": b64(wrapped),
+        heart = hashlib.sha256(hashlib.sha256(key + b"otonus-hearts").hexdigest().encode()).hexdigest()
+        json.dump({"v": 1, "kdf": "PBKDF2-SHA256", "iter": ITER, "salt": b64(salt), "key": b64(wrapped), "heart": heart,
                    "title": cfg.get("lockTitle", "Private album")}, fh)
 
     for f in os.listdir(f"{a.out}/e"):

@@ -143,6 +143,8 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
     </div>
     <div class="card"><h3>Announcement</h3><p class="muted" style="margin:4px 0 10px">A short line shown at the top of the guest page, for example where to park. Leave empty to hide it.</p>
       <input id="ann" maxlength="200"></div>
+    <div class="card"><h3>Where to send e-transfers</h3><p class="muted" style="margin:4px 0 10px">The email guests send their payment to. Only shown to guests after they register, never on the open page.</p>
+      <input id="payto" maxlength="120" type="email" inputmode="email" placeholder="name@example.com"></div>
     <button class="btn pri" id="saveS">Save settings</button><p class="msg" id="saveSm"></p>
     <div class="card" style="margin-top:14px"><h3>Server check</h3><p class="muted" style="margin:4px 0 10px">If a tick or a delete doesn't stay, tap this and send SURESH a screenshot.</p>
       <button class="btn sec" id="diagB">Run server check</button><pre id="diagO" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin-top:10px"></pre></div>
@@ -179,7 +181,7 @@ function owed(g){const s=S.settings;if(!s.fee)return 0;return s.fee_per==='perso
 async function load(){const d=await api('state');if(!d.ok){$('locked').classList.remove('hide');return}S=d;
   $('who').textContent=d.me.name+(d.me.role==='owner'?' (owner)':'');$('tabs').classList.remove('hide');
   if(d.me.role==='owner')$('tabAdmins').classList.remove('hide');
-  $('fee').value=d.settings.fee||0;$('per').value=d.settings.fee_per;$('ann').value=d.settings.announce||'';
+  $('fee').value=d.settings.fee||0;$('per').value=d.settings.fee_per;$('ann').value=d.settings.announce||'';$('payto').value=d.settings.pay_to||'';
   render()}
 function render(){if(!S)return;document.querySelectorAll('.tab').forEach(t=>t.classList.add('hide'));$('t-'+tab).classList.remove('hide');
   ({guests:rGuests,tasks:rTasks,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
@@ -291,7 +293,7 @@ $('payC').onclick=()=>{const price=+$('payP').value||0;payRows=[];
     $('payR').innerHTML='';$('payT').value='';$('payM').className='msg';$('payM').textContent=`Saved: ${r.updated} guests marked paid, ${r.added} new guests added.`+(r.skipped.length?` Not changed: ${r.skipped.join(', ')}.`:'');load()}};
 
 /* settings */
-$('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};
+$('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value,pay_to:$('payto').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};
 
 /* server check: asks three times, to see if the same server and the same saved data answer each time */
 $('diagB').onclick=async()=>{const o=$('diagO');o.textContent='Checking\u2026';const R=[];for(let i=0;i<3;i++){R.push(await api('diag'));await new Promise(r=>setTimeout(r,700))}

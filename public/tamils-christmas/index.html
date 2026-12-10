@@ -166,6 +166,7 @@ footer p{font-size:14px;margin-top:8px}
 .prog li:last-child{border-bottom:0}
 .prog time{justify-self:start;background:var(--red);color:#fff;font:700 14px Montserrat,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
 .prog span{font-size:17px}
+.cost{margin-top:8px;font-weight:700;color:var(--pine,#14532d)}.paybox{margin:16px auto 4px;max-width:440px;text-align:left;background:#fff;border:1.5px solid #e6dcc3;border-radius:14px;padding:14px 16px}.paybox p{margin:4px 0 0}.payrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.payrow span{font-weight:700;word-break:break-all;flex:1;min-width:160px}.payrow .btn{padding:8px 16px;min-height:0}
 .announce{max-width:640px;margin:0 auto 16px;background:#fff3d6;border:1.5px solid #ecd9a0;color:#5a4300;border-radius:14px;padding:12px 16px;font-weight:600}
 @media(max-width:520px){.prog li{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
@@ -226,7 +227,7 @@ footer p{font-size:14px;margin-top:8px}
 </div></section>
 
 <section class="band sagebg" id="register"><div class="wrap">
-  <div class="head" id="regHead"><h2>Register, <span class="s">it takes a minute</span></h2><p>Just your name and mobile, so we know you're coming. Email is optional.</p></div>
+  <div class="head" id="regHead"><h2>Register, <span class="s">it takes a minute</span></h2><p>Just your name and mobile, so we know you're coming. Email is optional.</p><p id="costLine" class="cost" hidden></p></div>
   <div class="regform">
       <form class="card" id="f" novalidate>
         <input type="text" id="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -238,7 +239,7 @@ footer p{font-size:14px;margin-top:8px}
         <p class="err" id="er" role="alert"></p>
         <button class="btn pri" type="submit">Register</button>
       </form>
-      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the party room.</p><div class="okbtns"><a class="btn pri" href="room.html">Go to the party room</a><a class="btn sec" href="#programme">See the programme</a><a class="btn sec" id="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Tamils%20in%20Railway%20Christmas%20Celebration&amp;dates=20261212T230000Z/20261213T040000Z&amp;ctz=America/Toronto&amp;location=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%20%2322%2C%20Markham%2C%20ON%20L3R%203W2&amp;details=https%3A//otonus.ai/tamils-christmas/" target="_blank" rel="noopener">Add to Google Calendar</a></div><p class="okmore" style="margin-top:8px!important"><a class="lnk" id="cal" download="tamils-in-railway-christmas.ics">iPhone or other calendar</a></p><p class="okmore"><button class="lnk" id="change" hidden>Change my answer</button><span id="changeSep" hidden> · </span><button class="lnk" id="again">Register someone else</button> · <button class="lnk" id="notme">Not you?</button></p></div>
+      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the party room.</p><div id="payBox" class="paybox" hidden><b id="payH">Cost and payment</b><p id="payP"></p><div class="payrow"><span id="payTo"></span><button type="button" class="btn sec" id="payCopy">Copy</button></div><p class="muted" style="font-size:14px;margin-top:6px">Already sent it? Thank you!</p></div><div class="okbtns"><a class="btn pri" href="room.html">Go to the party room</a><a class="btn sec" href="#programme">See the programme</a><a class="btn sec" id="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Tamils%20in%20Railway%20Christmas%20Celebration&amp;dates=20261212T230000Z/20261213T040000Z&amp;ctz=America/Toronto&amp;location=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%20%2322%2C%20Markham%2C%20ON%20L3R%203W2&amp;details=https%3A//otonus.ai/tamils-christmas/" target="_blank" rel="noopener">Add to Google Calendar</a></div><p class="okmore" style="margin-top:8px!important"><a class="lnk" id="cal" download="tamils-in-railway-christmas.ics">iPhone or other calendar</a></p><p class="okmore"><button class="lnk" id="change" hidden>Change my answer</button><span id="changeSep" hidden> · </span><button class="lnk" id="again">Register someone else</button> · <button class="lnk" id="notme">Not you?</button></p></div>
       <div class="card done" id="rsvp" role="status"><h2 id="rvh" style="font-size:28px">Hi!</h2><p id="rvp">Are you coming to our Christmas party on Saturday, December 12?</p>
         <div class="okbtns" id="rvq"><button class="btn pri" id="rvYes">Yes, I’m coming</button><button class="btn sec" id="rvNo">Sorry, I can’t</button></div>
         <div id="rvn" hidden><p style="color:var(--ink);font-weight:600;margin-top:16px">How many of you are coming, including you?</p><div class="okbtns" id="rvnum"></div></div>
@@ -286,7 +287,7 @@ footer p{font-size:14px;margin-top:8px}
         el('okh').textContent=(d.again?'Welcome back, ':'See you there, ')+nm.split(' ')[0]+'!';
         el('okp').textContent=d.again?'You were already on the list, and we’ve updated your details.':'You’re all set. On the night, share your photos and wishes in the party room.';
         try{localStorage.setItem('hx26_name',nm);localStorage.setItem('hx26_reg',JSON.stringify({name:nm,t:d.t||'',status:'coming',party:1,at:Date.now()}))}catch(e){}
-        f.style.display='none';ok.classList.add('on');regView(nm);ok.scrollIntoView({block:'center'});})
+        f.style.display='none';ok.classList.add('on');regView(nm);if(window.hxCost&&d.t)window.hxCost(d.t);ok.scrollIntoView({block:'center'});})
       .catch(()=>{btn.disabled=false;btn.textContent='Register';er.textContent='No connection. Please check your internet and try again.'});});
   el('again').addEventListener('click',()=>{f.reset();ok.classList.remove('on');f.style.display='';el('regHead').style.display='';el('nm').focus();});
   el('notme').addEventListener('click',()=>{try{localStorage.removeItem('hx26_reg')}catch(e){}f.reset();ok.classList.remove('on');el('rsvp').classList.remove('on');f.style.display='';el('regHead').style.display='';
@@ -336,6 +337,14 @@ footer p{font-size:14px;margin-top:8px}
 });})();
 </script>
 <script>
+let regT='';try{const r=JSON.parse(localStorage.getItem('hx26_reg')||'null');regT=(r&&r.t)||''}catch(e){}
+const qT=(new URLSearchParams(location.search).get('t')||'').toLowerCase();if(/^[a-f0-9]{24}$/.test(qT))regT=qT;
+function costInfo(t){fetch('api.php?a=info&_='+Date.now()+(t?'&t='+t:''),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d||!d.fee)return;
+  const price='$'+d.fee+(d.fee_per==='person'?' per person':' per family');
+  const c=document.getElementById('costLine');c.textContent='Cost: '+price+'.';c.hidden=false;
+  if(d.pay_to){document.getElementById('payP').textContent='This year it’s '+price+'. Please send your e-transfer to:';document.getElementById('payTo').textContent=d.pay_to;document.getElementById('payBox').hidden=false;
+    const b=document.getElementById('payCopy');b.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(d.pay_to):Promise.reject()).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',2000)}).catch(()=>{const s=getSelection(),rg=document.createRange();rg.selectNodeContents(document.getElementById('payTo'));s.removeAllRanges();s.addRange(rg)})}}}).catch(()=>{})}
+costInfo(regT);window.hxCost=costInfo;
 fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){const a=document.getElementById('announce');a.textContent=d.announce;a.hidden=false}
   if(d&&d.coming>=5){const c=document.getElementById('coming');c.textContent='🎄 '+d.coming+' friends are coming';c.hidden=false}}).catch(()=>{});
 </script>

@@ -111,7 +111,11 @@ if ($a === 'info') {
   // How many are coming (a number only, never names).
   $db = with_db(function (&$db) { return $db; });
   $people = 0; foreach ($db['guests'] as $g) if (guest_status($g) === 'coming') $people += max(1, (int)($g['party'] ?? 1));
-  out(['ok' => true, 'announce' => (string)($s['announce'] ?? ''), 'coming' => $people]);
+  $t = (string)($_GET['t'] ?? ''); $known = false;
+  if (tok_ok($t)) foreach ($db['guests'] as $g) if (($g['tok'] ?? '') === $t) { $known = true; break; }
+  out(['ok' => true, 'announce' => (string)($s['announce'] ?? ''), 'coming' => $people,
+    'fee' => (float)($s['fee'] ?? 0), 'fee_per' => ($s['fee_per'] ?? 'family') === 'person' ? 'person' : 'family',
+    'pay_to' => $known ? (string)($s['pay_to'] ?? '') : '']);
 }
 
 if ($a === 'register') {

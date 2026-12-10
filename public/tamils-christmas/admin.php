@@ -10,7 +10,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0'); header(
 function admins_file() { return data_dir() . '/admins.json'; }
 function admins() { $l = is_file(admins_file()) ? json_decode(file_get_contents(admins_file()), true) : []; return is_array($l) ? $l : []; }
 function admins_save($l) { $j = json_encode(array_values($l)); file_put_contents(admins_file() . '.tmp', $j); rename(admins_file() . '.tmp', admins_file()); }
-function settings() { $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : []; return (is_array($s) ? $s : []) + ['fee' => 0, 'fee_per' => 'family', 'announce' => '']; }
+function settings() { $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : []; return (is_array($s) ? $s : []) + ['fee' => 0, 'fee_per' => 'family', 'announce' => '', 'pay_to' => '']; }
 function settings_save($s) { $j = json_encode($s); file_put_contents(data_dir() . '/settings.tmp', $j); rename(data_dir() . '/settings.tmp', data_dir() . '/settings.json'); }
 
 // Who is signing in?
@@ -194,6 +194,7 @@ if ($a === 'settings' && $post) {
   if (array_key_exists('fee', $in)) $s['fee'] = money($in['fee']);
   if (array_key_exists('fee_per', $in)) $s['fee_per'] = $in['fee_per'] === 'person' ? 'person' : 'family';
   if (array_key_exists('announce', $in)) $s['announce'] = str_in($in, 'announce', 200);
+  if (array_key_exists('pay_to', $in)) $s['pay_to'] = str_in($in, 'pay_to', 120);
   settings_save($s);
   out(['ok' => true]);
 }

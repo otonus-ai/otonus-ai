@@ -104,13 +104,14 @@ img{display:block;max-width:100%}
 @media(max-width:800px){.head{grid-template-columns:minmax(0,1fr);gap:4px}}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .wc{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.wc .im{aspect-ratio:4/3;overflow:hidden}
+.wc .im{aspect-ratio:1/1;overflow:hidden}
+@media(max-width:520px){.wc .im{aspect-ratio:4/3}}
 .wc .im img{width:100%;height:100%;object-fit:cover}
-.wc .cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 14px;color:#fff;font:700 16px Montserrat,sans-serif;line-height:1.2;background:rgba(13,69,50,.86)}
+.wc .cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:9px 14px 10px;color:#fff;background:rgba(13,69,50,.86)}.wc .cap h3{color:#fff;font:700 17px Montserrat,sans-serif;line-height:1.2;margin:0}.wc .cap p{color:#e6efe9;font-size:14px;line-height:1.35;margin:2px 0 0}
 .wc p{color:var(--mut);font-size:15px}
 .note{font-size:14px;color:var(--mut);margin-top:14px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.cards{gap:10px}.wc .im{aspect-ratio:1/1}.wc .cap{font-size:14px;padding:7px 10px}}
+@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
 
 .sagebg{background:var(--sage)}
 .mem{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
@@ -193,10 +194,10 @@ footer p{font-size:14px;margin-top:8px}
 <section class="band" id="whats-on"><div class="wrap">
   <div class="head"><h2>What's <span class="s">on</span></h2><p>An easy, happy evening. Come as you are, bring your family, and leave room for dessert.</p></div>
   <div class="cards">
-    <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Coloured pencil sketch of friends playing the balloon game at last year&#8217;s party" loading="lazy"></div><h3 class="cap">Games</h3></article>
-    <article class="wc"><div class="im"><img style="object-position:50% 0" src="img/sketch-carols.jpg" alt="Coloured pencil sketch of friends in silk sarees at last year&#8217;s party" loading="lazy"></div><h3 class="cap">Live music</h3></article>
-    <article class="wc"><div class="im"><img src="img/sketch-food.jpg" alt="Coloured pencil sketch of friends around a dinner table at last year&#8217;s party" loading="lazy"></div><h3 class="cap">Dinner together</h3></article>
-    <article class="wc"><div class="im"><img src="img/games-1181.jpg" alt="Friends dancing in balloon hats at last year&#8217;s party" loading="lazy"></div><h3 class="cap">Dancing</h3></article>
+    <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Coloured pencil sketch of friends playing the balloon game at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Games</h3><p>Kahoot on your phone and a blindfold game, hosted by Naveenan.</p></div></article>
+    <article class="wc"><div class="im"><img style="object-position:50% 0" src="img/sketch-carols.jpg" alt="Coloured pencil sketch of friends in silk sarees at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Live music</h3><p>Four songs from Vinthan, Lavan and Ramesh, from melody to beats.</p></div></article>
+    <article class="wc"><div class="im"><img src="img/sketch-food.jpg" alt="Coloured pencil sketch of friends around a dinner table at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Dinner together</h3><p>Dinner and time to catch up with friends, from 9:45 PM.</p></div></article>
+    <article class="wc"><div class="im"><img src="img/games-1181.jpg" alt="Friends dancing in balloon hats at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Dance the night away</h3><p>The dance floor opens with dinner, from 9:45 PM.</p></div></article>
   </div>
   <p class="note"><a href="#programme" style="color:var(--pine);font-weight:600">See the full programme</a></p>
 </div></section>

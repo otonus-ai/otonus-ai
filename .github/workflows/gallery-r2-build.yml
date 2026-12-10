@@ -66,7 +66,7 @@ jobs:
             echo "::notice title=$slug::$(rclone size "r2:otonus-originals/$prefix" --retries 1 2>&1 | tr '\n' ' ')"
             [ "$ON_MAIN" = "true" ] || continue
             if [ -z "$ml" ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('$dir/album.json')).get('labels') else 1)"; then
-              pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q open_clip_torch && ml=1 || echo "::warning::photo labels tool did not install"; fi
+              pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q open_clip_torch && ml=1 || echo "::warning::photo labels tool did not install"; fi
             src="/tmp/src/$slug"; mkdir -p "$src"
             python3 gallery/tools/r2_album.py fetch "$dir" "$src"
             python3 gallery/tools/r2_album.py report "$dir" "$src"

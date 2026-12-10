@@ -72,7 +72,7 @@ Admin page UI (the API exists), album groups/tags beyond the preview, video (Bun
 ## Albums from Cloudflare R2 (no Drive, no size limit)
 SURESH uploads originals to the private bucket `otonus-originals/<folder>/` (optional `music/` inside).
 `gallery/albums/<slug>/album.json` (committed, no secrets) names `"originals": "<folder>/"` and
-`"passwordSecret": "GALLERY_PW_..."` (a GitHub secret he types himself; lowercased, 10+ characters).
+`"passwordSecret": "GALLERY_PW_..."` (a GitHub secret he types himself; lowercased, 10+ characters; add one env line per album in the workflow).
 `.github/workflows/gallery-r2-build.yml` reports what is in R2 on every push that touches an album, and on
 main builds the locked album, uploads the .bin files to `otonus-gallery`, and commits only index.html,
 lock.json and e/album.bin. The album key comes from the password (PBKDF2 with the slug), so no key file.

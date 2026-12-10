@@ -532,7 +532,7 @@ let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0, dec
 // ---------- slideshow setup: which photos, speed, effect, songs (remembered on this device) ----------
 const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false, cards: true }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
 const localSongs = [];  // songs picked from this device for this visit
-const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards }));
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards, seen: SS.seen }));
 const GNAME = g => g === "__best" ? "Best of" : g;
 const groupPhotos = g => g === "__best" ? best() : A.photos.filter(p => p.group === g);
 const pickDeck = () => SS.groups.length ? [...new Set(SS.groups.flatMap(groupPhotos))] : A.photos;
@@ -558,7 +558,10 @@ function openSetup() {
   if (best().length) groups.unshift("__best");
   SS.groups = SS.groups.filter(g => groups.includes(g));
   const albumSongs = A.music || [];
-  if (SS.songs === null) SS.songs = albumSongs.map(s => s.id);  // first time: all album songs on
+  if (SS.songs === null) SS.songs = [];
+  // album songs added since this device last looked are switched on
+  const seen = SS.seen || []; albumSongs.forEach(s => { if (!seen.includes(s.id) && !SS.songs.includes(s.id)) SS.songs.push(s.id); });
+  SS.seen = albumSongs.map(s => s.id);
   const paintAll = () => {
     $("#shGroups").innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!SS.groups.length}">All</button>` +
       groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${g === "__best" ? "♥ " : ""}${esc(GNAME(g))}</button>`).join("");

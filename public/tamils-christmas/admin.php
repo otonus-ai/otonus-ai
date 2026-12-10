@@ -46,6 +46,16 @@ function state($me) {
         $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
           'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
     }
+    // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
+    if (($db['tasks_v'] ?? 1) < 2) {
+      $have = array_map(function ($t) { return strtolower($t['title']); }, $db['tasks']);
+      foreach ($db['tasks'] as $i => $t) if ($t['title'] === 'Bring Christmas decorations' && $t['who'] === 'Prapah and Bremi') $db['tasks'][$i]['who'] = 'Prapah';
+      foreach ([['Buy tape', 'Naveenan', 'Things to buy'], ['Bring scissors', 'Bremi', 'Things to bring'], ['Bring cash for tips', 'Bremi', 'Things to bring']] as $t)
+        if (!in_array(strtolower($t[0]), $have, true))
+          $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
+            'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
+      $db['tasks_v'] = 2;
+    }
     return $db;
   });
   $guests = array_values($db['guests']);

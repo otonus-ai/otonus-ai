@@ -66,6 +66,13 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid .sec{flex-basis:100%;margin:18px 0 4px;font-family:var(--display);color:var(--navy);font-size:22px}
+.grid .sec:first-child{margin-top:0}
+.grid .sec small{font-family:var(--sans,inherit);font-size:14px;color:var(--muted);font-weight:400}
+.grid.small .tile.s{height:var(--row-s);border-radius:6px}
+:root{--row-s:92px}
+.size-row{text-align:center;margin:14px 0 0}
+.btn.flash{outline:3px solid var(--accent);outline-offset:3px}
 .tile{position:relative;flex-grow:1;height:var(--row);border-radius:10px;overflow:hidden;background:var(--sand);border:0;padding:0}
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .tile img.in{opacity:1}
@@ -84,7 +91,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .ib{margin-left:auto;display:flex;gap:8px}
 .icon[hidden]{display:none}
 .icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;display:grid;place-items:center;text-decoration:none}
-.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:pan-y}
+.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.stage.zoomed img{cursor:grab;border-radius:0}.stage.zoomed .nav{opacity:.35}
 .stage img{max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);border-radius:10px;transition:transform .25s ease,opacity .2s ease;user-select:none;-webkit-user-drag:none}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:28px;color:var(--ink);display:grid;place-items:center}
 .nav.prev{left:16px}.nav.next{right:16px}
@@ -103,10 +111,13 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
 .ss.fx-slide img{transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);transform:translateX(7%)}
 .ss.fx-slide img.show{transform:none}
+.ss.fx-cut img{transition:opacity .18s linear}.ss.fx-cut .ss-card{transition:opacity .3s}
 .ss.fx-slide img.out{transform:translateX(-7%)}
 @media (prefers-reduced-motion:reduce){.ss.fx-zoom img.show{animation:none}.ss.fx-slide img,.ss.fx-slide img.out{transform:none}}
 .ss-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--paper);opacity:0;transition:opacity .8s ease;pointer-events:none}
 .ss-card.show{opacity:1}
+.ss-live{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:700;border-radius:99px;padding:8px 18px;font-size:clamp(14px,1.8vw,22px);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.ss-live.show{opacity:1}
 .go-play{position:fixed;inset:0;z-index:70;background:var(--paper);display:grid;place-items:center;text-align:center;padding:24px}
 .go-play button{all:unset;cursor:pointer;display:grid;gap:14px;justify-items:center}
 .go-play small{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(12px,1.6vw,18px)}
@@ -186,7 +197,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .themed .card{border-top:4px solid var(--accent)}
 .hero.has-banner .card{margin-top:16px}
 @media (max-width:640px){
-  :root{--row:150px}
+  :root{--row:150px;--row-s:64px}
   .banner{aspect-ratio:var(--banner-ratio-phone,2/1);border-radius:16px}
   .hero.has-banner .card{margin-top:12px}
   .card .orn{display:none}
@@ -220,6 +231,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 
 <div class="ss" id="ss" aria-label="Slideshow">
   <img id="ssA" alt=""><img id="ssB" alt="">
+  <div class="ss-live" id="ssLive" aria-live="polite"></div>
   <div class="ss-card" id="ssCard" aria-live="polite"><div><small id="ssCardSub"></small><h2 id="ssCardTitle"></h2><i></i></div></div>
   <div class="ss-ui"><span class="ss-title" id="ssTitle"></span><div class="ss-bar"><i id="ssBar"></i></div>
     <button class="icon" id="ssMute" aria-label="Mute music" hidden>🔊</button><button class="icon" id="ssPause" aria-label="Pause">❚❚</button><button class="icon" id="ssClose" aria-label="Close slideshow">✕</button></div>
@@ -243,6 +255,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
     <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
     <button class="btn main sh-go">Start slideshow</button>
+    <button type="button" class="btn soft" id="shUsb" style="width:100%;justify-content:center;margin-top:10px">💾 Download for USB (photos, songs and a player)</button>
+    <p class="sh-hint" id="shUsbHint">Makes one .zip with this slideshow, its songs and a player that runs with no internet. Unzip it onto a USB stick, then open “Play slideshow.html” on the laptop.</p>
   </form>
 </div>
 
@@ -268,6 +282,9 @@ const app = $("#app");
 const code = decodeURIComponent(location.hash.slice(1)).trim();
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let A = null, src = () => "", shown = [];
+// sections (e.g. Christmas 2024) come from p.group; scene labels (Dinner, Couples ...) from p.tags; a photo can have both
+const inG = (p, g) => p.group === g || !!p.tags?.includes(g);
+const allKinds = a => [...new Set(a.photos.map(p => p.group).filter(Boolean)), ...(a.tags || [])];
 
 function fmtDate(d) {
   if (!d) return "";
@@ -387,7 +404,7 @@ function show(a, url) {
   if (th.bannerRatioPhone || th.bannerRatio) root.setProperty("--banner-ratio-phone", th.bannerRatioPhone || th.bannerRatio);
   document.title = `${a.title} · Otonus`;
   const cover = a.photos.find(p => p.id === a.cover) || a.photos[0];
-  const groups = [...new Set(a.photos.map(p => p.group).filter(Boolean))];
+  const groups = allKinds(a);
   app.innerHTML = `
   <section class="hero${th.banner ? " has-banner" : ""}">
     ${th.banner ? `<div class="banner"><img ${S("full", th.banner)} alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
@@ -399,6 +416,7 @@ function show(a, url) {
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
+        <button class="btn soft" id="usbTop">💾 Download for USB</button>
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
         <button class="btn soft" id="share">Copy private link</button>
       </div>
@@ -408,6 +426,7 @@ function show(a, url) {
     ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
     <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button><button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
+    <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
   <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
@@ -417,13 +436,14 @@ function show(a, url) {
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
+  $("#usbTop").onclick = () => { openSetup(); const b = $("#shUsb"); b.scrollIntoView({ block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2400); };
   $("#share").onclick = async e => {
     const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
     try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
   };
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
-    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => p.group === c.dataset.g) : A.photos;
+    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g)) : A.photos;
     renderGrid();
   });
 }
@@ -482,19 +502,30 @@ function paintHearts() {
 function paintHeartBtn() { const p = shown[cur], b = $("#lbHeart"), n = H.counts[p.id] || 0, m = H.mine.has(p.id);
   b.textContent = (m ? "♥" : "♡") + (n ? " " + n : ""); b.setAttribute("aria-pressed", m); }
 
-const PAGE = 100;
-let limit = PAGE;
+// small tiles (default): the first 10 photos big, the rest small so a whole album fits on a few screens
+let SMALL = localStorage.getItem("g-size") !== "large";
+const PAGE = () => SMALL ? 2000 : 100;
+let limit = 100;
 function renderGrid(more) {
   const g = $("#grid");
-  if (!more) limit = PAGE;
+  if (!more) limit = PAGE();
   const list = shown.slice(0, limit);
+  g.classList.toggle("small", SMALL);
+  // a heading per section when the sections follow each other (e.g. Christmas 2024, then Christmas 2025)
+  const gs = list.map(p => p.group || ""), changes = gs.filter((x, i) => i && x !== gs[i - 1]).length;
+  const heads = shown === A.photos && new Set(gs).size > 1 && changes === new Set(gs).size - 1;
+  let big = 0;
   // justified rows: each tile's width follows the photo's shape
-  g.innerHTML = list.map((p, i) => `<button class="tile" data-i="${i}" style="width:calc(var(--row) * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
-    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`).join("")
+  g.innerHTML = list.map((p, i) => {
+    const h = heads && (i === 0 || gs[i] !== gs[i - 1]) ? `<h3 class="sec">${esc(gs[i] || "More")} <small>· ${gs.filter(x => x === gs[i]).length} photos</small></h3>` : "";
+    const sm = SMALL && big++ >= 10, row = sm ? "var(--row-s)" : "var(--row)";
+    return h + `<button class="tile${sm ? " s" : ""}" data-i="${i}" style="width:calc(${row} * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
+    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`; }).join("")
     + (shown.length > limit ? `<button class="btn soft more" id="more">Show ${shown.length - limit} more photos</button>` : "");
+  const sb = $("#sizeBtn"); if (sb) { sb.textContent = SMALL ? "Show bigger photos" : "Show small photos (see them all)"; sb.onclick = () => { SMALL = !SMALL; localStorage.setItem("g-size", SMALL ? "small" : "large"); renderGrid(); }; }
   hydrate(g);
   paintHearts();
-  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE; renderGrid(true); };
+  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE(); renderGrid(true); };
   g.onclick = e => { const t = e.target.closest(".tile"); if (t) viewer(+t.dataset.i); };
 }
 
@@ -512,7 +543,7 @@ function paint() {
   lbImg.style.opacity = .35;
   const im = new Image();
   const want = cur;
-  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; lbImg.style.transform = ""; save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
+  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; Z.z = 1; Z.x = Z.y = 0; lbImg.style.transition = ""; lbImg.style.transform = ""; stage.classList.remove("zoomed"); save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
   setSrc(im, "full", p.id).catch(() => {});
   if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
   $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
@@ -535,12 +566,51 @@ addEventListener("keydown", e => {
   if (lb.classList.contains("open")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); if (e.key === "Escape") closeViewer(); }
   else if (ss.classList.contains("open")) { if (e.key === "Escape") stopShow(); if (e.key === " ") { e.preventDefault(); togglePause(); } if (e.key === "ArrowRight") nextSlide(); }
 });
-// swipe
-let sx = 0, sy = 0, dx = 0;
-const stage = $("#stage");
-stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; }, { passive: true });
-stage.addEventListener("touchmove", e => { dx = e.touches[0].clientX - sx; if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) lbImg.style.transform = `translateX(${dx}px)`; }, { passive: true });
-stage.addEventListener("touchend", () => { if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); else lbImg.style.transform = ""; });
+// touch: pinch or double-tap to zoom, drag to look around while zoomed; swipe to the next photo only when not zoomed
+const stage = $("#stage"), Z = { z: 1, x: 0, y: 0 };
+const zApply = (anim) => { lbImg.style.transition = anim ? "" : "none"; lbImg.style.transform = Z.z > 1 ? `translate(${Z.x}px,${Z.y}px) scale(${Z.z})` : ""; stage.classList.toggle("zoomed", Z.z > 1); };
+const zClamp = () => { Z.z = Math.min(5, Math.max(1, Z.z)); if (Z.z === 1) { Z.x = Z.y = 0; return; }
+  const r = lbImg.getBoundingClientRect(), w = r.width / Z.z * (Z.z - 1) / 2, h = r.height / Z.z * (Z.z - 1) / 2;
+  Z.x = Math.min(w, Math.max(-w, Z.x)); Z.y = Math.min(h, Math.max(-h, Z.y)); };
+const zReset = () => { Z.z = 1; Z.x = Z.y = 0; zApply(true); };
+function zAt(cx, cy, nz) {  // zoom towards a point on screen
+  const r = stage.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2), k = nz / Z.z;
+  Z.x = ox - (ox - Z.x) * k; Z.y = oy - (oy - Z.y) * k; Z.z = nz; zClamp();
+}
+let t0x = 0, t0y = 0, tdx = 0, tdy = 0, pinch = null, lastTap = 0, moved = false, base = null;
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+let lastTouch = 0;
+stage.addEventListener("touchstart", e => { lastTouch = Date.now();
+  if (e.touches.length === 2) { pinch = { d: dist(e.touches), z: Z.z, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2, x: Z.x, y: Z.y }; moved = true; return; }
+  t0x = e.touches[0].clientX; t0y = e.touches[0].clientY; tdx = tdy = 0; moved = false; base = { x: Z.x, y: Z.y };
+}, { passive: true });
+stage.addEventListener("touchmove", e => {
+  if (e.touches.length === 2 && pinch) { e.preventDefault();
+    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    Z.z = pinch.z; Z.x = pinch.x; Z.y = pinch.y; zAt(pinch.mx, pinch.my, Math.min(5, Math.max(1, pinch.z * dist(e.touches) / pinch.d)));
+    Z.x += mx - pinch.mx; Z.y += my - pinch.my; zClamp(); zApply(false); return; }
+  if (e.touches.length !== 1 || pinch) return;
+  tdx = e.touches[0].clientX - t0x; tdy = e.touches[0].clientY - t0y; if (Math.abs(tdx) + Math.abs(tdy) > 8) moved = true;
+  if (Z.z > 1) { e.preventDefault(); Z.x = base.x + tdx; Z.y = base.y + tdy; zClamp(); zApply(false); }
+  else if (Math.abs(tdx) > Math.abs(tdy)) { e.preventDefault(); lbImg.style.transition = "none"; lbImg.style.transform = `translateX(${tdx}px)`; }
+}, { passive: false });
+stage.addEventListener("touchend", e => {
+  if (pinch) { if (e.touches.length === 0) { pinch = null; if (Z.z < 1.05) zReset(); } return; }
+  if (Z.z > 1) { if (!moved) dbl(e); return; }
+  if (Math.abs(tdx) > 60 && Math.abs(tdx) > Math.abs(tdy)) step(tdx < 0 ? 1 : -1);
+  else { lbImg.style.transition = ""; lbImg.style.transform = ""; if (!moved) dbl(e); }
+});
+function dbl(e) {  // double tap: zoom in where tapped, or back out
+  const now = Date.now(); if (now - lastTap < 320) { lastTap = 0; const t = e.changedTouches[0];
+    if (Z.z > 1) zReset(); else { zAt(t.clientX, t.clientY, 2.5); zApply(true); } } else lastTap = now;
+}
+// mouse: double-click to zoom, wheel to zoom, drag to look around
+stage.addEventListener("dblclick", e => { if (e.target !== lbImg || Date.now() - lastTouch < 800) return; /* phones send dblclick after a double tap too */ if (Z.z > 1) zReset(); else { zAt(e.clientX, e.clientY, 2.5); zApply(true); } });
+stage.addEventListener("wheel", e => { if (!lb.classList.contains("open")) return; e.preventDefault(); zAt(e.clientX, e.clientY, Z.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); zApply(false); }, { passive: false });
+let md = null;
+stage.addEventListener("mousedown", e => { if (Z.z > 1 && e.target === lbImg) { e.preventDefault(); md = { x: e.clientX - Z.x, y: e.clientY - Z.y }; } });
+addEventListener("mousemove", e => { if (md) { Z.x = e.clientX - md.x; Z.y = e.clientY - md.y; zClamp(); zApply(false); } });
+addEventListener("mouseup", () => { md = null; });
 
 // ---------- slideshow (TV friendly, gentle cross-fade) ----------
 const ss = $("#ss"), slides = [$("#ssA"), $("#ssB")];
@@ -592,23 +662,29 @@ const SHOWS = { shared: [], mine: [], admin: false, key: "g-shows:" + location.p
 try { SHOWS.mine = JSON.parse(localStorage.getItem(SHOWS.key) || "[]"); } catch {}
 let SHARED_IN = "";  // #s=<id>: a friend's slideshow link, opened after the album unlocks
 (() => { if (!CFG.locked) return;
-  const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/), k = location.hash.match(/(?:^#|&)s=([0-9a-f]{8})/);
+  const m = location.hash.match(/(?:^#|&)org=([0-9a-fA-F-]{24,80})/), k = location.hash.match(/(?:^#|&)s=([0-9a-z-]{4,40})/);
   if (m) localStorage.setItem(SHOWS.orgKey, m[1]);
   if (k) SHARED_IN = k[1];
   if (m || k) history.replaceState(null, "", location.pathname + location.search); })();
 async function openSharedIn() {
-  const id = SHARED_IN; SHARED_IN = ""; if (!id || !H.token) return;
+  const id = SHARED_IN; SHARED_IN = ""; if (!id) return;
+  const baked = (A.shows || []).find(x => x.id === id);
+  if (baked) { SS.show = id; saveSS(); return playCard(baked.name, (baked.items || []).filter(i => i.id).length, !!(baked.songs || []).length); }
+  if (!H.token) return;
   try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}&s=${id}`, { cache: "no-store" }); if (!r.ok) return;
     const x = (await r.json()).link, have = new Set(A.photos.map(p => p.id)), ids = x.ids.filter(i => have.has(i)); if (!ids.length) return;
     SHOWS.mine = [...SHOWS.mine.filter(y => y.id !== "s" + id), { id: "s" + id, name: x.name, ids }]; saveMine();
     SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
-    // straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
-    const go = document.createElement("div"); go.className = "go-play";
-    go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(x.name)}</b><span>▶ Play slideshow</span><i>${ids.length} photos${(x.songs || []).length ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
-    document.body.append(go); document.body.style.overflow = "hidden";
-    go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
-    go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
+    playCard(x.name, ids.length, !!(x.songs || []).length);
   } catch {}
+}
+// straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
+function playCard(name, n, withMusic) {
+  const go = document.createElement("div"); go.className = "go-play";
+  go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(name)}</b><span>▶ Play slideshow</span><i>${n} photos${withMusic ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
+  document.body.append(go); document.body.style.overflow = "hidden";
+  go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
+  go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
 }
 // share my slideshow as a short link; it opens for anyone who has the album password
 async function shareShow(show, hint) {
@@ -650,8 +726,75 @@ async function downloadShow(show, hint) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   hint(`Downloaded ${files.length} photos as one file.`);
 }
+// ---------- "Download for USB": the slideshow as it is set up now, its songs, and an offline player ----------
+async function usbPackage(hint) {
+  const items = buildDeck(), files = [], list = [], dir = (A.title || "Slideshow").replace(/[^\w\- ]+/g, " ").replace(/\s+/g, " ").trim() || "Slideshow";
+  const cs = curShow(), songs = cs?.items && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
+  let n = 0; const total = items.filter(p => !p.card).length;
+  for (const p of items) {
+    if (p.card) { list.push({ card: p.card, sub: p.sub || "", ...(p.ms ? { ms: p.ms } : {}) }); continue; }
+    hint(`Getting photo ${++n} of ${total}… (keep this page open)`);
+    const u = src("full", p.id);
+    const blob = u.startsWith("locked:") ? new Blob([await openBox(AKEY, await getBin(u.slice(7)))], { type: "image/webp" }) : await (await fetch(u)).blob();
+    const bm = await createImageBitmap(blob), cv = document.createElement("canvas"); cv.width = bm.width; cv.height = bm.height; cv.getContext("2d").drawImage(bm, 0, 0); bm.close?.();
+    const jpg = await new Promise(r => cv.toBlob(r, "image/jpeg", .9)), name = `photos/${String(n).padStart(4, "0")}.jpg`;
+    files.push({ name: `${dir}/${name}`, data: new Uint8Array(await jpg.arrayBuffer()) }); list.push({ src: name, ...(p.ms ? { ms: p.ms } : {}) });
+  }
+  const music = [];
+  for (let i = 0; i < songs.length; i++) {
+    const s = songs[i]; hint(`Getting song ${i + 1} of ${songs.length}…`);
+    const u = s.url ? null : src("music", s.id, s.ext);
+    const data = s.url ? new Uint8Array(await (await fetch(s.url)).arrayBuffer()) : u.startsWith("locked:") ? new Uint8Array(await openBox(AKEY, await getBin(u.slice(7)))) : new Uint8Array(await (await fetch(u)).arrayBuffer());
+    const ext = s.ext || (s.title.match(/\.(\w+)$/)?.[1]) || "mp3", name = `music/${String(i + 1).padStart(2, "0")} ${s.title.replace(/[^\w\- ]+/g, "").trim() || "song"}.${ext}`;
+    files.push({ name: `${dir}/${name}`, data }); music.push(name);
+  }
+  const css = getComputedStyle(document.documentElement), c = k => css.getPropertyValue(k).trim();
+  const show = { title: A.title, speed: SS.speed, fx: SS.fx || "fade", items: list, music,
+    colors: { paper: c("--paper") || "#f7f2e7", navy: c("--navy") || "#1f5a3a", accent: c("--accent") || "#b3262d" } };
+  files.push({ name: `${dir}/Play slideshow.html`, data: new TextEncoder().encode(usbPlayer(show)) });
+  files.push({ name: `${dir}/README.txt`, data: new TextEncoder().encode(`${A.title}\r\n\r\nOpen "Play slideshow.html" (double-click) in Chrome or Edge. No internet needed.\r\nClick the screen to start. Keys: F = full screen, Space = pause, arrows = back/next, M = music on/off.\r\nIf the music does not play, pick the songs in the music folder with any music player.\r\n${total} photos, ${music.length} songs.\r\n`) });
+  hint("Packing…");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = `${dir} (USB).zip`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+  hint(`Done: ${total} photos and ${music.length} song${music.length === 1 ? "" : "s"} in “${dir} (USB).zip”. Unzip it onto the USB stick, then open “Play slideshow.html”.`);
+}
+function usbPlayer(show) {  // one self-contained page; runs from the USB with no internet
+  const data = JSON.stringify(show).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(show.title)}</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,Segoe UI,Arial,sans-serif}
+img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity 1s ease}
+img.on{opacity:1}.zoom img.on{animation:z var(--t) linear forwards}@keyframes z{from{transform:scale(1)}to{transform:scale(1.06)}}
+#card,#start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:${show.colors.paper};opacity:0;transition:opacity .8s}
+#card.on,#start{opacity:1}#card small{display:block;color:${show.colors.accent};font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(14px,1.8vw,22px)}
+#card h2,#start h1{font-family:Georgia,"Times New Roman",serif;color:${show.colors.navy};font-size:clamp(36px,7vw,100px);line-height:1.05;margin:.25em 0 .2em}
+#card i{display:block;width:90px;height:4px;border-radius:4px;background:${show.colors.accent};margin:0 auto}
+#start{cursor:pointer;z-index:2}#start p{color:${show.colors.navy};font-size:clamp(16px,2vw,24px)}#start b{display:inline-block;margin-top:10px;background:${show.colors.navy};color:#fff;border-radius:99px;padding:14px 30px;font-size:clamp(18px,2.2vw,26px)}
+body.idle{cursor:none}</style></head><body>
+<img id="a" alt=""><img id="b" alt=""><div id="card"><div><small id="cs"></small><h2 id="ct"></h2><i></i></div></div>
+<div id="start"><div><h1></h1><p></p><b>▶ Click to start</b><p style="font-size:15px;opacity:.75">F = full screen · Space = pause · ← → = back / next · M = music</p></div></div>
+<script>
+const S=${data};const $=s=>document.querySelector(s),ms=Math.max(2,Math.min(12,+S.speed||5))*1000,imgs=[$("#a"),$("#b")];
+document.title=S.title;$("#start h1").textContent=S.title;$("#start p").textContent=S.items.filter(x=>x.src).length+" photos"+(S.music.length?" · "+S.music.length+(S.music.length>1?" songs":" song"):"");
+if(S.fx==="zoom")document.body.classList.add("zoom");document.body.style.setProperty("--t",(ms/1000+1)+"s");
+let i=-1,f=0,t=0,paused=false,m=0;const au=new Audio();au.onended=()=>{m=(m+1)%S.music.length;au.src=S.music[m];au.play().catch(()=>{})};
+function show(){const p=S.items[i];clearTimeout(t);
+ if(p.card){$("#ct").textContent=p.card;$("#cs").textContent=p.sub||"";$("#card").classList.add("on");imgs.forEach(x=>x.classList.remove("on"));wait(p.ms||Math.max(3000,Math.min(4500,ms)));}
+ else{const im=imgs[f^=1],o=imgs[f^1];im.classList.remove("on");im.onload=()=>{$("#card").classList.remove("on");void im.offsetWidth;im.classList.add("on");o.classList.remove("on");wait(p.ms||ms)};im.onerror=()=>next();im.src=p.src;
+  const n=S.items[(i+1)%S.items.length];if(n&&n.src)new Image().src=n.src;}}
+function wait(d){if(!paused)t=setTimeout(next,d)}
+function next(){i=(i+1)%S.items.length;show()}function back(){i=(i-1+S.items.length)%S.items.length;show()}
+function pause(){paused=!paused;if(paused){clearTimeout(t);au.pause()}else{next();if(S.music.length)au.play().catch(()=>{})}}
+$("#start").onclick=()=>{$("#start").remove();document.documentElement.requestFullscreen?.().catch(()=>{});if(S.music.length){au.src=S.music[0];au.play().catch(()=>{})}next()};
+addEventListener("keydown",e=>{if($("#start")){if(e.key===" "||e.key==="Enter")$("#start").click();return}
+ if(e.key===" "){e.preventDefault();pause()}else if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")back();
+ else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ else if(e.key==="m"||e.key==="M")au.muted=!au.muted});
+let it=0;addEventListener("mousemove",()=>{document.body.classList.remove("idle");clearTimeout(it);it=setTimeout(()=>document.body.classList.add("idle"),2000)});
+<\/script></body></html>`;
+}
 const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
-const allShows = () => [...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
+const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.items || []).filter(i => i.id).map(i => i.id), shared: true, baked: true })),
+  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
@@ -666,12 +809,15 @@ async function showsSend(body) {
 }
 const saveMine = () => localStorage.setItem(SHOWS.key, JSON.stringify(SHOWS.mine));
 const GNAME = g => g === "__best" ? "Best of" : g;
-const groupPhotos = g => g === "__best" ? best() : A.photos.filter(p => p.group === g);
+const groupPhotos = g => g === "__best" ? best() : A.photos.filter(p => inG(p, g));
 const basePhotos = () => { const s = curShow(); if (s) { const on = new Set(s.ids); return A.photos.filter(p => on.has(p.id)); }
   return SS.one ? A.photos.filter(p => !p.alt) : A.photos; };
 const pickDeck = () => curShow() ? basePhotos() : SS.groups.length ? [...new Set(SS.groups.flatMap(g => groupPhotos(g).filter(p => !(SS.one && p.alt))))] : basePhotos();
 // with title cards: opening card, then each section with its own card, then a closing card
 function buildDeck() {
+  const cs = curShow();
+  if (cs?.items) { const have = new Map(A.photos.map(p => [p.id, p]));
+    return cs.items.map(i => i.card ? { card: i.card, sub: i.sub || "", ms: i.ms } : have.has(i.id) ? { ...have.get(i.id), ms: i.ms } : null).filter(Boolean); }
   if (!SS.cards) return pickDeck();
   const pool = new Set(pickDeck().map(p => p.id)), show = curShow();
   const order = SS.groups.length && !show ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
@@ -691,7 +837,7 @@ function applySpeed() {
 async function openSetup() {
   await showsLoad();
   if (SS.show && !curShow()) SS.show = "";
-  const groups = [...new Set(A.photos.map(p => p.group).filter(Boolean))];
+  const groups = allKinds(A);
   if (best().length) groups.unshift("__best");
   SS.groups = SS.groups.filter(g => groups.includes(g));
   const albumSongs = A.music || [];
@@ -750,6 +896,8 @@ async function openSetup() {
   $("#shTvBtn").onclick = () => { $("#shTv").hidden = !$("#shTv").hidden; };
   $("#shClose").onclick = () => { $("#sheet").hidden = true; };
   $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
+  $("#shUsb").onclick = async e => { const b = e.currentTarget, h = t => { $("#shUsbHint").textContent = t; }; if (b.disabled) return;
+    saveSS(); b.disabled = true; try { await usbPackage(h); } catch (err) { h("The download stopped (" + (err?.message || "error") + "). Please try again."); } b.disabled = false; };
   $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, buildDeck()); };
   paintAll(); $("#sheet").hidden = false; $(".sh-go").focus({ preventScroll: true });
 }
@@ -804,34 +952,70 @@ function picker(show, done) {
   count(); where(); pk.hidden = false; $("#pkName").focus({ preventScroll: true });
 }
 
+// ---------- live party photos: guests' new posts in the party room (album.json "live") pop in next ----------
+const LIVE = { queue: [], pool: [], seen: new Set(), timer: 0, n: 0, key: "g-live:" + location.pathname };
+try { LIVE.seen = new Set(JSON.parse(localStorage.getItem(LIVE.key) || "[]")); } catch {}
+const liveUrl = (x, q) => `${A.live}${A.live.includes("?") ? "&" : "?"}${q}`;
+async function livePoll() {
+  if (!A.live) return;
+  try {
+    const r = await fetch(liveUrl(A.live, "a=feed"), { cache: "no-store" }); if (!r.ok) return;
+    const items = ((await r.json()).items || []).filter(x => x.photo);
+    for (const x of items.slice().reverse()) {  // oldest first, so the queue plays in posting order
+      const it = { live: liveUrl(A.live, "a=img&id=" + x.id), by: x.name || "", id: "l" + x.id };
+      if (!LIVE.pool.some(y => y.id === it.id)) LIVE.pool.push(it);
+      if (!LIVE.seen.has(it.id) && !LIVE.queue.some(y => y.id === it.id)) LIVE.queue.push(it);
+    }
+  } catch {}
+}
+function liveStart() { if (!A.live || (A.liveUntil && Date.now() > Date.parse(A.liveUntil))) return; livePoll(); clearInterval(LIVE.timer); LIVE.timer = setInterval(livePoll, 15000); }
+function liveStop() { clearInterval(LIVE.timer); }
+function liveNext() {  // a new post first; otherwise every 8th slide replays one from tonight
+  if (LIVE.queue.length) { const it = LIVE.queue.shift(); LIVE.seen.add(it.id); localStorage.setItem(LIVE.key, JSON.stringify([...LIVE.seen].slice(-2000))); return it; }
+  if (LIVE.pool.length && ++LIVE.n % 8 === 0) return LIVE.pool[Math.floor(Math.random() * LIVE.pool.length)];
+  return null;
+}
+let liveItem = null;
+
 function slideshow(i, list) {
   deck = list || shown;
   if (!deck.length) return;
-  playlist = [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
-  ss.classList.remove("fx-fade", "fx-zoom", "fx-slide"); ss.classList.add("fx-" + (SS.fx || "fade"));
+  const cs = curShow(); TIMED = !!(cs?.items && deck.some(p => p.ms));
+  playlist = TIMED && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
+  // composed show: each item starts at a set time from the start of the song (kept in step with the music)
+  if (TIMED) { let t = 0; STARTS = deck.map(p => { const a = t; t += p.ms || SLIDE_MS; return a; }); STARTS.total = t; }
+  ss.classList.remove("fx-fade", "fx-zoom", "fx-slide", "fx-cut"); ss.classList.add("fx-" + ((TIMED && cs.fx) || SS.fx || "fade"));
   applySpeed();
   si = i % deck.length; paused = false; ss.classList.add("open"); document.body.style.overflow = "hidden";
   $("#ssTitle").textContent = A.title; $("#ssPause").textContent = "❚❚";
   ss.requestFullscreen?.().catch(() => {});
   navigator.wakeLock?.request("screen").then(l => (ss._lock = l)).catch(() => {});
   history.pushState({ ss: 1 }, "");
-  musicStart(); put(); poke();
+  musicStart(); if (!TIMED) liveStart(); tStart = performance.now(); put(); poke();
 }
-let curMs = 5000;
+let curMs = 5000, TIMED = false, STARTS = [], tStart = 0;
+// the show's clock: the song's own position when music plays, else the time since start
+const showNow = () => TIMED && music.el && !music.el.paused && playlist.length === 1 ? music.el.currentTime * 1000 % (STARTS.total || 1e12) : (performance.now() - tStart) % (STARTS.total || 1e12);
 function put() {
-  const p = deck[si], card = $("#ssCard");
+  const p = liveItem || deck[si], card = $("#ssCard");
+  $("#ssLive").classList.toggle("show", !!p.live); if (p.live) $("#ssLive").textContent = "📸 Live tonight" + (p.by ? " · " + p.by : "");
   if (p.card) {  // title card
     $("#ssCardTitle").textContent = p.card; $("#ssCardSub").textContent = p.sub || "";
     card.classList.add("show"); slides.forEach(s => { if (s.classList.contains("show")) { s.classList.remove("show"); s.classList.add("out"); } });
-    t0 = performance.now(); schedule(Math.max(3000, Math.min(4500, SLIDE_MS)));
-    const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
+    t0 = performance.now(); schedule(TIMED ? timedMs() : Math.max(3000, Math.min(4500, SLIDE_MS)));
+    for (let k = 1; k <= (TIMED ? 4 : 1); k++) { const n = deck[(si + k) % deck.length]; if (n && !n.card) preload("full", n.id); }
     return;
   }
   const img = slides[flip ^= 1], other = slides[flip ^ 1];
   img.classList.remove("show", "out"); img.style.transformOrigin = `${20 + Math.random() * 60}% ${20 + Math.random() * 60}%`;
-  const go = () => { card.classList.remove("show"); img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(); };
-  img.onload = go; img.onerror = () => nextSlide(); setSrc(img, "full", p.id).catch(() => nextSlide());
-  const n = deck[(si + 1) % deck.length]; if (n && !n.card) preload("full", n.id);
+  const go = () => { card.classList.remove("show"); img.classList.add("show"); other.classList.remove("show"); other.classList.add("out"); t0 = performance.now(); schedule(TIMED ? timedMs() : 0); };
+  img.onload = go; img.onerror = () => nextSlide();
+  if (p.live) img.src = p.live; else setSrc(img, "full", p.id).catch(() => nextSlide());
+  for (let k = 1; k <= (TIMED ? 4 : 1); k++) { const n = deck[(si + k) % deck.length]; if (n && !n.card) preload("full", n.id); }
+}
+function timedMs() {  // time left until the next item is due (at least a moment, so a late photo still shows)
+  const next = si + 1 < deck.length ? STARTS[si + 1] : STARTS.total, now = showNow();
+  return Math.max(120, (next - now + STARTS.total) % STARTS.total || next - now);
 }
 function schedule(ms) {
   if (ms) curMs = ms; else if (!deck[si]?.card) curMs = SLIDE_MS;
@@ -841,10 +1025,16 @@ function schedule(ms) {
   const bar = $("#ssBar"), tick = () => { bar.style.width = Math.min(100, (performance.now() - t0) / curMs * 100) + "%"; if (!paused) raf = requestAnimationFrame(tick); };
   tick();
 }
-function nextSlide() { si = (si + 1) % deck.length; put(); }
+function nextSlide() {  // a live party photo slips in between album photos; the album then carries on
+  const l = deck[si]?.card || TIMED ? null : liveNext();
+  if (TIMED && si + 1 >= deck.length) tStart = performance.now();
+  if (l) liveItem = l; else { liveItem = null; si = (si + 1) % deck.length; }
+  put();
+}
 function togglePause() { paused = !paused; $("#ssPause").textContent = paused ? "▶" : "❚❚"; if (!paused) { t0 = performance.now(); schedule(); musicPlay(); } else { clearTimeout(timer); musicPause(); } }
 function stopShow(fromPop) {
-  clearTimeout(timer); cancelAnimationFrame(raf); ss.classList.remove("open"); document.body.style.overflow = ""; musicStop();
+  clearTimeout(timer); cancelAnimationFrame(raf); ss.classList.remove("open"); document.body.style.overflow = ""; musicStop(); liveStop(); liveItem = null;
+  $("#ssLive").classList.remove("show");
   $("#ssCard").classList.remove("show");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   ss._lock?.release?.(); if (!fromPop && history.state?.ss) history.back();

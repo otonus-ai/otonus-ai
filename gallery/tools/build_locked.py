@@ -128,7 +128,7 @@ def main():
             if got.get(p): r["tags"] = got[p]
         tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
     photos = [(t, n, r) for t, n, r, _ in photos]
-    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil") if k in cfg}
+    album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil", "shows") if k in cfg}
     album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})
     with open(f"{a.out}/e/album.bin", "wb") as fh:
         fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))

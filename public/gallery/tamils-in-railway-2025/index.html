@@ -107,6 +107,13 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.ss.fx-zoom img.show{animation:none}.ss.fx-slide img,.ss.fx-slide img.out{transform:none}}
 .ss-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--paper);opacity:0;transition:opacity .8s ease;pointer-events:none}
 .ss-card.show{opacity:1}
+.go-play{position:fixed;inset:0;z-index:70;background:var(--paper);display:grid;place-items:center;text-align:center;padding:24px}
+.go-play button{all:unset;cursor:pointer;display:grid;gap:14px;justify-items:center}
+.go-play small{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(12px,1.6vw,18px)}
+.go-play b{font-family:var(--display);color:var(--navy);font-size:clamp(34px,7vw,90px);line-height:1.05}
+.go-play span{background:var(--navy);color:#fff;border-radius:99px;padding:18px 40px;font-size:clamp(20px,2.6vw,30px);font-weight:700}
+.go-play i{color:var(--muted);font-style:normal}
+.go-play .go-x{position:absolute;bottom:28px;left:0;right:0;color:var(--muted);font-size:15px}
 .ss-card small{display:block;color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(13px,1.6vw,20px)}
 .ss-card h2{font-family:var(--display);color:var(--navy);font-size:clamp(34px,7vw,96px);line-height:1.05;margin:.25em 0 .2em}
 .ss-card i{display:block;width:90px;height:4px;border-radius:4px;background:var(--accent);margin:0 auto}
@@ -595,7 +602,12 @@ async function openSharedIn() {
     const x = (await r.json()).link, have = new Set(A.photos.map(p => p.id)), ids = x.ids.filter(i => have.has(i)); if (!ids.length) return;
     SHOWS.mine = [...SHOWS.mine.filter(y => y.id !== "s" + id), { id: "s" + id, name: x.name, ids }]; saveMine();
     SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
-    openSetup();
+    // straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
+    const go = document.createElement("div"); go.className = "go-play";
+    go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(x.name)}</b><span>▶ Play slideshow</span><i>${ids.length} photos${(x.songs || []).length ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
+    document.body.append(go); document.body.style.overflow = "hidden";
+    go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
+    go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
   } catch {}
 }
 // share my slideshow as a short link; it opens for anyone who has the album password

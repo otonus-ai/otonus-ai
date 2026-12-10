@@ -5,7 +5,7 @@
 define('LIB_ONLY', 1);
 require __DIR__ . '/api.php';
 header('X-Robots-Tag: noindex, nofollow');
-header('Cache-Control: no-store');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0'); header('Pragma: no-cache'); header('Expires: 0'); header('X-LiteSpeed-Cache-Control: no-cache');
 
 function admins_file() { return data_dir() . '/admins.json'; }
 function admins() { $l = is_file(admins_file()) ? json_decode(file_get_contents(admins_file()), true) : []; return is_array($l) ? $l : []; }
@@ -69,6 +69,21 @@ function state($me) {
 }
 
 if ($a === 'state') out(state($me));
+
+// Server check: which server answered, where the data lives, and what is saved right now. No secrets.
+if ($a === 'diag') {
+  $dir = data_dir(); clearstatcache();
+  $db = json_decode(@file_get_contents("$dir/db.json"), true) ?: [];
+  $rm = json_decode(@file_get_contents("$dir/room.json"), true) ?: [];
+  $g = $db['guests'] ?? [];
+  $t = function ($f) use ($dir) { return is_file("$dir/$f") ? date('D H:i:s', filemtime("$dir/$f")) : 'none'; };
+  out(['ok' => true, 'server' => gethostname() . ' / ' . ($_SERVER['SERVER_ADDR'] ?? '?'), 'pid' => getmypid(),
+    'folder' => (strpos($dir, '/otonus-events-data/') !== false ? 'outside the website (good): ' : 'INSIDE the website folder (fallback): ') . implode('/', array_slice(explode('/', $dir), -2)),
+    'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
+    'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
+    'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
+    'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir)]);
+}
 
 if ($a === 'guest' && $post) {
   $key = phone_key($in['phone'] ?? '');

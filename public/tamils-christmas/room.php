@@ -15,7 +15,7 @@ const MIN_FREE = 200000000;  // stop taking photos when less than ~200 MB is fre
 function out($data, $code = 200) {
   http_response_code($code);
   header('Content-Type: application/json; charset=utf-8');
-  header('Cache-Control: no-store');
+  header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0'); header('Pragma: no-cache'); header('Expires: 0'); header('X-LiteSpeed-Cache-Control: no-cache');
   echo json_encode($data); exit;
 }
 function fail($msg, $code = 400) { out(['ok' => false, 'error' => $msg], $code); }
@@ -53,13 +53,15 @@ function with_feed(callable $fn) {
   if (!is_array($db) && is_file("$dir/room.bak")) $db = json_decode(file_get_contents("$dir/room.bak"), true);
   if (!is_array($db)) $db = [];
   $db += ['items' => [], 'next' => 1, 'rl' => []];
-  $before = json_encode($db);
+  $F = JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR;
+  $before = json_encode($db, $F);
   $result = $fn($db);
-  if (json_encode($db) !== $before) {
-    $j = json_encode($db, JSON_INVALID_UTF8_SUBSTITUTE);
+  if (json_encode($db, $F) !== $before) {
+    $j = json_encode($db, $F);
     if ($j === false || file_put_contents("$dir/room.tmp", $j) !== strlen($j)) { flock($lock, LOCK_UN); fail('storage', 507); }
     if (is_file("$dir/room.json") && filesize("$dir/room.json") > 2) @copy("$dir/room.json", "$dir/room.bak");
-    rename("$dir/room.tmp", "$dir/room.json");
+    // Saved only if the file on disk now holds exactly the new data.
+    if (!rename("$dir/room.tmp", "$dir/room.json") || (clearstatcache() || true) && @file_get_contents("$dir/room.json") !== $j) { flock($lock, LOCK_UN); fail('storage', 507); }
   }
   flock($lock, LOCK_UN);
   return $result;

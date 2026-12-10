@@ -7,7 +7,7 @@
 //   https://otonus.ai/tamils-christmas/api.php?a=list&org=CODE        (web page)
 //   https://otonus.ai/tamils-christmas/api.php?a=csv&org=CODE         (download for Excel)
 header('X-Robots-Tag: noindex, nofollow');
-header('Cache-Control: no-store');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0'); header('Pragma: no-cache'); header('Expires: 0'); header('X-LiteSpeed-Cache-Control: no-cache');
 
 const SLUG = 'tamils-xmas26';
 const OLD_SLUG = 'hitachi' . '-xmas26'; // first storage folder name; moved to SLUG on first use
@@ -49,13 +49,15 @@ function with_db(callable $fn) {
   if (!is_array($db) && is_file("$dir/db.bak")) $db = json_decode(file_get_contents("$dir/db.bak"), true);
   if (!is_array($db)) $db = [];
   $db += ['guests' => [], 'rl' => []];
-  $before = json_encode($db);
+  $F = JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR;
+  $before = json_encode($db, $F);
   $result = $fn($db);
-  if (json_encode($db) !== $before) {
-    $j = json_encode($db, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+  if (json_encode($db, $F) !== $before) {
+    $j = json_encode($db, JSON_PRETTY_PRINT | $F);
     if ($j === false || file_put_contents("$dir/db.tmp", $j) !== strlen($j)) { flock($lock, LOCK_UN); fail('storage', 507); }
     if (is_file("$dir/db.json") && filesize("$dir/db.json") > 2) @copy("$dir/db.json", "$dir/db.bak");
-    rename("$dir/db.tmp", "$dir/db.json");
+    // Saved only if the file on disk now holds exactly the new data.
+    if (!rename("$dir/db.tmp", "$dir/db.json") || (clearstatcache() || true) && @file_get_contents("$dir/db.json") !== $j) { flock($lock, LOCK_UN); fail('storage', 507); }
   }
   flock($lock, LOCK_UN);
   return $result;

@@ -64,7 +64,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -158,6 +158,14 @@ if ($a === 'task_set' && $post) {
     return null;
   });
   out(['ok' => (bool)$res, 'task' => $res]);
+}
+// A mobile number for a task owner (for the WhatsApp Remind button). Private admin data only.
+if ($a === 'person_phone' && $post) {
+  $name = strtolower(str_in($in, 'name', 60)); $phone = str_in($in, 'phone', 30);
+  if ($name === '') fail('input');
+  if ($phone !== '' && strlen(phone_key($phone)) < 10) fail('phone');
+  with_db(function (&$db) use ($name, $phone) { $db['phones'] = $db['phones'] ?? []; if ($phone === '') unset($db['phones'][$name]); else $db['phones'][$name] = $phone; });
+  out(['ok' => true]);
 }
 if ($a === 'task_remove' && $post) {
   $id = (string)($in['id'] ?? '');

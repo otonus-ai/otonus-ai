@@ -199,6 +199,7 @@ $('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?
 let tf='open', tp='';
 const ST={todo:'To do',doing:'Doing',done:'Done'};
 function people(){const n=new Set([...(S.team||[]),...S.tasks.map(t=>t.who).filter(Boolean),...S.guests.map(g=>g.name)]);return [...n]}
+function phoneOf(name){const k=(name||'').trim().toLowerCase();if(!k)return '';if(S.phones&&S.phones[k])return S.phones[k];const g=guestOf(name);return g?g.phone:''}
 function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests.find(g=>g.name.trim().toLowerCase()===k):null}
 function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
   $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
@@ -211,15 +212,19 @@ function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doi
   const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
   const L=$('tlist');L.innerHTML=list.length?'':'<p class="muted">Nothing here.</p>';
   list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
-    const msg='Hi '+(t.who||'').split(' ')[0]+', for the Tamils in Railway Christmas party, could you please take care of this: '+t.title+(t.due?' (by '+t.due+')':'')+(t.note?'. '+t.note:'')+'. Thank you!';
+    const first=(t.who||'').split(/\s|,/)[0];const msg='Hi '+first+', a reminder for Saturday: '+t.title+(t.due&&t.due!=='Sat Dec 12'?' (by '+t.due+')':'')+'. Thank you!';
+    const ph=phoneOf(t.who);
     d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
     <div class="more"><div class="seg">${['todo','doing','done'].map(k=>`<button class="${k}${t.status===k?' on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
     <input class="who" list="people" value="${esc(t.who)}" placeholder="Give to..." style="flex:1 1 140px;width:auto">
-    ${gu?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(gu.phone)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp</a>`}
+    ${t.who&&t.status!=='done'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(msg)}">Remind${ph?'':' (pick contact)'}</a>`:''}
+    ${t.who?`<button class="btn sec setph" style="min-height:34px;padding:0 12px;font-size:13px">${ph?'Mobile ✓':'Add mobile'}</button>`:''}
     <button class="btn del">Remove</button></div>`;
     const set=f=>api('task_set',{id:t.id,set:f}).then(r=>{if(r.ok){Object.assign(t,r.task);rTasks()}});
     d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>set({status:b.dataset.s}));
     d.querySelector('.who').onchange=e=>set({who:e.target.value});
+    const sp=d.querySelector('.setph');if(sp)sp.onclick=()=>{const box=document.createElement('div');box.className='more';box.innerHTML=`<input type="tel" placeholder="${esc(first)}’s mobile" value="${esc(ph||'')}" style="flex:1 1 160px;width:auto"><button class="btn pri" style="min-height:34px">Save</button><span class="muted"></span>`;sp.replaceWith(box);
+      box.querySelector('button').onclick=async()=>{const v=box.querySelector('input').value.trim();const r=await api('person_phone',{name:t.who,phone:v});if(r.ok){const k=t.who.trim().toLowerCase();S.phones=S.phones||{};if(v)S.phones[k]=v;else delete S.phones[k];rTasks()}else box.querySelector('span').textContent='Please type a 10-digit mobile.'}};
     twoTap(d.querySelector('.del'),'Remove',()=>api('task_remove',{id:t.id}).then(r=>{if(r.ok){S.tasks=S.tasks.filter(x=>x!==t);rTasks()}}));
     L.append(d)})}
 document.querySelectorAll('#tfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#tfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');tf=c.dataset.f;rTasks()});

@@ -58,6 +58,13 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
+.grid .sec{flex-basis:100%;margin:18px 0 4px;font-family:var(--display);color:var(--navy);font-size:22px}
+.grid .sec:first-child{margin-top:0}
+.grid .sec small{font-family:var(--sans,inherit);font-size:14px;color:var(--muted);font-weight:400}
+.grid.small .tile.s{height:var(--row-s);border-radius:6px}
+:root{--row-s:92px}
+.size-row{text-align:center;margin:14px 0 0}
+.btn.flash{outline:3px solid var(--accent);outline-offset:3px}
 .tile{position:relative;flex-grow:1;height:var(--row);border-radius:10px;overflow:hidden;background:var(--sand);border:0;padding:0}
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
 .tile img.in{opacity:1}
@@ -76,7 +83,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .ib{margin-left:auto;display:flex;gap:8px}
 .icon[hidden]{display:none}
 .icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;display:grid;place-items:center;text-decoration:none}
-.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:pan-y}
+.stage{position:relative;flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.stage.zoomed img{cursor:grab;border-radius:0}.stage.zoomed .nav{opacity:.35}
 .stage img{max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);border-radius:10px;transition:transform .25s ease,opacity .2s ease;user-select:none;-webkit-user-drag:none}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:28px;color:var(--ink);display:grid;place-items:center}
 .nav.prev{left:16px}.nav.next{right:16px}
@@ -180,7 +188,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .themed .card{border-top:4px solid var(--accent)}
 .hero.has-banner .card{margin-top:16px}
 @media (max-width:640px){
-  :root{--row:150px}
+  :root{--row:150px;--row-s:64px}
   .banner{aspect-ratio:var(--banner-ratio-phone,2/1);border-radius:16px}
   .hero.has-banner .card{margin-top:12px}
   .card .orn{display:none}
@@ -398,6 +406,7 @@ function show(a, url) {
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
+        <button class="btn soft" id="usbTop">💾 Download for USB</button>
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
         <button class="btn soft" id="share">Copy private link</button>
       </div>
@@ -407,6 +416,7 @@ function show(a, url) {
     ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
     <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button><button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
+    <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
   <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
@@ -416,6 +426,7 @@ function show(a, url) {
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
+  $("#usbTop").onclick = () => { openSetup(); const b = $("#shUsb"); b.scrollIntoView({ block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2400); };
   $("#share").onclick = async e => {
     const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
     try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
@@ -481,19 +492,30 @@ function paintHearts() {
 function paintHeartBtn() { const p = shown[cur], b = $("#lbHeart"), n = H.counts[p.id] || 0, m = H.mine.has(p.id);
   b.textContent = (m ? "♥" : "♡") + (n ? " " + n : ""); b.setAttribute("aria-pressed", m); }
 
-const PAGE = 100;
-let limit = PAGE;
+// small tiles (default): the first 10 photos big, the rest small so a whole album fits on a few screens
+let SMALL = localStorage.getItem("g-size") !== "large";
+const PAGE = () => SMALL ? 2000 : 100;
+let limit = 100;
 function renderGrid(more) {
   const g = $("#grid");
-  if (!more) limit = PAGE;
+  if (!more) limit = PAGE();
   const list = shown.slice(0, limit);
+  g.classList.toggle("small", SMALL);
+  // a heading per section when the sections follow each other (e.g. Christmas 2024, then Christmas 2025)
+  const gs = list.map(p => p.group || ""), changes = gs.filter((x, i) => i && x !== gs[i - 1]).length;
+  const heads = shown === A.photos && new Set(gs).size > 1 && changes === new Set(gs).size - 1;
+  let big = 0;
   // justified rows: each tile's width follows the photo's shape
-  g.innerHTML = list.map((p, i) => `<button class="tile" data-i="${i}" style="width:calc(var(--row) * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
-    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`).join("")
+  g.innerHTML = list.map((p, i) => {
+    const h = heads && (i === 0 || gs[i] !== gs[i - 1]) ? `<h3 class="sec">${esc(gs[i] || "More")} <small>· ${gs.filter(x => x === gs[i]).length} photos</small></h3>` : "";
+    const sm = SMALL && big++ >= 10, row = sm ? "var(--row-s)" : "var(--row)";
+    return h + `<button class="tile${sm ? " s" : ""}" data-i="${i}" style="width:calc(${row} * ${(p.w / p.h).toFixed(3)});flex-grow:${(p.w / p.h * 100).toFixed(0)}" aria-label="Open photo ${i + 1}">
+    <img loading="${i < 12 ? "eager" : "lazy"}" decoding="async" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"></button>`; }).join("")
     + (shown.length > limit ? `<button class="btn soft more" id="more">Show ${shown.length - limit} more photos</button>` : "");
+  const sb = $("#sizeBtn"); if (sb) { sb.textContent = SMALL ? "Show bigger photos" : "Show small photos (see them all)"; sb.onclick = () => { SMALL = !SMALL; localStorage.setItem("g-size", SMALL ? "small" : "large"); renderGrid(); }; }
   hydrate(g);
   paintHearts();
-  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE; renderGrid(true); };
+  const m = $("#more"); if (m) m.onclick = e => { e.stopPropagation(); limit += PAGE(); renderGrid(true); };
   g.onclick = e => { const t = e.target.closest(".tile"); if (t) viewer(+t.dataset.i); };
 }
 
@@ -511,7 +533,7 @@ function paint() {
   lbImg.style.opacity = .35;
   const im = new Image();
   const want = cur;
-  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; lbImg.style.transform = ""; save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
+  im.onload = () => { if (want !== cur) return; lbImg.src = im.src; lbImg.style.opacity = 1; Z.z = 1; Z.x = Z.y = 0; lbImg.style.transition = ""; lbImg.style.transform = ""; stage.classList.remove("zoomed"); save.href = im.src + (CFG.static || CFG.locked ? "" : "&dl=1"); };
   setSrc(im, "full", p.id).catch(() => {});
   if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
   $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
@@ -534,12 +556,51 @@ addEventListener("keydown", e => {
   if (lb.classList.contains("open")) { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); if (e.key === "Escape") closeViewer(); }
   else if (ss.classList.contains("open")) { if (e.key === "Escape") stopShow(); if (e.key === " ") { e.preventDefault(); togglePause(); } if (e.key === "ArrowRight") nextSlide(); }
 });
-// swipe
-let sx = 0, sy = 0, dx = 0;
-const stage = $("#stage");
-stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; }, { passive: true });
-stage.addEventListener("touchmove", e => { dx = e.touches[0].clientX - sx; if (Math.abs(dx) > Math.abs(e.touches[0].clientY - sy)) lbImg.style.transform = `translateX(${dx}px)`; }, { passive: true });
-stage.addEventListener("touchend", () => { if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); else lbImg.style.transform = ""; });
+// touch: pinch or double-tap to zoom, drag to look around while zoomed; swipe to the next photo only when not zoomed
+const stage = $("#stage"), Z = { z: 1, x: 0, y: 0 };
+const zApply = (anim) => { lbImg.style.transition = anim ? "" : "none"; lbImg.style.transform = Z.z > 1 ? `translate(${Z.x}px,${Z.y}px) scale(${Z.z})` : ""; stage.classList.toggle("zoomed", Z.z > 1); };
+const zClamp = () => { Z.z = Math.min(5, Math.max(1, Z.z)); if (Z.z === 1) { Z.x = Z.y = 0; return; }
+  const r = lbImg.getBoundingClientRect(), w = r.width / Z.z * (Z.z - 1) / 2, h = r.height / Z.z * (Z.z - 1) / 2;
+  Z.x = Math.min(w, Math.max(-w, Z.x)); Z.y = Math.min(h, Math.max(-h, Z.y)); };
+const zReset = () => { Z.z = 1; Z.x = Z.y = 0; zApply(true); };
+function zAt(cx, cy, nz) {  // zoom towards a point on screen
+  const r = stage.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2), k = nz / Z.z;
+  Z.x = ox - (ox - Z.x) * k; Z.y = oy - (oy - Z.y) * k; Z.z = nz; zClamp();
+}
+let t0x = 0, t0y = 0, tdx = 0, tdy = 0, pinch = null, lastTap = 0, moved = false, base = null;
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+let lastTouch = 0;
+stage.addEventListener("touchstart", e => { lastTouch = Date.now();
+  if (e.touches.length === 2) { pinch = { d: dist(e.touches), z: Z.z, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2, x: Z.x, y: Z.y }; moved = true; return; }
+  t0x = e.touches[0].clientX; t0y = e.touches[0].clientY; tdx = tdy = 0; moved = false; base = { x: Z.x, y: Z.y };
+}, { passive: true });
+stage.addEventListener("touchmove", e => {
+  if (e.touches.length === 2 && pinch) { e.preventDefault();
+    const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    Z.z = pinch.z; Z.x = pinch.x; Z.y = pinch.y; zAt(pinch.mx, pinch.my, Math.min(5, Math.max(1, pinch.z * dist(e.touches) / pinch.d)));
+    Z.x += mx - pinch.mx; Z.y += my - pinch.my; zClamp(); zApply(false); return; }
+  if (e.touches.length !== 1 || pinch) return;
+  tdx = e.touches[0].clientX - t0x; tdy = e.touches[0].clientY - t0y; if (Math.abs(tdx) + Math.abs(tdy) > 8) moved = true;
+  if (Z.z > 1) { e.preventDefault(); Z.x = base.x + tdx; Z.y = base.y + tdy; zClamp(); zApply(false); }
+  else if (Math.abs(tdx) > Math.abs(tdy)) { e.preventDefault(); lbImg.style.transition = "none"; lbImg.style.transform = `translateX(${tdx}px)`; }
+}, { passive: false });
+stage.addEventListener("touchend", e => {
+  if (pinch) { if (e.touches.length === 0) { pinch = null; if (Z.z < 1.05) zReset(); } return; }
+  if (Z.z > 1) { if (!moved) dbl(e); return; }
+  if (Math.abs(tdx) > 60 && Math.abs(tdx) > Math.abs(tdy)) step(tdx < 0 ? 1 : -1);
+  else { lbImg.style.transition = ""; lbImg.style.transform = ""; if (!moved) dbl(e); }
+});
+function dbl(e) {  // double tap: zoom in where tapped, or back out
+  const now = Date.now(); if (now - lastTap < 320) { lastTap = 0; const t = e.changedTouches[0];
+    if (Z.z > 1) zReset(); else { zAt(t.clientX, t.clientY, 2.5); zApply(true); } } else lastTap = now;
+}
+// mouse: double-click to zoom, wheel to zoom, drag to look around
+stage.addEventListener("dblclick", e => { if (e.target !== lbImg || Date.now() - lastTouch < 800) return; /* phones send dblclick after a double tap too */ if (Z.z > 1) zReset(); else { zAt(e.clientX, e.clientY, 2.5); zApply(true); } });
+stage.addEventListener("wheel", e => { if (!lb.classList.contains("open")) return; e.preventDefault(); zAt(e.clientX, e.clientY, Z.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); zApply(false); }, { passive: false });
+let md = null;
+stage.addEventListener("mousedown", e => { if (Z.z > 1 && e.target === lbImg) { e.preventDefault(); md = { x: e.clientX - Z.x, y: e.clientY - Z.y }; } });
+addEventListener("mousemove", e => { if (md) { Z.x = e.clientX - md.x; Z.y = e.clientY - md.y; zClamp(); zApply(false); } });
+addEventListener("mouseup", () => { md = null; });
 
 // ---------- slideshow (TV friendly, gentle cross-fade) ----------
 const ss = $("#ss"), slides = [$("#ssA"), $("#ssB")];

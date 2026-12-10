@@ -24,6 +24,12 @@ function who() {
   foreach (admins() as $x) if (hash_equals($x['hash'], $h)) return ['role' => 'helper', 'name' => $x['name'], 'id' => $x['id']];
   return null;
 }
+// A guest is found by their private tok (guests added from a payments list have no mobile), else by mobile.
+function same_guest($g, $key, $tk) {
+  if (tok_ok($tk)) return ($g['tok'] ?? '') === $tk;
+  return $key !== '' && phone_key($g['phone'] ?? '') === $key;
+}
+function name_key($s) { return trim(preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]/', '', strtolower((string)$s)))); }
 function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
 
 $me = who();
@@ -87,11 +93,11 @@ if ($a === 'diag') {
 }
 
 if ($a === 'guest' && $post) {
-  $key = phone_key($in['phone'] ?? '');
+  $key = phone_key($in['phone'] ?? ''); $tk = $in['tok'] ?? '';
   $fields = $in['set'] ?? [];
-  $ok = with_db(function (&$db) use ($key, $fields, $me) {
+  $ok = with_db(function (&$db) use ($key, $tk, $fields, $me) {
     foreach ($db['guests'] as $i => $g) {
-      if (phone_key($g['phone']) !== $key) continue;
+      if (!same_guest($g, $key, $tk)) continue;
       if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
       if (array_key_exists('amount', $fields)) $db['guests'][$i]['amount'] = money($fields['amount']);
       if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
@@ -121,9 +127,9 @@ if ($a === 'guest_add' && $post) {
 }
 
 if ($a === 'guest_remove' && $post) {
-  $key = phone_key($in['phone'] ?? '');
-  $ok = with_db(function (&$db) use ($key) {
-    foreach ($db['guests'] as $i => $g) if (phone_key($g['phone']) === $key) { array_splice($db['guests'], $i, 1); return true; }
+  $key = phone_key($in['phone'] ?? ''); $tk = $in['tok'] ?? '';
+  $ok = with_db(function (&$db) use ($key, $tk) {
+    foreach ($db['guests'] as $i => $g) if (same_guest($g, $key, $tk)) { array_splice($db['guests'], $i, 1); return true; }
     return false;
   });
   out(['ok' => $ok]);
@@ -145,6 +151,42 @@ if ($a === 'budget_remove' && $post) {
     return false;
   });
   out(['ok' => $ok]);
+}
+
+// A pasted payments list (name + amount). The page matched each line to a guest (by tok) or chose "new".
+// Never changes a guest already marked paid; never adds the same name twice.
+if ($a === 'pay_import' && $post) {
+  $price = money($in['price'] ?? 0);
+  $rows = array_slice(is_array($in['rows'] ?? null) ? $in['rows'] : [], 0, 400);
+  $res = with_db(function (&$db) use ($rows, $price, $me) {
+    $r = ['updated' => 0, 'added' => 0, 'skipped' => []];
+    foreach ($rows as $row) {
+      if (!is_array($row)) continue;
+      $name = str_in($row, 'name', 80); $amt = money($row['amount'] ?? 0); $tk = (string)($row['tok'] ?? '');
+      if ($name === '' || $amt <= 0) continue;
+      $people = max(1, min(20, $price > 0 ? (int)round($amt / $price) : 1));
+      $idx = null;
+      foreach ($db['guests'] as $i => $g) if (tok_ok($tk) ? ($g['tok'] ?? '') === $tk : name_key($g['name']) === name_key($name)) { $idx = $i; break; }
+      if ($idx === null && tok_ok($tk)) { $r['skipped'][] = "$name (guest not found)"; continue; }
+      if ($idx !== null) {
+        if (!empty($db['guests'][$idx]['paid'])) { $r['skipped'][] = $db['guests'][$idx]['name'] . ' (already marked paid)'; continue; }
+        $db['guests'][$idx]['paid'] = true; $db['guests'][$idx]['amount'] = $amt;
+        $db['guests'][$idx]['paid_by'] = $me['name']; $db['guests'][$idx]['paid_at'] = date('c');
+        if (empty($db['guests'][$idx]['method'])) $db['guests'][$idx]['method'] = 'e-transfer';
+        $db['guests'][$idx]['party'] = max((int)($db['guests'][$idx]['party'] ?? 1), $people);
+        $db['guests'][$idx]['status'] = 'coming';
+        $r['updated']++;
+      } else {
+        $g = ['name' => $name, 'phone' => '', 'email' => '', 'at' => date('c'), 'added_by_admin' => true, 'from_payments' => true,
+          'status' => 'coming', 'party' => $people, 'paid' => true, 'amount' => $amt, 'method' => 'e-transfer', 'paid_by' => $me['name'], 'paid_at' => date('c')];
+        guest_tok($g); $db['guests'][] = $g; $r['added']++;
+      }
+    }
+    return $r;
+  });
+  if ($price > 0) { $s = settings(); if (empty($s['fee'])) { $s['fee'] = $price; $s['fee_per'] = 'person'; settings_save($s); } }
+  wlog($me['name'] . ' payments list: ' . $res['updated'] . ' updated, ' . $res['added'] . ' added, ' . count($res['skipped']) . ' skipped');
+  out(['ok' => true] + $res);
 }
 
 if ($a === 'settings' && $post) {

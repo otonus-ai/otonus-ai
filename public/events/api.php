@@ -259,7 +259,15 @@ if ($a === 'settings') {
   $u = need_user(); if ($u['role'] !== 'owner') fail('owner', 403);
   $c = config(); $set = [];
   foreach (KEYS as $k) $set[$k] = !empty($c[$k]) ? ($k === 'twilio_token' ? 'saved' : substr($c[$k], 0, 6) . '…' . substr($c[$k], -4)) : '';
-  out(['ok' => true, 'keys' => $set] + methods());
+  $ml = is_file(data_dir() . '/mail-log.json') ? (json_decode(file_get_contents(data_dir() . '/mail-log.json'), true) ?: []) : [];
+  out(['ok' => true, 'keys' => $set, 'mail_log' => array_reverse(array_slice($ml, -10)), 'tz' => date('T')] + methods());
+}
+if ($a === 'mail_test' && $post) {
+  $u = need_user(); if ($u['role'] !== 'owner') fail('owner', 403);
+  $to = email_key(str_in($in, 'to', 120));
+  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) fail('email');
+  $ok = send_mail($to, 'Test from Otonus Events ' . date('g:i A'), "This is a test email from otonus.ai/events, sent at " . date('g:i:s A T') . ".\nIf you can read this, sign-in codes to this address will arrive too.\n");
+  out(['ok' => $ok, 'error' => $ok ? null : 'mail']);
 }
 if ($a === 'settings_save' && $post) {
   $u = need_user(); if ($u['role'] !== 'owner') fail('owner', 403);

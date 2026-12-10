@@ -120,12 +120,26 @@ function rate_ok(&$db, $key, $max) {
   return true;
 }
 
+// Mail goes out through the hosting's own mail server (PHP mail with the envelope sender set).
+// Full headers (Date, Message-ID, MIME) make Gmail less likely to drop or spam it. Every send is logged
+// (time, masked address, result) so the owner can see on the Settings screen whether the server accepted it.
 function send_mail($to, $subject, $body) {
-  $headers = "From: Otonus Events <noreply@otonus.ai>\r\nReply-To: noreply@otonus.ai\r\nContent-Type: text/plain; charset=UTF-8\r\n";
-  if (getenv('OTONUS_EVENTS_MAILLOG')) { file_put_contents(getenv('OTONUS_EVENTS_MAILLOG'), "$to|$subject|$body\n", FILE_APPEND); return true; }
-  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-fnoreply@otonus.ai');
+  $host = 'otonus.ai';
+  $headers = "From: Otonus Events <noreply@$host>\r\nReply-To: info@$host\r\nDate: " . date('r') . "\r\n"
+    . "Message-ID: <" . bin2hex(random_bytes(12)) . "@$host>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\nX-Mailer: Otonus Events\r\n";
+  if (getenv('OTONUS_EVENTS_MAILLOG')) { file_put_contents(getenv('OTONUS_EVENTS_MAILLOG'), "$to|$subject|$body\n", FILE_APPEND); $ok = true; }
+  else $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, "-fnoreply@$host");
+  mail_log($to, $subject, $ok);
+  return $ok;
 }
-
+function mask_email($e) { $p = explode('@', (string)$e); return (strlen($p[0]) > 2 ? substr($p[0], 0, 2) . str_repeat('•', 3) : $p[0]) . '@' . ($p[1] ?? ''); }
+function mail_log($to, $subject, $ok) {
+  $f = data_dir() . '/mail-log.json';
+  $l = is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : [];
+  $l[] = ['at' => date('c'), 'to' => mask_email($to), 'what' => preg_replace('/\d{6}/', '••••••', $subject), 'ok' => (bool)$ok];
+  $l = array_slice($l, -30);
+  @file_put_contents("$f.tmp", json_encode($l)); @rename("$f.tmp", $f);
+}
 // Find or create the user for a verified email or phone. The owner email becomes the owner.
 function user_for(&$db, $kind, $value, $name = '') {
   foreach ($db['users'] as $id => $u) if (($u[$kind] ?? '') === $value) {

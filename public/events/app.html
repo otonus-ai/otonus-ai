@@ -34,7 +34,7 @@ function signin(step){
    <div id="pB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we texted to <b id="phS"></b>.</p><div class="code" id="pC"></div><button class="btn pri full" id="pV" type="button">Sign in</button></div><div class="or">or</div>`:""}
    ${g?`<div id="gbtn" style="display:flex;justify-content:center"></div><div class="or">or</div>`:""}
    <div id="eA"><label class="fld">Email address<input id="em" type="email" inputmode="email" autocomplete="email"></label><button class="btn ${p||g?"ghost":"pri"} full" id="eGo" type="button">Email me a code</button></div>
-   <div id="eB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we emailed to <b id="emS"></b>. Check Spam if it is not there.</p><div class="code" id="eC"></div><button class="btn pri full" id="eV" type="button">Sign in</button></div>
+   <div id="eB" hidden><p style="margin:0 0 6px">Enter the 6-digit code we emailed to <b id="emS"></b>. It can take a minute. Not there? Check Spam and Promotions.</p><div class="code" id="eC"></div><button class="btn pri full" id="eV" type="button">Sign in</button></div>
    <p class="err" id="err"></p>
    <p class="why">No password to remember. Guests never sign in; they only type their name.${!p||!g?" Phone and Google sign-in switch on as soon as they are set up.":""}</p>
   </div>`;
@@ -139,7 +139,12 @@ async function settings(){
   app.innerHTML=`<p><a href="#profile">‹ My profile</a></p><h1 class="title">Sign-in settings</h1>
   <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Google sign-in ${j.google?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("google_client_id","Google Client ID","Ends with .apps.googleusercontent.com")}</div>
   <div class="card"><h2 style="font-size:22px;margin-bottom:8px">Phone codes (Twilio) ${j.phone?'<span class="pill">On</span>':'<span class="pill">Off</span>'}</h2>${row("twilio_sid","Account SID","Starts with AC")}${row("twilio_token","Auth Token","Kept only on the server. It is never shown again.")}${row("twilio_verify_sid","Verify Service SID","Starts with VA")}</div>
-  <button class="btn pri full" id="sv" type="button">Save</button><p class="err" id="err"></p><p class="why">Leave a box empty to keep what is saved. Type a single - to remove it.</p>`;
+  <button class="btn pri full" id="sv" type="button">Save</button><p class="err" id="err"></p><p class="why">Leave a box empty to keep what is saved. Type a single - to remove it.</p>
+  <div class="card" style="margin-top:16px"><h2 style="font-size:22px;margin-bottom:6px">Email check</h2><p class="muted" style="margin:0 0 10px">Send a test email to any address, for example your Gmail directly, to see if the server's emails arrive.</p>
+   <div class="row2" style="grid-template-columns:1fr auto"><input id="mt" type="email" inputmode="email" aria-label="Send a test to" style="height:46px;border-radius:14px;border:1.5px solid #e7cfb1;padding:0 12px;font-size:16px"><button class="btn pri sm" id="mtGo" type="button">Send test</button></div><p class="err" id="mterr"></p>
+   <h3 style="font-size:18px;margin:12px 0 2px">Last emails the server sent</h3><ul class="list">${(j.mail_log||[]).length?j.mail_log.map(m=>`<li><span>${esc(new Date(m.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))} · ${esc(m.to)}<br><span class="muted" style="font-size:13.5px">${esc(m.what)}</span></span><span class="pill">${m.ok?"Accepted by server":"Server refused"}</span></li>`).join(""):'<li><span class="muted">None yet</span></li>'}</ul>
+   <p class="why">"Accepted by server" means the hosting took the email. If it still does not arrive, check Spam, then cPanel's Track Delivery.</p></div>`;
+  $("#mtGo").onclick=async()=>{const to=$("#mt").value.trim();$("#mterr").textContent="";const r=await call("mail_test",{to});if(!r.ok){$("#mterr").textContent=err(r);settings();return}toast("Test sent. Check that inbox and Spam.");settings()};
   $("#sv").onclick=async()=>{const b={};["google_client_id","twilio_sid","twilio_token","twilio_verify_sid"].forEach(x=>b[x]=$("#"+x).value.trim());const r=await call("settings_save",b);if(!r.ok){$("#err").textContent=err(r);return}methods=await call("methods");toast("Saved");settings()};
 }
 async function refresh(){await load();header();route()}

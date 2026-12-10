@@ -1,0 +1,10 @@
+# Party pages change every second (ticks, deletes, new posts): never let the server or a proxy keep a copy.
+RewriteEngine On
+RewriteOptions Inherit
+RewriteRule .* - [E=Cache-Control:no-cache]
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set X-LiteSpeed-Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

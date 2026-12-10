@@ -82,7 +82,8 @@ if ($a === 'diag') {
     'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
     'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
     'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
-    'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir)]);
+    'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir),
+    'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12)]);
 }
 
 if ($a === 'guest' && $post) {
@@ -102,6 +103,7 @@ if ($a === 'guest' && $post) {
     }
     return false;
   });
+  wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . '=' . json_encode(array_values((array)$fields)) . ': ' . ($ok ? 'saved' : 'guest NOT FOUND'));
   out(['ok' => $ok]);
 }
 

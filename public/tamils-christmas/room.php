@@ -72,6 +72,12 @@ function read_feed() {
   if (!is_array($db) && is_file("$dir/room.bak")) $db = json_decode(file_get_contents("$dir/room.bak"), true);
   return is_array($db) ? ($db['items'] ?? []) : [];
 }
+// Short change log (who changed what, on which server) so a lost change can be traced. No codes or phone numbers.
+function wlog($what) {
+  $f = data_dir() . '/changes.log';
+  if (is_file($f) && filesize($f) > 200000) @rename($f, $f . '.old');
+  @file_put_contents($f, date('D H:i:s') . ' ' . gethostname() . ' ' . $what . "\n", FILE_APPEND | LOCK_EX);
+}
 function clean($s, $max) { return mb_substr(trim(preg_replace('/[ \t]+/u', ' ', str_replace("\r", '', (string)$s))), 0, $max); }
 function is_org($code) {
   $given = strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)$code));
@@ -166,6 +172,7 @@ if ($a === 'del') {
     return false;
   });
   if ($gone) @unlink(photo_dir() . "/$id.jpg");
+  wlog('room delete post ' . $id . ' by ' . ($org ? 'admin' : 'guest') . ': ' . ($gone ? 'done' : 'NOT FOUND or not allowed'));
   out(['ok' => $gone]);
 }
 

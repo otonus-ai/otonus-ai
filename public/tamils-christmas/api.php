@@ -183,6 +183,7 @@ if ($a === 'rsvp') {
 if ($a === 'remove') {
   if ($method !== 'POST' || !is_org()) fail('org', 401);
   $key = phone_key($_POST['phone'] ?? '');
+  if ($key === '') fail('no mobile: remove this guest from the admin page', 400);
   $gone = with_db(function (&$db) use ($key) {
     foreach ($db['guests'] as $i => $g) if (phone_key($g['phone']) === $key) { $n = $g['name']; array_splice($db['guests'], $i, 1); return $n; }
     return null;
@@ -220,7 +221,7 @@ if ($a === 'list' || $a === 'csv') {
     . '<a class="b" href="api.php?a=csv&amp;org=' . $code . '">Download for Excel</a><a class="b" href="api.php?a=list&amp;org=' . $code . '">Refresh</a>'
     . '<table><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Registered</th><th></th></tr>';
   foreach ($guests as $i => $g) {
-    echo '<tr><td>' . ($i + 1) . '</td><td>' . $e($g['name']) . '</td><td><a href="tel:' . $e(preg_replace('/[^\d+]/', '', $g['phone'])) . '">' . $e($g['phone']) . '</a></td><td>' . $e($g['email']) . '</td><td>' . $e(substr($g['at'], 0, 10)) . '</td><td><form method="post" action="api.php?a=remove&amp;org=' . $code . '"><input type="hidden" name="phone" value="' . $e($g['phone']) . '"><button type="button" onclick="this.nextElementSibling.style.display=\'inline-block\';this.style.display=\'none\'">Remove</button><button class="y" type="submit" style="display:none">Yes, remove</button></form></td></tr>';
+    echo '<tr><td>' . ($i + 1) . '</td><td>' . $e($g['name']) . '</td><td><a href="tel:' . $e(preg_replace('/[^\d+]/', '', $g['phone'])) . '">' . $e($g['phone']) . '</a></td><td>' . $e($g['email']) . '</td><td>' . $e(substr($g['at'], 0, 10)) . '</td><td>' . (phone_key($g['phone']) === '' ? '<small>use the admin page</small>' : '<form method="post" action="api.php?a=remove&amp;org=' . $code . '"><input type="hidden" name="phone" value="' . $e($g['phone']) . '"><button type="button" onclick="this.nextElementSibling.style.display=\'inline-block\';this.style.display=\'none\'">Remove</button><button class="y" type="submit" style="display:none">Yes, remove</button></form>') . '</td></tr>';
   }
   echo '</table></body></html>';
   exit;

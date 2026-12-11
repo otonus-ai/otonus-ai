@@ -90,7 +90,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
     </div>
     <div class="card"><h3>Party reminders</h3><p class="muted" style="margin:4px 0 10px">Pick who gets a reminder. WhatsApp opens for each person in turn with the message ready; you tap Send, then come back for the next. Each message has their own link to tap Yes.</p>
       <button class="btn sec" id="rmOpen">Choose who</button><div id="rmBox" hidden></div></div>
-    <div class="card"><h3>Paste a payments list</h3><p class="muted" style="margin:4px 0 10px">Paste lines like <b>NAME $140</b>. Each name is matched to a guest, or added as a new guest. You check the matches before anything is saved. Guests already marked paid are never changed.</p>
+    <div class="card"><h3>Paste a payments list</h3><p class="muted" style="margin:4px 0 10px">Paste lines like <b>NAME $140</b>. Paste the whole list each time. Check the list shows what Save will change, line by line, and whether the admin will then match your list. Nothing is saved until you tap Save.</p>
       <textarea id="payT" rows="5" style="width:100%;font:14px/1.4 Inter,system-ui,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:10px;box-sizing:border-box" placeholder="NAME $140"></textarea>
       <div class="grid2" style="margin-top:8px"><div><label for="payP">Price per person ($)</label><input id="payP" type="number" min="1" step="1" value="70" inputmode="decimal"></div><div style="align-self:end"><button class="btn sec" id="payC" style="width:100%">Check the list</button></div></div>
       <div id="payR"></div><p class="msg" id="payM"></p></div>
@@ -297,30 +297,61 @@ function rmStep(){const Q=$('rmQ');if(rmI>=rmQ.length){Q.innerHTML=rmQ.length?`<
   const g=rmQ[rmI];Q.innerHTML=`<p style="margin-bottom:8px"><b>${rmI+1} of ${rmQ.length}:</b> ${esc(g.name)}</p><div class="tools"><a class="wa" id="rmSend" target="_blank" rel="noopener" href="${remindWa(g)}">Open WhatsApp for ${esc(g.name.split(' ')[0])}</a><button class="btn sec" id="rmSkip">Skip</button></div>`;
   $('rmSend').onclick=()=>{setTimeout(()=>{rmI++;rmStep()},300)};$('rmSkip').onclick=()=>{rmI++;rmStep()}}
 
-/* payments list: match pasted names to guests, show, then save */
+/* payments list (v3, 11 Dec): every line gets a plain plan before saving, and Save does exactly that plan, nothing else */
 function nk(s){return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}
 function nameScore(a,b){const A=nk(a).split(' ').filter(Boolean),B=nk(b).split(' ').filter(Boolean);if(!A.length||!B.length)return 0;if(A.join(' ')===B.join(' '))return 9;let n=0;for(const x of A)if(B.some(y=>x===y||(x.length>=4&&y.length>=4&&(x.startsWith(y)||y.startsWith(x)))))n++;return n}
-let payRows=[];
-function diffNote(r,i){const g=S.guests.find(x=>x.tok===r.pick);if(!g||!g.paid||(+g.amount||0)===r.amount)return '';return `<label style="display:flex;gap:6px;align-items:center;margin-top:4px;background:#fff6e0;border-radius:6px;padding:3px 6px;font-size:14px"><input type="checkbox" class="pfix" data-i="${i}" checked> Saved as $${+g.amount||0}, list says $${r.amount}: correct it</label>`}
-$('payC').onclick=()=>{const price=+$('payP').value||0;payRows=[];
-  for(const line of $('payT').value.split(/\n/)){const m=line.match(/^\s*(.+?)[\s:$-]*\$?\s*([0-9][0-9,]*(?:\.[0-9]+)?)\s*$/);if(!m)continue;const name=m[1].replace(/[\s$:-]+$/,'').trim();const amount=+m[2].replace(/,/g,'');if(!name||!amount||!/[a-z]/i.test(name))continue;
-    const sc=S.guests.map(g=>({g,s:nameScore(name,g.name)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
-    const best=sc[0]&&(sc.length===1||sc[0].s>sc[1].s)?sc[0]:null;
-    payRows.push({name,amount,people:price?Math.max(1,Math.round(amount/price)):1,cands:sc.slice(0,4),pick:best?best.g.tok:'new',sure:!!best&&best.s>=2,fix:true})}
-  const taken={};payRows.forEach((r,i)=>{if(r.pick==='new')return;const sc=(r.cands.find(c=>c.g.tok===r.pick)||{}).s||0;const o=taken[r.pick];if(o===undefined){taken[r.pick]=i;return}
-    const os=(payRows[o].cands.find(c=>c.g.tok===r.pick)||{}).s||0;const lose=sc>os?o:i;if(lose===o)taken[r.pick]=i;payRows[lose].pick='new';payRows[lose].sure=false;payRows[lose].twin=true});
-  const R=$('payR');if(!payRows.length){R.innerHTML='';$('payM').textContent='No lines with a name and an amount found.';return}
-  const tot=payRows.reduce((s,r)=>s+r.amount,0),ppl=payRows.reduce((s,r)=>s+r.people,0);
-  const picked=new Set(payRows.map(r=>r.pick));
+let payRows=[],payBad=[],payOff={},payPrice=70;
+function payParse(text){const rows=[],bad=[];for(const raw of String(text||'').split(/\n/)){const line=raw.trim();if(!line)continue;
+  const m=line.match(/^(.*?[a-z].*?)[\s:,=-]*(?:CAD|C\$)?\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?!\d)(.*)$/i);
+  if(!m){bad.push(line);continue}const name=m[1].replace(/[\s$:,=-]+$/,'').trim();const amount=+(m[2].replace(/,/g,'')+(m[3]||''));const rest=m[4].trim();
+  if(!name||!/[a-z]/i.test(name)||!(amount>0)){bad.push(line);continue}
+  rows.push({name,amount,line,odd:(/\d|\bx\b/i.test(rest)||amount<10)?rest||'very small amount':''})}
+  return {rows,bad}}
+function gOf(t){return S.guests.find(x=>x.tok===t)}
+function payPlan(r){if(r.pick==='skip')return {k:'skip',t:'Skipped: nothing saved for this line'};
+  if(r.pick==='new')return {k:'new',t:`New guest: paid $${r.amount}, ${r.people} ${r.people>1?'people':'person'}`};
+  const g=gOf(r.pick);if(!g)return {k:'skip',t:'Guest not found: nothing saved'};
+  if(!g.paid)return {k:'paid',t:`Mark paid: $${r.amount}, ${r.people} ${r.people>1?'people':'person'}`+((g.party||1)!==r.people?` (was ${g.party||1})`:'')};
+  const same=(+g.amount||0)===r.amount&&(g.party||1)===r.people;if(same)return {k:'same',t:`Already right: $${r.amount}, ${r.people} ${r.people>1?'people':'person'}`};
+  return r.fix?{k:'fix',t:`Change: $${+g.amount||0} (${g.party||1}) → $${r.amount} (${r.people})`}:{k:'keep',t:`Keep as saved: $${+g.amount||0}, ${g.party||1} ${(g.party||1)>1?'people':'person'} (list says $${r.amount})`}}
+function paySim(){const M=new Map(S.guests.map(g=>[g.tok,{paid:!!g.paid,amount:+g.amount||0,party:g.party||1}]));let nm=0,np=0,ng=0;
+  for(const r of payRows){const p=payPlan(r);if(p.k==='new'){nm+=r.amount;np+=r.people;ng++}else if(p.k==='paid'||p.k==='fix')M.set(r.pick,{paid:true,amount:r.amount,party:r.people})}
+  for(const t in payOff)if(payOff[t]&&M.has(t))M.get(t).paid=false;
+  let money=nm,ppl=np,cnt=ng;M.forEach(v=>{if(v.paid){money+=v.amount;ppl+=v.party;cnt++}});return {money,ppl,cnt}}
+function payDraw(){const R=$('payR');const tot=payRows.reduce((s,r)=>s+r.amount,0),ppl=payRows.reduce((s,r)=>s+r.people,0);
   const paidNow=S.guests.filter(g=>g.paid),nowMoney=paidNow.reduce((a,g)=>a+(+g.amount||0),0),nowPpl=paidNow.reduce((a,g)=>a+(g.party||1),0);
-  const extra=S.guests.filter(g=>g.paid&&!picked.has(g.tok)),exMoney=extra.reduce((a,g)=>a+(+g.amount||0),0),exPpl=extra.reduce((a,g)=>a+(g.party||1),0);
-  const recon=`<div style="background:#eef5ef;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px">Your list: <b>$${tot.toLocaleString()}</b>, ${ppl} people · Admin now: <b>$${nowMoney.toLocaleString()}</b>, ${nowPpl} people<br>After saving: <b>$${(tot+exMoney).toLocaleString()}</b>, ${ppl+exPpl} people${exMoney?` (your list + $${exMoney} paid by hand, not on the list)`:' (same as your list)'}</div>`;const notOnList=S.guests.filter(g=>g.paid&&!picked.has(g.tok));const nNew=payRows.filter(r=>r.pick==='new').length;const nDiff=payRows.filter(r=>{const g=S.guests.find(x=>x.tok===r.pick);return g&&g.paid&&(+g.amount||0)!==r.amount}).length;
-  R.innerHTML=`<p style="margin:12px 0 6px"><b>${payRows.length} payments · $${tot.toLocaleString()} · ${ppl} people</b></p>${recon}<div class="muted" style="margin-bottom:8px">${nNew?`<b>${nNew}</b> not in your guest list yet (will be added). `:'Everyone on the list is already a guest. '}${nDiff?`<b>${nDiff}</b> saved with a different amount (yellow, tick to correct). `:''}${notOnList.length?`<br>Paid in the admin but not on this list: ${notOnList.map(g=>esc(g.name)+' $'+(+g.amount||0)).join(', ')}.`:''}</div>`+payRows.map((r,i)=>{const chk=r.pick!=='new'&&!r.sure;return `<div style="display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #eee;${chk?'background:#fff6e0;border-radius:8px':''}"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="muted">$${r.amount} · ${r.people} ${r.people>1?'people':'person'}${chk?' · please check this match':''}${r.twin?' · <b>another line matched the same guest</b>, so this one is added as new: check it':''}</div>${diffNote(r,i)}</div><select data-i="${i}" style="max-width:50%">${r.cands.map(c=>`<option value="${c.g.tok}" ${c.g.tok===r.pick?'selected':''}>= ${esc(c.g.name)}${c.g.paid?' (paid)':''}</option>`).join('')}<option value="new" ${r.pick==='new'?'selected':''}>Add as new guest</option><option value="skip">Skip</option></select></div>`}).join('')+`<button class="btn pri" id="payS" style="margin-top:10px">Save these payments</button>`;
-  R.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{payRows[+sel.dataset.i].pick=sel.value});R.querySelectorAll('.pfix').forEach(c=>c.onchange=()=>{payRows[+c.dataset.i].fix=c.checked});
-  $('payM').textContent='Check the matches (yellow ones especially), then tap Save.';$('payM').className='msg';
-  $('payS').onclick=async()=>{const b=$('payS');b.disabled=true;const rows=payRows.filter(r=>r.pick!=='skip').map(r=>({name:r.name,amount:r.amount,tok:r.pick==='new'?'':r.pick,fix:!!r.fix}));
-    const r=await api('pay_import',{price,rows});if(!r.ok){b.disabled=false;$('payM').textContent='Didn’t save. Check your signal and try again.';$('payM').className='msg err';return}
-    $('payR').innerHTML='';$('payT').value='';$('payM').className='msg';$('payM').textContent=`Saved: ${r.updated} guests marked paid, ${r.added} new guests added`+(r.fixed?`, ${r.fixed} amounts corrected`:'')+'.'+(r.skipped.length?` Not changed: ${r.skipped.join(', ')}.`:'');load()}};
+  const after=paySim();const picked=new Set(payRows.map(r=>r.pick));const extra=S.guests.filter(g=>g.paid&&!picked.has(g.tok));
+  const ok=after.money===tot&&after.ppl===ppl;const cnt={};payRows.forEach(r=>{const k=payPlan(r).k;cnt[k]=(cnt[k]||0)+1});
+  const box=`<div style="background:${ok?'#eef5ef':'#fff6e0'};border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;line-height:1.5">Your list: <b>$${tot.toLocaleString()}</b> · ${ppl} people · ${payRows.length} payments<br>Admin now: <b>$${nowMoney.toLocaleString()}</b> · ${nowPpl} people · ${paidNow.length} paid<br>After saving: <b>$${after.money.toLocaleString()}</b> · ${after.ppl} people · ${after.cnt} paid ${ok?'<b style="color:#1d6b3a">✓ matches your list</b>':`<br><b>Doesn’t match your list yet</b>: ${after.money>tot?'$'+(after.money-tot)+' more':'$'+(tot-after.money)+' less'}, ${after.ppl-ppl>=0?after.ppl-ppl+' more':ppl-after.ppl+' fewer'} people. Look at the yellow lines and the "paid but not on your list" box below.`}</div>`;
+  const sum=`<div class="muted" style="margin-bottom:8px">What Save will do: ${[['new','new guests added'],['paid','guests marked paid'],['fix','amounts changed'],['same','already right'],['keep','kept as saved'],['skip','skipped']].filter(x=>cnt[x[0]]).map(x=>`<b>${cnt[x[0]]}</b> ${x[1]}`).join(', ')}.</div>`;
+  const bad=payBad.length?`<div style="background:#fdecea;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:14px"><b>${payBad.length} line${payBad.length>1?'s':''} not read</b> (no name and amount found), nothing saved for ${payBad.length>1?'them':'it'}:<br>${payBad.map(esc).join('<br>')}</div>`:'';
+  const rows=payRows.map((r,i)=>{const p=payPlan(r),g=r.pick!=='new'&&r.pick!=='skip'?gOf(r.pick):null;const warn=(g&&!r.sure)||r.twin||r.odd||p.k==='keep'||p.k==='fix';
+    const diff=g&&g.paid&&!((+g.amount||0)===r.amount&&(g.party||1)===r.people);
+    return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px;border-bottom:1px solid #eee;${warn?'background:#fff6e0;border-radius:8px':''}"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b> $${r.amount}<div class="muted">${p.t}${g&&!r.sure?' · <b>check this match</b>':''}${r.twin?' · '+esc(r.twin):''}${r.odd?' · <b>check the amount</b>: line says “'+esc(r.line)+'”':''}${g&&g.method==='cash'&&g.paid?' · saved as cash':''}</div>${diff?`<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:14px"><input type="checkbox" class="pfix" data-i="${i}" ${r.fix?'checked':''}> Change it to the list ($${r.amount}, ${r.people} ${r.people>1?'people':'person'})</label>`:''}</div><select data-i="${i}" style="max-width:48%">${r.cands.map(c=>`<option value="${c.g.tok}" ${c.g.tok===r.pick?'selected':''}>= ${esc(c.g.name)}${c.g.paid?' (paid $'+(+c.g.amount||0)+')':''}</option>`).join('')}<option value="new" ${r.pick==='new'?'selected':''}>Add as new guest</option><option value="skip" ${r.pick==='skip'?'selected':''}>Skip this line</option></select></div>`}).join('');
+  const ex=extra.length?`<div style="margin-top:10px;padding:8px;border:1px solid #e6d9b5;border-radius:10px"><b>Paid in the admin but not on your list (${extra.length})</b><div class="muted" style="margin-bottom:4px">Paid by hand or cash, or listed under another name. Tick only if they have NOT paid.</div>${extra.map(g=>`<label style="display:flex;gap:6px;align-items:center;font-size:14px;padding:3px 0"><input type="checkbox" class="poff" data-t="${g.tok}" ${payOff[g.tok]?'checked':''}> ${esc(g.name)}: $${+g.amount||0}, ${g.party||1} ${(g.party||1)>1?'people':'person'}${g.method?' ('+esc(g.method)+')':''}. Mark as not paid</label>`).join('')}</div>`:'';
+  R.innerHTML=box+sum+bad+rows+ex+`<button class="btn pri" id="payS" style="margin-top:10px">Save exactly this</button>`;
+  R.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{const r=payRows[+sel.dataset.i];r.pick=sel.value;const c=r.cands.find(c=>c.g.tok===r.pick);r.sure=!!c&&c.s>=2;r.twin='';r.fix=!!c&&c.s===9&&c.g.method!=='cash';payDraw()});
+  R.querySelectorAll('.pfix').forEach(c=>c.onchange=()=>{payRows[+c.dataset.i].fix=c.checked;payDraw()});
+  R.querySelectorAll('.poff').forEach(c=>c.onchange=()=>{payOff[c.dataset.t]=c.checked;payDraw()});
+  $('payS').onclick=paySave}
+async function paySave(){const b=$('payS');b.disabled=true;$('payM').textContent='Saving…';$('payM').className='msg';
+  const list={money:payRows.reduce((s,r)=>s+r.amount,0),people:payRows.reduce((s,r)=>s+r.people,0)};
+  const rows=payRows.filter(r=>r.pick!=='skip').map(r=>({name:r.name,amount:r.amount,people:r.people,act:r.pick==='new'?'new':'guest',tok:r.pick==='new'?'':r.pick,fix:!!r.fix}));
+  const r=await api('pay_import',{v:3,price:payPrice,rows,unpay:Object.keys(payOff).filter(t=>payOff[t])});
+  if(!r.ok){b.disabled=false;$('payM').textContent=r.error==='reload'?'This page is out of date. Close the admin and open it again, then paste the list again.':'Didn’t save ('+(r.error||'no answer')+'). Nothing was changed. Check your signal and try again.';$('payM').className='msg err';return}
+  payRows=[];payOff={};$('payR').innerHTML='';$('payT').value='';
+  const m=r.money===list.money&&r.paid_people===list.people;
+  $('payM').className='msg';$('payM').innerHTML=`Saved: ${r.added} added, ${r.updated} marked paid, ${r.fixed} changed, ${r.unchanged} already right${r.unpaid?', '+r.unpaid+' marked not paid':''}.<br>Admin now: <b>$${(+r.money).toLocaleString()}</b>, ${r.paid_people} people paid (${r.paid_guests} guests). Your list: $${list.money.toLocaleString()}, ${list.people} people. ${m?'<b style="color:#1d6b3a">✓ They match.</b>':'<b>They differ</b>: the difference is the paid guests who are not on your list.'}`+(r.skipped.length?`<br>Not saved: ${r.skipped.map(esc).join(', ')}.`:'');load()}
+$('payC').onclick=()=>{payPrice=+$('payP').value||70;payOff={};const P=payParse($('payT').value);payBad=P.bad;payRows=[];
+  for(const x of P.rows){const sc=S.guests.map(g=>({g,s:nameScore(x.name,g.name)})).filter(c=>c.s>0).sort((a,b)=>b.s-a.s);
+    const best=sc[0]&&(sc.length===1||sc[0].s>sc[1].s)?sc[0]:null;
+    payRows.push(Object.assign(x,{people:Math.max(1,Math.round(x.amount/payPrice)),cands:sc.slice(0,4),pick:best?best.g.tok:'new',sure:!!best&&best.s>=2,twin:'',fix:!!best&&best.s===9&&best.g.method!=='cash'}))}
+  // one guest per line: if two lines pick the same guest, the closer name keeps it and the other becomes a new guest
+  const taken={};payRows.forEach((r,i)=>{if(r.pick==='new')return;const sc=(r.cands.find(c=>c.g.tok===r.pick)||{}).s||0;const o=taken[r.pick];if(o===undefined){taken[r.pick]=i;return}
+    const os=(payRows[o].cands.find(c=>c.g.tok===r.pick)||{}).s||0;const lose=sc>os?o:i,keep=lose===o?i:o;taken[r.pick]=keep;const L=payRows[lose];
+    L.twin=nk(L.name)===nk(payRows[keep].name)?'<b>same name as another line</b>: added as a separate guest. If it is one person paying twice, pick Skip and fix their amount by hand':'<b>another line matched the same guest</b>, so this one is added as new: check it';L.pick='new';L.sure=false;L.fix=false});
+  if(!payRows.length&&!payBad.length){$('payR').innerHTML='';$('payM').textContent='Nothing to check: paste the list first.';return}
+  payDraw();$('payM').textContent='Read the box at the top, check the yellow lines, then tap Save exactly this.';$('payM').className='msg'};
 
 /* budget: pick a usual item from the drop-down, or "Something else" to type your own */
 $('bsel').onchange=()=>{const v=$('bsel').value;$('bi').hidden=v!=='other';$('bi').value=v==='other'?'':v;if(v==='other')$('bi').focus();else if(v)$('ba').focus()};
@@ -332,7 +363,7 @@ $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fe
 $('diagB').onclick=async()=>{const o=$('diagO');o.textContent='Checking\u2026';const R=[];for(let i=0;i<3;i++){R.push(await api('diag'));await new Promise(r=>setTimeout(r,700))}
   const d=R[0];if(!d.ok){o.textContent='Check failed: '+(d.error||'no answer');return}
   const same=R.every(x=>x.ok&&x.server===d.server&&x.guests_saved===d.guests_saved&&x.posts_saved===d.posts_saved);
-  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Version: '+(d.version||'old'),'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'People coming: '+d.people+' · paid: '+d.paid_people+' people, $'+d.paid_money,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse()].join('\n')};
+  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Version: '+(d.version||'old'),'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'People coming: '+d.people+' · paid: '+d.paid_people+' people, $'+d.paid_money,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse(),'','Payment and removal history (newest first):',...(d.pay_log||[]).slice().reverse()].join('\n')};
 
 /* admins */
 function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="margin-bottom:6px">Admins</h3>':'<p class="muted">No other admins yet.</p>';

@@ -160,11 +160,6 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pk-top input[type=text]{flex:1;min-width:180px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .pk-top .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .pk-n{font-weight:700;color:var(--muted);margin-right:auto}
-.pk-cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pk-cats>span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
-.pk-cats .chip small{margin-left:5px;opacity:.7}
-.sh-song .mv{margin-left:4px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15px;line-height:1;cursor:pointer;color:var(--navy)}
-.sh-song .mv:disabled{opacity:.3}
-.sh-song b{min-width:18px;color:var(--muted)}
 .pk-grid{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start}
 @media (max-width:600px){.pk-grid{grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}}
 .pk-t{position:relative;display:block;width:100%;height:0;padding:0 0 100%;border:0;border-radius:8px;overflow:hidden;background:var(--sand)}
@@ -272,7 +267,6 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-top">
     <div class="r"><input type="text" id="pkName" maxlength="40" placeholder="Name this slideshow, e.g. Couples" aria-label="Slideshow name"><button type="button" class="icon" id="pkClose" aria-label="Close">✕</button></div>
     <div class="r"><span class="pk-n" id="pkN"></span><button type="button" class="btn soft" id="pkAll">Tick all</button><button type="button" class="btn soft" id="pkNone">Untick all</button><button type="button" class="btn soft" id="pkOne" hidden>Untick repeat shots</button></div>
-    <div class="pk-cats" id="pkCats" hidden></div>
   </div>
   <div class="pk-grid" id="pkGrid"></div>
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
@@ -662,13 +656,7 @@ let si = 0, flip = 0, timer = 0, paused = false, t0 = 0, idleT = 0, raf = 0, dec
 // ---------- slideshow setup: which photos, speed, effect, songs (remembered on this device) ----------
 const SS = Object.assign({ groups: [], speed: 5, fx: "fade", songs: null, fit: false, cards: true, one: true, show: "" }, JSON.parse(localStorage.getItem("g-ss") || "{}"));
 const localSongs = [];  // songs picked from this device for this visit
-// the order the songs play in: album songs and this device's songs together, moved with the arrows in Music
-const songKey = s => s.url ? "l:" + s.lid : "a:" + s.id;
-function orderedSongs() {
-  const all = [...(A.music || []), ...localSongs], ord = SS.order || [], at = s => { const i = ord.indexOf(songKey(s)); return i < 0 ? 1e6 + all.indexOf(s) : i; };
-  return all.slice().sort((x, y) => at(x) - at(y));
-}
-const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, order: (SS.order || []).filter(k => k[0] === "a"), fit: SS.fit, cards: SS.cards, seen: SS.seen, one: SS.one, show: SS.show }));
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, fit: SS.fit, cards: SS.cards, seen: SS.seen, one: SS.one, show: SS.show }));
 
 // ---------- saved slideshows: named photo sets. Organisers share them with everyone (shows.php);
 // anyone else can keep their own on this device. Repeat shots are found when the album is built,
@@ -751,7 +739,7 @@ function pbar(el, f) {
 // ---------- "Download for USB": the slideshow as it is set up now, its songs, and an offline player ----------
 async function usbPackage(hint) {
   const items = buildDeck(), files = [], list = [], dir = (A.title || "Slideshow").replace(/[^\w\- ]+/g, " ").replace(/\s+/g, " ").trim() || "Slideshow";
-  const cs = curShow(), songs = cs?.items && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : orderedSongs().filter(s => s.url ? s.on : (SS.songs || []).includes(s.id));
+  const cs = curShow(), songs = cs?.items && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
   let n = 0; const total = items.filter(p => !p.card).length;
   for (const p of items) {
     if (p.card) { list.push({ card: p.card, sub: p.sub || "", ...(p.ms ? { ms: p.ms } : {}) }); continue; }
@@ -885,9 +873,9 @@ async function openSetup() {
     $("#shCount").textContent = `${n} photos, ${secs < 60 ? "under a minute" : `about ${Math.round(secs / 60)} min`} at this speed`;
     $("#shSpeed").value = SS.speed; $("#shSpeedLbl").textContent = `${SS.speed} seconds a photo`;
     $("#shFx").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.fx === SS.fx));
-    const songs = orderedSongs().map(s => ({ key: songKey(s), title: s.title, on: s.url ? s.on : SS.songs.includes(s.id), tag: s.url ? "this device" : "album" }));
-    let nth = 0; const many = songs.length > 1;
-    $("#shMusic").innerHTML = songs.length ? songs.map((s, i) => `<label class="sh-song"><input type="checkbox" data-k="${s.key}" ${s.on ? "checked" : ""}>${many ? `<b>${s.on ? ++nth + "." : ""}</b>` : ""}${esc(s.title)}<small>${s.tag}</small>${many ? `<button type="button" class="mv" data-mv="-1" data-i="${i}" aria-label="Play earlier" ${i ? "" : "disabled"}>▲</button><button type="button" class="mv" data-mv="1" data-i="${i}" aria-label="Play later" ${i < songs.length - 1 ? "" : "disabled"}>▼</button>` : ""}</label>`).join("")
+    const songs = [...albumSongs.map(s => ({ key: "a:" + s.id, title: s.title, on: SS.songs.includes(s.id), tag: "album" })),
+                   ...localSongs.map((s, k) => ({ key: "l:" + k, title: s.title, on: s.on, tag: "this device" }))];
+    $("#shMusic").innerHTML = songs.length ? songs.map(s => `<label class="sh-song"><input type="checkbox" data-k="${s.key}" ${s.on ? "checked" : ""}>${esc(s.title)}<small>${s.tag}</small></label>`).join("")
       : `<p class="sh-hint" style="margin:0 0 10px">No songs yet. Add one from this device, or play without music.</p>`;
     $("#shFit").checked = SS.fit; $("#shCards").checked = SS.cards;
   };
@@ -908,12 +896,9 @@ async function openSetup() {
   $("#shFx").onclick = e => { const c = e.target.closest(".chip"); if (c) { SS.fx = c.dataset.fx; paintAll(); } };
   $("#shMusic").onchange = e => { const k = e.target.dataset.k; if (!k) return;
     if (k[0] === "a") { const id = k.slice(2); SS.songs = e.target.checked ? [...new Set([...SS.songs, id])] : SS.songs.filter(x => x !== id); }
-    else localSongs.find(s => songKey(s) === k).on = e.target.checked; paintAll(); };
-  $("#shMusic").onclick = e => { const b = e.target.closest("[data-mv]"); if (!b) return; e.preventDefault();
-    const keys = orderedSongs().map(songKey), i = +b.dataset.i, j = i + +b.dataset.mv; if (j < 0 || j >= keys.length) return;
-    [keys[i], keys[j]] = [keys[j], keys[i]]; SS.order = keys; paintAll(); };
+    else localSongs[+k.slice(2)].on = e.target.checked; };
   $("#shFile").onchange = e => { for (const f of e.target.files) {
-      const s = { url: URL.createObjectURL(f), title: f.name.replace(/\.[^.]+$/, ""), on: true, lid: localSongs.length + 1 }; localSongs.push(s);
+      const s = { url: URL.createObjectURL(f), title: f.name.replace(/\.[^.]+$/, ""), on: true }; localSongs.push(s);
       const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { s.dur = a.duration; }; a.src = s.url; }
     e.target.value = ""; paintAll(); };
   $("#shFit").onchange = e => { SS.fit = e.target.checked; };
@@ -936,21 +921,14 @@ function confirmInline(b, q) {
 }
 // full-screen photo picker: tick the photos for a named slideshow
 function picker(show, done) {
-  // categories (sections like Christmas 2024 or Picnic 2019, scene labels, ♥ Best of): one tap ticks or unticks all their photos
-  const cats = [...(best().length ? ["__best"] : []), ...allKinds(A)].map(g => ({ g, ids: groupPhotos(g).filter(p => !p.alt || g === "__best").map(p => p.id) })).filter(c => c.ids.length);
-  // a new slideshow starts empty when there are categories to pick from, otherwise with every photo
-  const on = new Set(show ? show.ids : cats.length ? [] : A.photos.filter(p => !p.alt).map(p => p.id));
+  const on = new Set(show ? show.ids : A.photos.filter(p => !p.alt).map(p => p.id));
   const pk = $("#pk"), grid = $("#pkGrid");
   $("#pkName").value = show ? show.name : "";
   $("#pkOne").hidden = !A.photos.some(p => p.alt);
   $("#pkShareWrap").hidden = !SHOWS.admin || (show && !show.shared);
   $("#pkShare").checked = SHOWS.admin && (!show || !!show.shared);
   const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
-  const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`;
-    $("#pkCats").hidden = !cats.length;
-    $("#pkCats").innerHTML = `<span>Pick by category:</span>` + cats.map((c, k) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${c.ids.every(id => on.has(id))}">${c.g === "__best" ? "♥ " : ""}${esc(GNAME(c.g))}<small>${c.ids.length}</small></button>`).join(""); };
-  $("#pkCats").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; const c = cats[+b.dataset.c], all = c.ids.every(id => on.has(id));
-    c.ids.forEach(id => all ? on.delete(id) : on.add(id)); paint(); };
+  const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`; };
   grid.innerHTML = A.photos.map((p, i) => `<button type="button" class="pk-t${on.has(p.id) ? "" : " off"}" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" aria-label="Photo ${i + 1}">
     <img loading="lazy" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"><i>✓</i>${p.alt ? "<b>repeat</b>" : ""}</button>`).join("");
   hydrate(grid);
@@ -1013,7 +991,7 @@ function slideshow(i, list) {
   deck = list || shown;
   if (!deck.length) return;
   const cs = curShow(); TIMED = !!(cs?.items && deck.some(p => p.ms));
-  playlist = TIMED && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : orderedSongs().filter(s => s.url ? s.on : (SS.songs || []).includes(s.id));
+  playlist = TIMED && cs.songs ? (A.music || []).filter(s => cs.songs.includes(s.id)) : [...(A.music || []).filter(s => (SS.songs || []).includes(s.id)), ...localSongs.filter(s => s.on)];
   // composed show: each item starts at a set time from the start of the song (kept in step with the music)
   if (TIMED) { let t = 0; STARTS = deck.map(p => { const a = t; t += p.ms || SLIDE_MS; return a; }); STARTS.total = t; }
   ss.classList.remove("fx-fade", "fx-zoom", "fx-slide", "fx-cut"); ss.classList.add("fx-" + ((TIMED && cs.fx) || SS.fx || "fade"));

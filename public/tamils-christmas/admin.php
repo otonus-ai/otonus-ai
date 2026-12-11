@@ -53,6 +53,14 @@ function state($me) {
           'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
     }
     foreach ($db['guests'] as $i => $g) if (empty($g['tok'])) guest_tok($db['guests'][$i]);
+    // A paid amount sets the head count: $140 at $70 a person = 2 people. Never lowers a count, and a paid guest counts as coming.
+    $st = settings(); $price = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
+    foreach ($db['guests'] as $i => $g) {
+      if (empty($g['paid'])) continue;
+      $need = max(1, min(20, (int)round((float)($g['amount'] ?? 0) / $price)));
+      if ((int)($g['party'] ?? 1) < $need) $db['guests'][$i]['party'] = $need;
+      if (($g['status'] ?? 'coming') === 'invited') $db['guests'][$i]['status'] = 'coming';
+    }
     // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
     if (($db['tasks_v'] ?? 1) < 2) {
       $have = array_map(function ($t) { return strtolower($t['title']); }, $db['tasks']);

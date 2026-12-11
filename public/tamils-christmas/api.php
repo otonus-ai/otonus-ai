@@ -170,7 +170,10 @@ if ($a === 'rsvp') {
   $g = with_db(function (&$db) use ($t, $st, $party) {
     foreach ($db['guests'] as $i => $g) if (($g['tok'] ?? '') === $t) {
       $db['guests'][$i]['status'] = $st;
-      if ($st === 'coming') { $db['guests'][$i]['party'] = $party; unset($db['guests'][$i]['hc_amt']); }
+      // A paid guest's people come from the amount: their reply sets only the status (audit, 11 Dec).
+      if ($st === 'coming' && empty($g['paid'])) $db['guests'][$i]['party'] = $party;
+      elseif ($st === 'coming' && $party !== (int)($g['party'] ?? 1)) wlog('reply from paid guest ' . $g['name'] . ': said ' . $party . ' people, kept ' . (int)($g['party'] ?? 1) . ' (from $' . ($g['amount'] ?? 0) . ')');
+      if (!empty($g['paid']) && $st !== ($g['status'] ?? '')) wlog('reply from paid guest ' . $g['name'] . ': ' . $st);
       $db['guests'][$i]['answered'] = date('c');
       return $db['guests'][$i];
     }

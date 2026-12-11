@@ -317,7 +317,8 @@ footer p{font-size:14px;margin-top:8px}
   el('rvNo').onclick=()=>answer('cant');
   el('rvnum').querySelectorAll('button').forEach(b=>b.onclick=()=>answer('coming',+b.dataset.n));
   el('change').onclick=()=>askView();
-  function show(){if(me.status==='invited')askView();else if(me.status==='cant')cantView();else comingView()}
+  const ASK=new URLSearchParams(location.search).get('c')==='1';
+  function show(){if(me.status==='invited'||ASK)askView();else if(me.status==='cant')cantView();else comingView()}
   let saved=null;try{saved=JSON.parse(localStorage.getItem('hx26_reg')||'null')}catch(e){}
   const TK=(new URLSearchParams(location.search).get('t')||'').toLowerCase();
   if(/^[a-f0-9]{24}$/.test(TK)){

@@ -88,6 +88,8 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
       <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
       <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
     </div>
+    <div class="card"><h3>Party reminders</h3><p class="muted" style="margin:4px 0 10px">Pick who gets a reminder. WhatsApp opens for each person in turn with the message ready; you tap Send, then come back for the next. Each message has their own link to tap Yes.</p>
+      <button class="btn sec" id="rmOpen">Choose who</button><div id="rmBox" hidden></div></div>
     <div class="card"><h3>Paste a payments list</h3><p class="muted" style="margin:4px 0 10px">Paste lines like <b>NAME $140</b>. Each name is matched to a guest, or added as a new guest. You check the matches before anything is saved. Guests already marked paid are never changed.</p>
       <textarea id="payT" rows="5" style="width:100%;font:14px/1.4 Inter,system-ui,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:10px;box-sizing:border-box" placeholder="NAME $140"></textarea>
       <div class="grid2" style="margin-top:8px"><div><label for="payP">Price per person ($)</label><input id="payP" type="number" min="1" step="1" value="70" inputmode="decimal"></div><div style="align-self:end"><button class="btn sec" id="payC" style="width:100%">Check the list</button></div></div>
@@ -188,6 +190,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 /* guests */
 function gTotals(){const G=S.guests;const paid=G.filter(g=>g.paid);const C=G.filter(g=>g.status==='coming');return{coming:C.length,inv:G.filter(g=>g.status==='invited').length,cant:G.filter(g=>g.status==='cant').length,n:G.length,people:C.reduce((s,g)=>s+(g.party||1),0),paid:paid.length,unpaid:C.filter(g=>!g.paid).length,money:paid.reduce((s,g)=>s+(+g.amount||0),0),arrived:G.filter(g=>g.arrived).length}}
 function inviteLink(g){return location.origin+location.pathname.replace(/admin\.html$/,'')+'?t='+g.tok}
+function remindWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! A friendly reminder: our Tamils in Railway Christmas party is this Saturday \u{1F384} Please tap to confirm you\u2019re coming: '+inviteLink(g)+'&c=1')}
 function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! You’re invited to our Tamils in Railway Christmas party on Saturday, December 12. Please tap to tell us if you can come: '+inviteLink(g))}
 function rGuests(){const t=gTotals();
   $('gstats').innerHTML=`<div class="stat"><b>${t.people}</b><span>people coming (${t.coming} ${t.coming===1?'reply':'replies'})</span></div><div class="stat"><b>${t.inv}</b><span>invited, no answer yet</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div>`;
@@ -195,11 +198,11 @@ function rGuests(){const t=gTotals();
   const list=S.guests.filter(g=>(gf==='all'||(['coming','invited','cant'].includes(gf)?g.status===gf:(gf==='paid')===!!g.paid))&&(!q||g.name.toLowerCase().includes(q)||digits(g.phone).includes(digits(q)||'@@')));
   const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
   list.forEach(g=>{const d=document.createElement('div');d.className='g';const due=owed(g);
-    d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:g.answered?'<span class="tag com">Coming \u2713 confirmed</span>':'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
     <div class="paidrow"><label class="tick"><input type="checkbox" class="pd" ${g.paid?'checked':''}> Paid</label><input class="am" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${due?'Amount ('+due+')':'Amount'}" value="${g.amount||''}"><select class="me"><option value="">How?</option><option ${g.method==='e-transfer'?'selected':''} value="e-transfer">e-Transfer</option><option ${g.method==='cash'?'selected':''} value="cash">Cash</option><option ${g.method==='other'?'selected':''} value="other">Other</option></select><select class="pa" title="People">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
     <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
     ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
-    ${!g.paid&&g.status==='coming'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent('Hi '+g.name.split(' ')[0]+'! A friendly reminder about the payment for our Tamils in Railway Christmas party'+(due?': $'+due+(S.settings.fee_per==='person'&&(g.party||1)>1?' for '+(g.party||1)+' people':''):'')+'. Please send your e-transfer when you can. Thank you! \u{1F384}\nhttps://otonus.ai/tamils-christmas/?v=2')}">Payment reminder on WhatsApp</a>`:''}<button class="btn del">Remove</button></div>`;
+    ${g.tok&&digits(g.phone).length>=10&&g.status!=='cant'?`<a class="wa" target="_blank" rel="noopener" href="${remindWa(g)}">Party reminder</a>`:''}<button class="btn del">Remove</button></div>`;
     const set=f=>api('guest',{phone:g.phone,tok:g.tok,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f){rGuests();load()}}});
     d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
     d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
@@ -273,6 +276,23 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
     twoTap(e.querySelector('.del'),'Delete',async()=>{const r=await api('room_del',{id:it.id});
       if(r.ok||r.error==='gone'){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}
       else note('Couldn\u2019t delete that post ('+(r.error||'no answer')+'). Send SURESH a screenshot of this.')});L.append(e)})}
+
+/* party reminders: pick guests, then open WhatsApp for each in turn */
+let rmQ=[],rmI=0;
+$('rmOpen').onclick=()=>{const B=$('rmBox');if(!B.hidden){B.hidden=true;return}B.hidden=false;
+  const can=S.guests.filter(g=>g.tok&&digits(g.phone).length>=10&&g.status!=='cant');const noPh=S.guests.filter(g=>digits(g.phone).length<10).length;
+  B.innerHTML=`<div class="tools" style="margin:10px 0"><button class="chip" id="rmAll">Select all</button><button class="chip" id="rmNone">Select none</button><button class="chip" id="rmNo">Only “No answer yet”</button></div>`+
+    can.map(g=>`<label class="tick" style="display:flex;padding:7px 0;border-bottom:1px solid #eee"><input type="checkbox" class="rmc" data-t="${g.tok}" ${g.answered?'':'checked'}> ${esc(g.name)} <span class="muted" style="margin-left:auto">${g.answered?'confirmed':g.status==='coming'?'coming':'no answer'}</span></label>`).join('')+
+    (noPh?`<p class="muted" style="margin-top:8px">${noPh} guest${noPh>1?'s have':' has'} no mobile saved (most came from the payments list), so they can’t get a reminder here. Post the group message for them.</p>`:'')+
+    `<button class="btn pri" id="rmGo" style="margin-top:10px">Start sending</button><div id="rmQ" style="margin-top:12px"></div>`;
+  const boxes=()=>[...B.querySelectorAll('.rmc')];const upd=()=>{$('rmGo').textContent='Start sending ('+boxes().filter(x=>x.checked).length+')'};
+  boxes().forEach(x=>x.onchange=upd);upd();
+  $('rmAll').onclick=()=>{boxes().forEach(x=>x.checked=true);upd()};$('rmNone').onclick=()=>{boxes().forEach(x=>x.checked=false);upd()};
+  $('rmNo').onclick=()=>{boxes().forEach(x=>{const g=S.guests.find(y=>y.tok===x.dataset.t);x.checked=!!g&&g.status==='invited'});upd()};
+  $('rmGo').onclick=()=>{rmQ=boxes().filter(x=>x.checked).map(x=>S.guests.find(y=>y.tok===x.dataset.t)).filter(Boolean);rmI=0;rmStep()}};
+function rmStep(){const Q=$('rmQ');if(rmI>=rmQ.length){Q.innerHTML=rmQ.length?`<p><b>All ${rmQ.length} reminders opened.</b> Their Yes shows here as “confirmed”.</p>`:'';return}
+  const g=rmQ[rmI];Q.innerHTML=`<p style="margin-bottom:8px"><b>${rmI+1} of ${rmQ.length}:</b> ${esc(g.name)}</p><div class="tools"><a class="wa" id="rmSend" target="_blank" rel="noopener" href="${remindWa(g)}">Open WhatsApp for ${esc(g.name.split(' ')[0])}</a><button class="btn sec" id="rmSkip">Skip</button></div>`;
+  $('rmSend').onclick=()=>{setTimeout(()=>{rmI++;rmStep()},300)};$('rmSkip').onclick=()=>{rmI++;rmStep()}}
 
 /* payments list: match pasted names to guests, show, then save */
 function nk(s){return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}

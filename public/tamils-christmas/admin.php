@@ -412,10 +412,10 @@ if ($a === 'paylist_remove' && $post) {
   if ($res === 'changed') fail('The list changed since this page opened. It has been refreshed; try again.', 409);
   out(['ok' => (bool)$res]);
 }
-// Add one payment (owner). $70 per person, 1 to 4 people; a new line, never merged into another. Same name already on
+// Add one payment (owner or helper admin). $70 per person, 1 to 4 people; a new line, never merged into another. Same name already on
 // the list is refused (flagged, not guessed). cid stops a double tap; the stale rev stops an old page. Logged before/after.
 if ($a === 'paylist_add' && $post) {
-  if ($me['role'] !== 'owner') fail('owner', 403);
+  // Owner and helper admins may add (SURESH, 11 Dec: his helper adds late payers). Remove stays owner-only.
   $name = trim(preg_replace('/\s+/', ' ', (string)($in['name'] ?? ''))); $pv = $in['people'] ?? null; $n = (is_int($pv) || (is_string($pv) && ctype_digit($pv))) ? (int)$pv : 0;
   $rev = (string)($in['rev'] ?? ''); $cid = preg_replace('/[^a-z0-9]/', '', (string)($in['cid'] ?? ''));
   if (strlen($name) < 2 || strlen($name) > 60 || preg_match('/[0-9:$@#<>]/', $name)) fail('Type the person’s first and last name (letters only).');

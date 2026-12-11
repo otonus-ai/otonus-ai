@@ -344,7 +344,7 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
   $('lmRs').onclick=()=>{T.value=def;upd();$('lmM').textContent=''};
   $('lmCp').onclick=()=>navigator.clipboard.writeText(T.value).then(()=>{$('lmCp').textContent='Copied'},()=>{T.select()});
   let file=null;
-  if(navigator.canShare)fetch('img/top-poster.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const f=new File([b],'christmas-poster.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){file=f;$('lmPic').style.display=''}}).catch(()=>{});
+  if(navigator.canShare)fetch('img/top-poster-holidays.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const f=new File([b],'holidays-poster.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){file=f;$('lmPic').style.display=''}}).catch(()=>{});
   $('lmPic').onclick=()=>{if(!file)return;navigator.share({files:[file],text:T.value}).catch(()=>{})};
 })();
 

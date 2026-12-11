@@ -416,7 +416,7 @@ if ($a === 'paylist_remove' && $post) {
 // the list is refused (flagged, not guessed). cid stops a double tap; the stale rev stops an old page. Logged before/after.
 if ($a === 'paylist_add' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);
-  $name = trim(preg_replace('/\s+/', ' ', (string)($in['name'] ?? ''))); $n = (int)($in['people'] ?? 0);
+  $name = trim(preg_replace('/\s+/', ' ', (string)($in['name'] ?? ''))); $pv = $in['people'] ?? null; $n = (is_int($pv) || (is_string($pv) && ctype_digit($pv))) ? (int)$pv : 0;
   $rev = (string)($in['rev'] ?? ''); $cid = preg_replace('/[^a-z0-9]/', '', (string)($in['cid'] ?? ''));
   if (strlen($name) < 2 || strlen($name) > 60 || preg_match('/[0-9:$@#<>]/', $name)) fail('Type the person’s first and last name (letters only).');
   if ($n < 1 || $n > 4) fail('Pick 1 to 4 people.');
@@ -425,7 +425,7 @@ if ($a === 'paylist_add' && $post) {
     foreach ($db['paylist_added'] ?? [] as $x) if (($x['cid'] ?? '') === $cid) return 'dup';
     if ($rev !== pl_rev($db)) return 'changed';
     if (empty($db['paylist']['rows'])) return 'nolist';
-    foreach ($db['paylist']['rows'] as $r) if (strtolower($r['name']) === strtolower($name)) return 'same';
+    foreach ($db['paylist']['rows'] as $r) if (strtolower(trim(preg_replace('/\s+/', ' ', $r['name']))) === strtolower($name)) return 'same';
     $before = pl_sum($db['paylist']['rows']);
     $row = ['name' => $name, 'amount' => 70 * $n, 'people' => $n];
     $db['paylist']['rows'][] = $row;
@@ -443,13 +443,15 @@ if ($a === 'paylist_restore' && $post) {
   $at = (string)($in['at'] ?? ''); $key = (string)($in['key'] ?? '');
   $ok = with_db(function (&$db) use ($at, $key, $me) {
     foreach ($db['paylist_removed'] ?? [] as $i => $r) if (($r['removed_at'] ?? '') === $at && $r['name'] . '|' . $r['amount'] === $key) {
+      foreach ($db['paylist']['rows'] as $y) if (strtolower(trim(preg_replace('/\s+/', ' ', $y['name']))) === strtolower(trim(preg_replace('/\s+/', ' ', $r['name'])))) return 'same';
       array_splice($db['paylist_removed'], $i, 1); $before = pl_sum($db['paylist']['rows']);
       $db['paylist']['rows'][] = ['name' => $r['name'], 'amount' => $r['amount'], 'people' => $r['people']];
       wlog($me['name'] . ' payment put back: ' . $r['name'] . ' $' . $r['amount'] . ' (' . $r['people'] . '); before ' . $before . '; now ' . pl_sum($db['paylist']['rows']));
       return true; }
     return false;
   });
-  out(['ok' => $ok]);
+  if ($ok === 'same') fail('That name is already on the list; remove that line first.', 409);
+  out(['ok' => (bool)$ok]);
 }
 // A read-only link for the group (names, people, amounts, totals). The code is random and only the owner can make it.
 if ($a === 'share_link' && $post) {

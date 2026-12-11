@@ -16,8 +16,8 @@
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,a,b)=>a+b.toUpperCase()):n;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('p').hidden=b.dataset.t!=='p';$('b').hidden=b.dataset.t!=='b'});
-(async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false}}
-  if(!r.ok){$('L').innerHTML='<div class="empty">This link does not work. Ask the organiser for the group link.</div>';return}
+(async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false,net:1}}
+  if(!r.ok){$('L').innerHTML=r.net?'<div class="empty">Couldn\u2019t load the list. Check your connection and pull down to refresh.</div>':(s?'<div class="empty">This link has been replaced. Ask the organiser for the new group link.</div>':'<div class="empty">This link is missing its code. Open it again from the WhatsApp message, tapping the whole link.</div>');return}
   const R=r.rows.slice().sort((a,b)=>a.name.localeCompare(b.name)),n=R.length,pp=R.reduce((a,x)=>a+x.people,0),m=R.reduce((a,x)=>a+x.amount,0),c1=R.filter(x=>x.people===1).length,c2=R.filter(x=>x.people===2).length;
   $('st').innerHTML=`<div class="stat"><b>${pp}</b><span>people coming</span></div><div class="stat"><b>${n}</b><span>payments</span></div>`;
   $('sm').innerHTML=`<span><b>${c2}</b> couples</span><span><b>${c1}</b> singles</span><span><b>$${m.toLocaleString()}</b> collected</span>`;

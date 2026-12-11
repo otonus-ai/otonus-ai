@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--key", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--full", type=int, default=1600)
+    ap.add_argument("--left-out", default="")
     ap.add_argument("--thumb", type=int, default=420)
     ap.add_argument("--files", default="", help="optional https base where the e/ folder is also served (e.g. Cloudflare R2)")
     a = ap.parse_args()
@@ -127,6 +128,30 @@ def main():
         for _, _, r, p in photos:
             if got.get(p): r["tags"] = got[p]
         tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
+    # leave out (album.json "leaveOut": {"repeats": true, "labels": ["Decorations"]}): repeat shots of one moment
+    # (the sharpest stays) and photos whose MAIN scene label is listed (decorations, empty hall). Nothing is deleted:
+    # the list goes to --left-out, and the Cloudflare build moves those originals to <group>/backup/<kind>/.
+    lo, left = cfg.get("leaveOut") or {}, []
+    if lo:
+        kept = []
+        for t, n, r, p in photos:
+            kind = "repeat shots" if lo.get("repeats") and r.get("alt") else \
+                   "decorations and empty hall" if r.get("tags") and r["tags"][0] in lo.get("labels", []) and "_empty" in r["tags"] else ""
+            if kind: left.append({"name": n, "kind": kind})
+            else: kept.append((t, n, r, p))
+        photos = kept
+        for r in [x[2] for x in photos]: r.pop("alt", None)
+        tag_order = [g for g in tag_order if any(g in x[2].get("tags", []) for x in photos)]
+        counts = {}
+        for x in left: counts[x["kind"]] = counts.get(x["kind"], 0) + 1
+        print(f"::notice title=Left out of the album::{len(photos)} photos kept; " + (", ".join(f"{v} {k}" for k, v in counts.items()) or "none left out"))
+    if a.left_out:
+        json.dump(left, open(a.left_out, "w"))
+    for x in photos:
+        if "_empty" in x[2].get("tags", []):
+            x[2]["tags"] = [g for g in x[2]["tags"] if g != "_empty"]
+            if not x[2]["tags"]: del x[2]["tags"]
+    tag_order = [g for g in tag_order if g != "_empty"]
     photos = [(t, n, r) for t, n, r, _ in photos]
     album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil", "shows") if k in cfg}
     album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})

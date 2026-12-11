@@ -71,5 +71,11 @@
    "a decorated stage backdrop with no people",
    "a christmas tree and decorations"
   ]
+ },
+ "leaveOut": {
+  "repeats": true,
+  "labels": [
+   "Decorations"
+  ]
  }
 }

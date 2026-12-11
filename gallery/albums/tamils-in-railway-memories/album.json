@@ -75,5 +75,11 @@
  "sectionTitle": "Christmas {year}",
  "musicFrom": "tamils-in-railway/music/",
  "live": "../../tamils-christmas/room.php",
- "liveUntil": "2026-12-13T06:00:00-05:00"
+ "liveUntil": "2026-12-13T06:00:00-05:00",
+ "leaveOut": {
+  "repeats": true,
+  "labels": [
+   "Decorations"
+  ]
+ }
 }

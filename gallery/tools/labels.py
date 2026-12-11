@@ -21,6 +21,7 @@ LABELS = {
 }
 SECOND = 0.22   # a second label when the model is this sure about it too
 KIDS = 0.35     # kids only when clearly a child photo
+EMPTY = 0.8     # "nobody in the photo" only when the model is quite sure
 
 
 def label_photos(paths, labels=None, log=print):
@@ -44,6 +45,9 @@ def label_photos(paths, labels=None, log=print):
             m = f.mean(0)
             t.append(m / m.norm())
         T = torch.stack(t)
+        # people or no people at all: "_empty" marks a photo with nobody in it (decorations, empty hall)
+        E = model.encode_text(tok(["a photo of people at a party", "a photo of a person", "a photo of an empty decorated hall with no people", "a photo of party decorations with no people"]))
+        E = E / E.norm(dim=-1, keepdim=True)
         out = {}
         for i in range(0, len(paths), 32):
             batch, keys = [], []
@@ -57,7 +61,9 @@ def label_photos(paths, labels=None, log=print):
             f = model.encode_image(torch.stack(batch))
             f = f / f.norm(dim=-1, keepdim=True)
             prob = (100.0 * f @ T.T).softmax(dim=-1)
-            for k, pr in zip(keys, prob.tolist()):
+            pe = (100.0 * f @ E.T).softmax(dim=-1)
+            empty = (pe[:, 2] + pe[:, 3]).tolist()
+            for k, pr, em in zip(keys, prob.tolist(), empty):
                 order = sorted(range(len(names)), key=lambda j: -pr[j])
                 tags = [names[order[0]]]
                 j = order[1]
@@ -65,11 +71,14 @@ def label_photos(paths, labels=None, log=print):
                     tags.append(names[j])
                 if tags[0] == "Kids" and pr[order[0]] < KIDS:
                     tags = tags[1:] or [names[order[1]]]
+                if em >= EMPTY:
+                    tags.append("_empty")
                 out[k] = tags
     counts = {}
     for tags in out.values():
         for x in tags:
             counts[x] = counts.get(x, 0) + 1
+    names = names + ["_empty"]
     log("::notice title=Photo labels::" + ", ".join(f"{n} {counts.get(n, 0)}" for n in names))
     return out
 

@@ -335,8 +335,8 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
       else note('Couldn\u2019t delete that post ('+(r.error||'no answer')+'). Send SURESH a screenshot of this.')});L.append(e)})}
 
 /* last-minute group reminder: editable text, saved on this phone only */
-(()=>{const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=3';
-  const def='*\ud83c\udf84 Tamils in Railway Holidays Celebration 2026*\nIt\u2019s not too late to join us! We would love to see all our colleagues and family there.\nIf you haven\u2019t registered yet, please do it now. It only takes a few seconds.\n\n\ud83d\udc49 *REGISTER HERE*\n'+link;
+(()=>{const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'invite.html?v=3';
+  const def='*\ud83c\udf84 It\u2019s still not too late to register!*\nTamils in Railway Holidays Celebration 2026\nWe would love to see all our colleagues and family there. If you haven\u2019t registered yet, please do it now. It only takes a few seconds.\n\n\ud83d\udc49 *REGISTER HERE*\n'+link;
   const K='hx26_lastmin',T=$('lmT');let v=null;try{v=localStorage.getItem(K)}catch(e){}
   T.value=v||def;
   const upd=()=>{$('lmWa').href='https://wa.me/?text='+encodeURIComponent(T.value);try{T.value===def?localStorage.removeItem(K):localStorage.setItem(K,T.value)}catch(e){}};upd();

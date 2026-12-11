@@ -428,7 +428,8 @@ if ($a === 'paylist_restore' && $post) {
 // A read-only link for the group (names, people, amounts, totals). The code is random and only the owner can make it.
 if ($a === 'share_link' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);
-  $t = with_db(function (&$db) { if (empty($db['share_tok'])) { $db['share_tok'] = bin2hex(random_bytes(12)); wlog('group share link made'); } return $db['share_tok']; });
+  $new = !empty($in['new']);
+  $t = with_db(function (&$db) use ($new) { if ($new && !empty($db['share_tok'])) { $db['share_tok'] = bin2hex(random_bytes(12)); wlog('group share link replaced (old link stops working)'); } elseif (empty($db['share_tok'])) { $db['share_tok'] = bin2hex(random_bytes(12)); wlog('group share link made'); } return $db['share_tok']; });
   out(['ok' => true, 'tok' => $t]);
 }
 

@@ -37,8 +37,7 @@ main{position:relative;z-index:1;max-width:620px;margin:-24px auto 0;padding:0 1
 .small a{color:var(--pine)}
 .cnt{font:700 15px Montserrat,sans-serif;color:var(--pine);margin:16px 0 0}
 footer{text-align:center;font-size:14px;color:var(--mut);padding:0 16px 30px}footer a{color:var(--pine)}
-.hook{position:relative;z-index:1;text-align:center;padding:26px 16px 22px;min-height:190px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#fbfbf7 0,#efedd5 45%,#cfe0c9 80%,#a9c9ad 100%);border-bottom:2px solid var(--gold-l)}
-.hook .side{position:absolute;top:0;width:clamp(80px,21vw,150px);height:auto;pointer-events:none}.hook .side.l{left:0}.hook .side.r{right:0}
+.hook{position:relative;z-index:1;text-align:center;padding:clamp(62px,14vw,110px) 16px 18px;min-height:clamp(200px,46vw,420px);overflow:hidden;background:#e4efe2 url(img/hook-bg.jpg) center bottom/cover no-repeat;border-bottom:2px solid var(--gold-l)}
 .hook>*:not(.side){position:relative}
 .hook .tw{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 3px rgba(255,220,120,.8);animation:tw 2.6s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
@@ -50,7 +49,6 @@ footer{text-align:center;font-size:14px;color:var(--mut);padding:0 16px 30px}foo
 </head>
 <body>
 <section class="hook">
-  <img class="side l" src="img/hook-left.png" alt="" aria-hidden="true"><img class="side r" src="img/hook-right.png" alt="" aria-hidden="true">
   <i class="tw" style="left:32%;top:18%"></i><i class="tw" style="left:68%;top:14%;animation-delay:.8s"></i><i class="tw" style="left:24%;top:72%;animation-delay:1.5s"></i><i class="tw" style="left:76%;top:68%;animation-delay:.4s"></i>
   <h1 class="k1">Still not too late!</h1>
   <div class="orn2" aria-hidden="true">✦ ✦ ✦</div>

@@ -141,6 +141,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <!-- BUDGET -->
   <section id="t-budget" class="tab hide">
     <div class="stats" id="bstats"></div>
+    <div class="card" id="bring" style="display:flex;align-items:center;gap:16px"></div>
     <div class="card"><h3 style="margin-bottom:10px">Add an expense</h3>
       <div class="grid2"><div><label for="bsel">What for</label><select id="bsel"><option value="">Choose…</option><option>Hall</option><option>Food</option><option>Liquor</option><option>Decorations</option><option>Music / DJ</option><option>Gifts and prizes</option><option value="other">Something else (type it)</option></select><input id="bi" placeholder="Type what it was for" style="margin-top:8px" hidden></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
       <div class="grid2" style="margin-top:10px"><div><label for="bp">Paid by</label><input id="bp"></div><div><label for="bn">Note</label><input id="bn"></div></div>
@@ -309,6 +310,9 @@ $('dq').oninput=rDoor;
 /* budget */
 function rBudget(){const out=S.budget.reduce((s,r)=>s+(+r.amount||0),0),inn=plRows().reduce((a,r)=>a+(+r.amount),0);
   $('bstats').innerHTML=`<div class="stat"><b>${$$(inn)}</b><span>money in (payments list)</span></div><div class="stat"><b>${$$(out)}</b><span>spent</span></div><div class="stat ${inn-out<0?'warn':''}"><b>${$$(inn-out)}</b><span>balance</span></div>`;
+  /* spending ring: spent as a share of money in; display only, reads the same two totals shown above */
+  {const pct=inn>0?out/inn*100:0,shown=Math.min(pct,100),R=44,C=2*Math.PI*R,over=out>inn;
+   $('bring').innerHTML=`<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct)} percent of the money in is spent" style="flex:none"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#e6eadf" stroke-width="14"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${over?'#b8901f':'#0d4532'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*shown/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="22" fill="#0d4532">${inn>0?Math.round(pct)+'%':'-'}</text><text x="60" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#55665c">spent</text></svg><div><b style="font-size:17px">${$$(out)} spent of ${$$(inn)}</b><p class="muted" style="margin:4px 0 0">${inn<=0?'No money in yet, so there is no percentage.':over?'Spending is over the money in by '+$$(out-inn)+'. The ring stays full.':$$(inn-out)+' left to spend.'}</p></div>`}
   const L=$('blist');L.innerHTML=S.budget.length?'':'<p class="muted">No expenses yet. Add the hall, food, DJ, decorations, gifts...</p>';
   S.budget.forEach(r=>{const d=document.createElement('div');d.className='g';const B=r.bills||[];const bu=b=>'admin.php?a=bill&f='+b.f+'&org='+ORG;
     d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(r.item)}${B.length?' <span class="muted" style="font:400 13px Inter,sans-serif">· '+B.length+' bill'+(B.length>1?'s':'')+'</span>':''}</div><span class="sumr" style="font-weight:700;color:var(--pine)">${$$(r.amount)}</span></div><div class="det"><div class="muted" style="margin:6px 0">${r.paid_by?'Paid by '+esc(r.paid_by)+' · ':''}${esc(r.note)}${r.note?' · ':''}added by ${esc(r.by)}</div>

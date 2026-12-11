@@ -1,5 +1,5 @@
 <?php
-// Otonus Events: the party room for the Tamils in Railway Christmas Celebration 2026.
+// Otonus Events: the party room for the Tamils in Railway Holidays Celebration 2026.
 // One feed: guests post a photo (shrunk on the phone first) and/or a short wish.
 // Photos and the feed are kept outside public_html with the registrations.
 // Organisers remove a post with SURESH's organiser code (hash only, same as api.php).

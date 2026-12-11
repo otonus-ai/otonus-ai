@@ -148,7 +148,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
       <input id="ann" maxlength="200"></div>
     <button class="btn pri" id="saveS">Save settings</button><p class="msg" id="saveSm"></p>
     <div class="card" style="margin-top:14px"><h3>Server check</h3><p class="muted" style="margin:4px 0 10px">If a tick or a delete doesn't stay, tap this and send SURESH a screenshot.</p>
-      <button class="btn sec" id="diagB">Run server check</button><pre id="diagO" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin-top:10px"></pre></div>
+      <button class="btn sec" id="diagB">Run server check</button> <button class="btn sec" id="diagC" hidden>Copy the result</button><span id="diagCm" class="muted"></span><pre id="diagO" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin-top:10px"></pre></div>
   </section>
 
   <!-- ADMINS (owner) -->
@@ -379,7 +379,8 @@ $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fe
 $('diagB').onclick=async()=>{const o=$('diagO');o.textContent='Checking\u2026';const R=[];for(let i=0;i<3;i++){R.push(await api('diag'));await new Promise(r=>setTimeout(r,700))}
   const d=R[0];if(!d.ok){o.textContent='Check failed: '+(d.error||'no answer');return}
   const same=R.every(x=>x.ok&&x.server===d.server&&x.guests_saved===d.guests_saved&&x.posts_saved===d.posts_saved);
-  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Version: '+(d.version||'old'),'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'People coming: '+d.people+' · paid: '+d.paid_people+' people, $'+d.paid_money,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse(),'','Payment and removal history (newest first):',...(d.pay_log||[]).slice().reverse()].join('\n')};
+  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Version: '+(d.version||'old'),'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'People coming: '+d.people+' · paid: '+d.paid_people+' people, $'+d.paid_money,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse(),'','Payment and removal history (newest first):',...(d.pay_log||[]).slice().reverse()].join('\n');$('diagC').hidden=false};
+$('diagC').onclick=async()=>{const t='Server check, '+new Date().toLocaleString()+'\n'+$('diagO').textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('diagCm').textContent=ok?' Copied. Paste it into the chat.':' Couldn\u2019t copy: press and hold the text below to select it.'};
 
 /* admins */
 function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="margin-bottom:6px">Admins</h3>':'<p class="muted">No other admins yet.</p>';

@@ -33,5 +33,43 @@
   "title": "Tamils in Railway · Christmas 2024 photos",
   "text": "Our private photo album."
  },
- "labels": true
+ "labels": {
+  "Dinner": [
+   "people eating dinner at a banquet table",
+   "a plate of food at a party",
+   "a buffet table with food",
+   "friends sitting at a dinner table"
+  ],
+  "Dancing": [
+   "people dancing on a dance floor at a party",
+   "a crowd dancing under party lights"
+  ],
+  "Stage and speeches": [
+   "a person speaking into a microphone",
+   "a singer performing on stage with a microphone",
+   "an emcee holding a microphone"
+  ],
+  "Games": [
+   "people playing a party game",
+   "a party game with balloons",
+   "people blindfolded playing a game"
+  ],
+  "Group photos": [
+   "a large group of people posing for a photo",
+   "a big group photo at a party"
+  ],
+  "Couples": [
+   "a couple posing together for a photo",
+   "a husband and wife standing together smiling"
+  ],
+  "Friends": [
+   "three or four friends posing together for a photo",
+   "a few friends smiling at the camera"
+  ],
+  "Decorations": [
+   "party decorations in an empty hall",
+   "a decorated stage backdrop with no people",
+   "a christmas tree and decorations"
+  ]
+ }
 }

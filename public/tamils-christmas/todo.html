@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>To-do list · Tamils in Railway Holidays Celebration 2026</title>
-<meta property="og:type" content="website"><meta property="og:title" content="To-do list · Tamils in Railway Holidays Celebration 2026"><meta property="og:description" content="Tap Done on yours, or say what's missing."><meta property="og:image" content="https://otonus.ai/tamils-christmas/og-todo.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://otonus.ai/tamils-christmas/todo.html">
+<meta property="og:type" content="website"><meta property="og:title" content="To-do update · Tamils in Railway Holidays Celebration 2026"><meta property="og:description" content="Tap to see what's still missing, tick Done or add a note."><meta property="og:image" content="https://otonus.ai/tamils-christmas/og-todo.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://otonus.ai/tamils-christmas/todo.html">
 <meta name="theme-color" content="#0f4c3a"><link rel="manifest" href="todo.webmanifest"><link rel="apple-touch-icon" href="todo-icon-180.png"><link rel="icon" href="todo-icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Party to-do"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <style>:root{--pine:#0f4c3a;--gold:#c9a24a;--line:#e6e0d2;--mut:#6b746e;--cream:#fbf7ee;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{overscroll-behavior-y:none}body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:#f6f4ef;color:#1d2b24;padding-bottom:calc(76px + var(--bot))}
@@ -67,10 +67,12 @@ function card(t){const d=document.createElement('div');d.className='t'+(t.status
   const send=()=>{const v=inp.value.trim();if(!v)return inp.focus();needName(async()=>{busy(true);const r=await api('note',{id:t.id,text:v});busy(false);if(r.ok){take(r);toast('Note added. The organisers will see it.')}else failMsg(r)})};
   box.querySelector('button').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};
   return d}
-function link(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'todo.html?v=1#s='+GS}
+function link(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'todo.html?v=2#s='+GS}
 // The update for the organisers' WhatsApp group: what is still missing and who has it, latest note, then the link.
+let FULL=false;try{FULL=localStorage.getItem('todo_full')==='1'}catch(e){}
 function updateMsg(){const open=T.filter(t=>t.status!=='done'),done=T.filter(t=>t.status==='done');
   let m='*📋 To-do update*\n'+EVENT+'\n\n';
+  if(!FULL)return m+(T.length?(open.length?Math.round(done.length*100/T.length)+'% done · '+open.length+' still to do':'All '+T.length+' done ✅')+'\n':'')+'Tap to see what\u2019s missing and tick yours:\n'+link();
   if(!T.length)m+='Nothing on the list yet.\n';
   else if(!open.length)m+='*All '+T.length+' done ✅* Thank you everyone!\n';
   else{m+='*'+Math.round(done.length*100/T.length)+'% done* ('+done.length+' of '+T.length+')\n\n*Still to do ('+open.length+'):*\n';open.forEach(t=>{const n=(t.notes||[]).slice(-1)[0];m+='• '+t.title+' · '+(t.who?t.who:'*nobody yet* ❗')+'\n'+(n?'   💬 '+first(n.by)+': '+n.text+'\n':'')});
@@ -80,9 +82,10 @@ function renderAdmin(){if(!ADMIN){$('A').innerHTML='';return}
   if(!GS){$('A').innerHTML=`<div class="card adm"><h3>📣 Send an update to the organisers</h3><p class="muted" style="margin:0 0 10px">First make the group link. Everyone with it can tick Done and add notes, no sign-in.</p><button class="btn ok" id="mk">Make the group link</button></div>`;
     $('mk').onclick=async()=>{const r=await api('link',{});r.ok?take(r):failMsg(r)};return}
   const msg=updateMsg();
-  $('A').innerHTML=`<div class="card adm"><h3>📣 Send an update to the organisers</h3><p class="muted" style="margin:0 0 8px">Ready for your admin WhatsApp group: what is still missing, who has it, and the link to tick.</p>
-  <textarea id="msg" readonly>${esc(msg)}</textarea><div class="acts"><a class="btn ok" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send in WhatsApp</a><button class="btn" id="cp">Copy</button></div>
+  $('A').innerHTML=`<div class="card adm"><h3>📣 Send an update to the organisers</h3><p class="muted" style="margin:0 0 8px">Ready for your admin WhatsApp group: the title, how much is done, and the link. People tap the preview to see the list.</p>
+  <label style="display:flex;align-items:center;gap:10px;margin:0 0 8px;font:600 15px Inter,sans-serif;color:var(--pine);cursor:pointer"><input type="checkbox" id="full" ${FULL?'checked':''} style="width:22px;height:22px;accent-color:#0f4c3a"> Include the list in the message</label><textarea id="msg" readonly style="${FULL?'':'min-height:170px'}">${esc(msg)}</textarea><div class="acts"><a class="btn ok" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send in WhatsApp</a><button class="btn" id="cp">Copy</button></div>
   <p style="margin:10px 0 0"><button class="lnk" id="nl">make a new link (the old one stops working)</button></p></div>`;
+  $('full').onchange=e=>{FULL=e.target.checked;try{localStorage.setItem('todo_full',FULL?'1':'')}catch(x){}renderAdmin()};
   $('cp').onclick=()=>{const x=$('msg');x.select();(navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Copied. Paste it in the admin group.'),()=>{document.execCommand('copy');toast('Copied.')})};
   let sure=0;$('nl').onclick=async()=>{if(!sure++){$('nl').textContent='Tap again to make a new link. Anyone with the old one will need the new message.';return}const r=await api('link',{new:1});r.ok?(take(r),toast('New link made. Send the update again.')):failMsg(r)}}
 function render(){const open=T.filter(t=>t.status!=='done'),done=T.filter(t=>t.status==='done');

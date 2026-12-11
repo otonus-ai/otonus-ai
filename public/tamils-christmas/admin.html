@@ -209,7 +209,7 @@ function rGuests(){const t=gTotals();
     ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
     ${g.tok&&digits(g.phone).length>=10&&g.status!=='cant'?`<a class="wa" target="_blank" rel="noopener" href="${remindWa(g)}">Party reminder</a>`:''}<button class="btn del">Remove</button></div></div>`;
     d.querySelector('.row1').onclick=()=>{d.classList.toggle('open');d.classList.contains('open')?gOpen.add(g.tok):gOpen.delete(g.tok)};
-    const set=f=>api('guest',{phone:g.phone,tok:g.tok,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f){rGuests();load()}}});
+    const set=f=>{const was={};['paid','amount','party'].forEach(k=>{if(k in f||(k==='amount'&&'paid' in f)||(k==='party'&&'amount' in f))was[k]=k==='paid'?!!g.paid:k==='amount'?(+g.amount||0):(g.party||1)});return api('guest',{phone:g.phone,tok:g.tok,set:f,was}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f){rGuests();load()}}else if(r.error==='changed'){note('Someone else changed '+g.name+' a moment ago, so your change was not saved. The list is refreshed: check it and try again.');load()}})};
     d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
     d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
     d.querySelector('.me').onchange=e=>set({method:e.target.value});

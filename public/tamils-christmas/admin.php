@@ -30,6 +30,8 @@ function same_guest($g, $key, $tk) {
   return $key !== '' && phone_key($g['phone'] ?? '') === $key;
 }
 function name_key($s) { return trim(preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]/', '', strtolower((string)$s)))); }
+function bad_paid($g) { $st = settings(); $pr = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70; $m = (float)($g['amount'] ?? 0);
+  return !empty($g['paid']) && ($m > $pr * 6 || fmod($m, $pr) != 0); }
 function guests_rev($g) { return substr(md5(json_encode($g)), 0, 16); }
 function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
 
@@ -54,6 +56,8 @@ function state($me) {
           'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
     }
     foreach ($db['guests'] as $i => $g) if (empty($g['tok'])) guest_tok($db['guests'][$i]);
+    // Fake lines from the 11 Dec bad save that were removed by hand: out of Recently removed, kept aside in 'undone'.
+    if (!empty($db['removed'])) { $keepR = []; foreach ($db['removed'] as $g) { if (bad_paid($g)) { $db['undone'] = array_slice(array_merge([$g], $db['undone'] ?? []), 0, 100); wlog('removed line with impossible amount taken off Recently removed: ' . $g['name'] . ' $' . ($g['amount'] ?? 0)); } else $keepR[] = $g; } $db['removed'] = $keepR; }
     // A paid amount sets the head count: $140 at $70 a person = 2 people. Never lowers a count, and a paid guest counts as coming.
     $st = settings(); $price = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
     foreach ($db['guests'] as $i => $g) {
@@ -108,10 +112,14 @@ if ($a === 'diag') {
 
 if ($a === 'guest' && $post) {
   $key = phone_key($in['phone'] ?? ''); $tk = $in['tok'] ?? '';
-  $fields = $in['set'] ?? [];
-  $ok = with_db(function (&$db) use ($key, $tk, $fields, $me) {
+  $fields = $in['set'] ?? []; $was = is_array($in['was'] ?? null) ? $in['was'] : [];
+  $ok = with_db(function (&$db) use ($key, $tk, $fields, $was, $me) {
     foreach ($db['guests'] as $i => $g) {
       if (!same_guest($g, $key, $tk)) continue;
+      // Someone changed this guest after this page loaded: refuse rather than overwrite newer money values.
+      if (array_key_exists('paid', $was) && (bool)$was['paid'] !== !empty($g['paid'])) return 'changed';
+      if (array_key_exists('amount', $was) && abs((float)$was['amount'] - (float)($g['amount'] ?? 0)) > 0.001) return 'changed';
+      if (array_key_exists('party', $was) && (int)($was['party'] ?: 1) !== (int)($g['party'] ?? 1)) return 'changed';
       if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
       if (array_key_exists('amount', $fields)) {
         $db['guests'][$i]['amount'] = money($fields['amount']);
@@ -129,6 +137,7 @@ if ($a === 'guest' && $post) {
     }
     return false;
   });
+  if ($ok === 'changed') { wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . ' REFUSED: changed by someone else since the page loaded'); fail('changed', 409); }
   wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . '=' . json_encode(array_values((array)$fields)) . ': ' . ($ok ? 'saved' : 'guest NOT FOUND'));
   out(['ok' => $ok]);
 }
@@ -137,11 +146,13 @@ if ($a === 'guest_restore' && $post) {
   $tk = (string)($in['tok'] ?? '');
   $ok = with_db(function (&$db) use ($tk) {
     foreach ($db['removed'] ?? [] as $i => $g) if (($g['tok'] ?? '') === $tk) {
+      if (bad_paid($g)) return 'bad';
       unset($g['removed_at']); array_splice($db['removed'], $i, 1);
       foreach ($db['guests'] as $x) if (($x['tok'] ?? '') === $tk) return true;
       $db['guests'][] = $g; wlog('guest restored: ' . $g['name']); return true; }
     return false;
   });
+  if ($ok === 'bad') fail('that line had an impossible amount, so it can\'t be put back', 422);
   out(['ok' => $ok]);
 }
 

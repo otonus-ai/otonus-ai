@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin · Tamils in Railway Christmas 2026</title>
+<title>Admin · Tamils in Railway Holidays 2026</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Party Admin · Tamils in Railway Christmas Celebration 2026">
+<meta property="og:title" content="Party Admin · Tamils in Railway Holidays Celebration 2026">
 <meta property="og:description" content="For organisers only. Please don’t forward this link.">
 <meta property="og:image" content="https://otonus.ai/tamils-christmas/og-admin-label.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -211,8 +211,8 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 /* guests */
 function gTotals(){const G=S.guests;const paid=G.filter(g=>g.paid);const C=G.filter(g=>g.status==='coming');return{coming:C.length,inv:G.filter(g=>g.status==='invited').length,cant:G.filter(g=>g.status==='cant').length,n:G.length,people:C.reduce((s,g)=>s+(g.party||1),0),paid:paid.length,unpaid:C.filter(g=>!g.paid).length,money:paid.reduce((s,g)=>s+(+g.amount||0),0),paidPeople:paid.reduce((s,g)=>s+(g.party||1),0),mix:(()=>{const c={};paid.forEach(g=>{const n=g.party||1;c[n]=(c[n]||0)+1});const w={1:['single','singles'],2:['couple','couples']};return 'people paid: '+(Object.keys(c).sort((a,b)=>a-b).map(n=>c[n]+' '+(w[n]?w[n][c[n]>1?1:0]:(c[n]>1?'groups':'group')+' of '+n)).join(', ')||'none yet')})(),arrived:G.filter(g=>g.arrived).length}}
 function inviteLink(g){return location.origin+location.pathname.replace(/admin\.html$/,'')+'?t='+g.tok}
-function remindWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! A friendly reminder: our Tamils in Railway Christmas Celebration is this Saturday \u{1F384} Please tap to confirm you\u2019re coming: '+inviteLink(g)+'&c=1')}
-function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! You’re invited to our Tamils in Railway Christmas Celebration on Saturday, December 12. Please tap to tell us if you can come: '+inviteLink(g))}
+function remindWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! A friendly reminder: our Tamils in Railway Holidays Celebration is this Saturday \u{1F384} Please tap to confirm you\u2019re coming: '+inviteLink(g)+'&c=1')}
+function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! You’re invited to our Tamils in Railway Holidays Celebration on Saturday, December 12. Please tap to tell us if you can come: '+inviteLink(g))}
 const gOpen=new Set();
 function plRows(){return (S.paylist&&S.paylist.rows)||[]}
 function rPay(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R.reduce((a,r)=>a+(+r.amount),0),c1=R.filter(r=>r.people===1).length,c2=R.filter(r=>r.people===2).length,cx=n-c1-c2;
@@ -227,7 +227,7 @@ function rPay(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R
   if(gOpenP.has(key))d.classList.add('open');d.querySelector('.row1').onclick=()=>{d.classList.toggle('open');d.classList.contains('open')?gOpenP.add(key):gOpenP.delete(key)};
   L.append(d)})}
 const gOpenP=new Set();
-function plText(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R.reduce((a,r)=>a+(+r.amount),0);return ['*\ud83c\udf84 Guest list*','Tamils in Railway Christmas Celebration 2026',''].concat(R.map((r,i)=>{const nm=((S.paylist_names||{})[r.name+'|'+r.amount]||[]);return (i+1)+'. '+nice(r.name)+(nm.length?' (with '+nm.join(', ')+')':'')+' · '+r.people+(r.people>1?' people':' person')+' · $'+(+r.amount).toLocaleString()}),['','*Total: '+n+' payments · '+pp+' people · $'+m.toLocaleString()+'*']).join('\n')}
+function plText(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R.reduce((a,r)=>a+(+r.amount),0);return ['*\ud83c\udf84 Guest list*','Tamils in Railway Holidays Celebration 2026',''].concat(R.map((r,i)=>{const nm=((S.paylist_names||{})[r.name+'|'+r.amount]||[]);return (i+1)+'. '+nice(r.name)+(nm.length?' (with '+nm.join(', ')+')':'')+' · '+r.people+(r.people>1?' people':' person')+' · $'+(+r.amount).toLocaleString()}),['','*Total: '+n+' payments · '+pp+' people · $'+m.toLocaleString()+'*']).join('\n')}
 function rGuests(){const t=gTotals();
   {const fn=n=>(n||'').trim().split(/\s+/)[0].toLowerCase();const ln=n=>((n||'').trim().split(/\s+/)[1]||'').toLowerCase();const P=S.guests.filter(g=>g.paid);const D=S.guests.filter(g=>!g.paid&&g.status==='coming').map(g=>[g,P.filter(x=>{const a=fn(x.name),b=fn(g.name);if(!(a.length>2&&b.length>2&&(a===b||(Math.min(a.length,b.length)>=4&&(a.startsWith(b)||b.startsWith(a))))))return false;const la=ln(x.name),lb=ln(g.name);return !la||!lb||la.startsWith(lb)||lb.startsWith(la)})]).filter(x=>x[1].length);
   $('samePW').innerHTML=D.length?`<div style="background:#fff7e0;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px"><b>Same person? (${D.length})</b> These say coming but are not paid, and look like a paid guest's name (same first name, or a short form, and no different last name). Please check: if it is the same person, remove the unpaid one so the head count is right. If they are different people, leave both.<br>`+D.map(([g,m])=>`${esc(g.name)} (${g.party||1}) \u2194 paid: ${m.map(x=>esc(x.name)+' ('+(x.party||1)+')').join(', ')}`).join('<br>')+`</div>`:''}
@@ -335,8 +335,8 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
       else note('Couldn\u2019t delete that post ('+(r.error||'no answer')+'). Send SURESH a screenshot of this.')});L.append(e)})}
 
 /* last-minute group reminder: editable text, saved on this phone only */
-(()=>{const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=2';
-  const def='*\ud83c\udf84 Tamils in Railway Christmas Celebration 2026*\nIt\u2019s not too late to join us! We would love to see all our colleagues and family there.\nIf you haven\u2019t registered yet, please do it now. It only takes a few seconds.\n\n\ud83d\udc49 *REGISTER HERE*\n'+link;
+(()=>{const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=3';
+  const def='*\ud83c\udf84 Tamils in Railway Holidays Celebration 2026*\nIt\u2019s not too late to join us! We would love to see all our colleagues and family there.\nIf you haven\u2019t registered yet, please do it now. It only takes a few seconds.\n\n\ud83d\udc49 *REGISTER HERE*\n'+link;
   const K='hx26_lastmin',T=$('lmT');let v=null;try{v=localStorage.getItem(K)}catch(e){}
   T.value=v||def;
   const upd=()=>{$('lmWa').href='https://wa.me/?text='+encodeURIComponent(T.value);try{T.value===def?localStorage.removeItem(K):localStorage.setItem(K,T.value)}catch(e){}};upd();
@@ -352,7 +352,7 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
 let rmQ=[],rmI=0;
 $('rmOpen').onclick=()=>{const B=$('rmBox');if(!B.hidden){B.hidden=true;return}B.hidden=false;
   const hasPh=g=>g.tok&&digits(g.phone).length>=10;const all=S.guests.filter(g=>g.status!=='cant').sort((a,b)=>(hasPh(b)-hasPh(a))||a.name.localeCompare(b.name));const can=all.filter(hasPh);const noPh=all.length-can.length;
-  const grp='*\ud83c\udf84 Tamils in Railway Christmas Celebration 2026*\nReminder: tap to see all the details:\n'+location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=2';
+  const grp='*\ud83c\udf84 Tamils in Railway Holidays Celebration 2026*\nReminder: tap to see all the details:\n'+location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=3';
   B.innerHTML=`<div class="tools" style="margin:10px 0"><button class="chip" id="rmAll">Select all</button><button class="chip" id="rmNone">Select none</button><button class="chip" id="rmNo">Only “No answer yet”</button></div>`+
     `<p class="muted" style="margin:0 0 6px">${all.length} guests: ${can.length} with a mobile can get their own reminder${noPh?`, ${noPh} have no mobile saved (shown in grey; the group message reaches them)`:''}.</p>`+
     all.map(g=>hasPh(g)?`<label class="tick" style="display:flex;padding:7px 0;border-bottom:1px solid #eee"><input type="checkbox" class="rmc" data-t="${g.tok}" ${g.answered?'':'checked'}> ${esc(g.name)} <span class="muted" style="margin-left:auto">${g.answered?'confirmed':g.status==='coming'?'coming':'no answer'}</span></label>`:`<label class="tick" style="display:flex;padding:7px 0;border-bottom:1px solid #eee;opacity:.5"><input type="checkbox" disabled> ${esc(g.name)} <span class="muted" style="margin-left:auto">no mobile</span></label>`).join('')+
@@ -370,7 +370,7 @@ function rmStep(){const Q=$('rmQ');if(rmI>=rmQ.length){Q.innerHTML=rmQ.length?`<
 
 
 function nice(n){return n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,a,b)=>a+b.toUpperCase()):n}
-function paidList(){const s=S.settings||{},fee=+s.fee||0,P=S.guests.filter(g=>g.paid).sort((a,b)=>a.name.localeCompare(b.name));const T=gTotals();const L=['*Tamils in Railway Christmas Celebration 2026*','*Paid list*'];if(fee)L.push('Price: $'+fee+(s.fee_per==='person'?' per person':' per family'));L.push('');P.forEach((g,i)=>{const n=g.party||1;L.push((i+1)+'. '+nice(g.name)+' · '+n+(n>1?' people':' person')+' · $'+(+g.amount||0).toLocaleString())});L.push('');L.push('*Total: '+P.length+' payments · '+T.paidPeople+' people · $'+T.money.toLocaleString()+'*');L.push(T.mix.replace('people paid: ',''));return L.join('\n')}
+function paidList(){const s=S.settings||{},fee=+s.fee||0,P=S.guests.filter(g=>g.paid).sort((a,b)=>a.name.localeCompare(b.name));const T=gTotals();const L=['*Tamils in Railway Holidays Celebration 2026*','*Paid list*'];if(fee)L.push('Price: $'+fee+(s.fee_per==='person'?' per person':' per family'));L.push('');P.forEach((g,i)=>{const n=g.party||1;L.push((i+1)+'. '+nice(g.name)+' · '+n+(n>1?' people':' person')+' · $'+(+g.amount||0).toLocaleString())});L.push('');L.push('*Total: '+P.length+' payments · '+T.paidPeople+' people · $'+T.money.toLocaleString()+'*');L.push(T.mix.replace('people paid: ',''));return L.join('\n')}
 $('shareB').onclick=()=>{const t=paidList();$('shareP').textContent=t;$('shareWa').href='https://wa.me/?text='+encodeURIComponent(t);$('shareM').textContent='';$('shareW').hidden=false};
 $('shareC').onclick=async()=>{const t=$('shareP').textContent;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('shareM').textContent=ok?' Copied. Paste it into the group.':' Couldn’t copy: press and hold the list to select it.'};
 
@@ -389,7 +389,7 @@ $('plAdd').onclick=async()=>{const b=$('plAdd'),nm=$('plAn').value.trim(),k=+$('
   if(x.ok){plCid=Math.random().toString(36).slice(2,12);$('plAn').value='';$('plAp').value='1';$('plAm').textContent=x.dup?'Already added.':'Added: '+nm+' · '+k+(k>1?' people':' person')+' · $'+(70*k)+'.';$('plAm').className='msg';load()}
   else{$('plAm').textContent=x.error||'Not added.';$('plAm').className='msg err';load()}};
 $('plLink').onclick=()=>shareLink(false);
-async function shareLink(nw){const x=await api('share_link',nw?{new:1}:{});if(!x.ok){note('No link ('+(x.error||'no answer')+').');return}const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'list.html?v=6#s='+x.tok;const msg='*\ud83c\udf84 Guest list and budget details*\nTamils in Railway Christmas Celebration 2026\n'+link;
+async function shareLink(nw){const x=await api('share_link',nw?{new:1}:{});if(!x.ok){note('No link ('+(x.error||'no answer')+').');return}const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'list.html?v=7#s='+x.tok;const msg='*\ud83c\udf84 Guest list and budget details*\nTamils in Railway Holidays Celebration 2026\n'+link;
   $('plLinkW').innerHTML=`<div class="card"><p class="muted" style="margin:0 0 6px">Share this in the group. It shows names, people and amounts, nothing else, and nobody can change anything there.</p><textarea readonly rows="3" style="width:100%;font:14px/1.4 Inter,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:8px;box-sizing:border-box">${esc(msg)}</textarea><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send in WhatsApp</a><a class="btn sec" target="_blank" rel="noopener" href="${esc(link)}">Open it</a></div><p class="muted" style="font-size:13px;margin:12px 0 0">This link stays the same every time. Only if it spreads outside the group: <button id="plNew" type="button" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">make a new link</button> (the old one then stops working).</p></div>`;twoTap($('plNew'),'make a new link',()=>shareLink(true))}
 $('plShare').onclick=async()=>{const t=plText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('plShM').textContent=ok?' Copied. Paste it into the group.':' Couldn’t copy.'};
 /* budget: pick a usual item from the drop-down, or "Something else" to type your own */
@@ -411,7 +411,7 @@ function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="ma
     twoTap(d.querySelector('.del'),'Remove',()=>api('admin_remove',{id:a.id}).then(r=>{if(r.ok){S.admins=S.admins.filter(x=>x!==a);rAdmins()}}));L.append(d)})}
 $('addA').onclick=async()=>{const n=$('adn').value.trim();if(!n)return;const r=await api('admin_add',{name:n,email:$('ade').value});if(!r.ok)return;
   const link=location.origin+location.pathname+'?p=3#org='+r.code;$('newLinkTx').textContent=link;$('newLink').classList.remove('hide');
-  $('waL').href='https://wa.me/?text='+encodeURIComponent('*\ud83d\udd11 Party Admin*\nTamils in Railway Christmas Celebration 2026\nHi '+n.split(' ')[0]+', here is your admin link. Please keep it private:\n'+link);
+  $('waL').href='https://wa.me/?text='+encodeURIComponent('*\ud83d\udd11 Party Admin*\nTamils in Railway Holidays Celebration 2026\nHi '+n.split(' ')[0]+', here is your admin link. Please keep it private:\n'+link);
   $('copyL').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>$('copyL').textContent='Copied');
   $('adn').value='';$('ade').value='';const d=await api('state');S.admins=d.admins;rAdmins()};
 

@@ -30,7 +30,16 @@ def year_of(path, rel):
     return ys[-1] if ys else "undated"  # second form: WhatsApp / phone names like IMG-20251213-WA0001
 
 
-def plan(inbox, existing):
+def event_of(rel, events):
+    """an inbox folder named like an event (e.g. "Picnic photos") keeps its photos apart: <event>/<year>/"""
+    folders = os.path.dirname(rel).lower()
+    for ev, words in (events or {}).items():
+        if any(w in folders for w in words):
+            return ev
+    return ""
+
+
+def plan(inbox, existing, events=None):
     taken, out = set(existing), []
     for root, _, files in os.walk(inbox):
         for f in sorted(files):
@@ -38,7 +47,8 @@ def plan(inbox, existing):
             rel = os.path.relpath(p, inbox)
             low = f.lower()
             if low.endswith(PHOTO):
-                folder = year_of(p, rel)
+                ev = event_of(rel, events)
+                folder = f"{ev}/{year_of(p, rel)}" if ev else year_of(p, rel)
             elif low.endswith(AUDIO):
                 folder = "music"
             elif low.endswith(VIDEO):
@@ -91,7 +101,7 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
             with tempfile.TemporaryDirectory() as tmp:
                 rclone("copy", f"{bucket}/{g}/inbox/", tmp, "--transfers", "16", "--exclude", ".keep")
                 existing = [l for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/", "--exclude", "inbox/**").splitlines() if l]
-                steps = plan(tmp, existing)
+                steps = plan(tmp, existing, opt.get("events"))
             for a, b in steps:
                 rclone("moveto", f"{bucket}/{g}/inbox/{a}", f"{bucket}/{g}/{b}")
             where = {}

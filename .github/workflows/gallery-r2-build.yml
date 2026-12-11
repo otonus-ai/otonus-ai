@@ -69,6 +69,7 @@ jobs:
               pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q open_clip_torch && ml=1 || echo "::warning::photo labels tool did not install"; fi
             src="/tmp/src/$slug"; mkdir -p "$src"
             python3 gallery/tools/r2_album.py fetch "$dir" "$src"
+            if ! ls "$src" | grep -qiE '\.(jpe?g|png|webp|heic|heif)$'; then echo "::notice title=$slug::No photos in R2 yet, album not built"; rm -rf "$src"; continue; fi
             python3 gallery/tools/r2_album.py report "$dir" "$src"
             sec=$(python3 -c "import json;print(json.load(open('$dir/album.json')).get('passwordSecret',''))")
             pw=$(python3 -c "import os,sys;print(os.environ.get(sys.argv[1],'').strip().lower())" "$sec")

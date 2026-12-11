@@ -1,5 +1,5 @@
 {
- "about": "One folder per group in the R2 bucket otonus-originals. The owner drops everything into <group>/inbox/. Every 30 minutes the Gallery workflow sorts it: photos to <group>/<year>/ (date taken), songs to music/, videos to videos/, undated photos to undated/, anything else to other/. legacy = old folders moved into the group once. resort = folders sent once more through the inbox, sorted by date taken (a marker file .resorted-<folder> stops it repeating).",
+ "about": "One folder per group in the R2 bucket otonus-originals. The owner drops everything into <group>/inbox/. Every 30 minutes the Gallery workflow sorts it: photos to <group>/<year>/ (date taken), songs to music/, videos to videos/, undated photos to undated/, anything else to other/. legacy = old folders moved into the group once. resort = folders sent once more through the inbox, sorted by date taken (a marker file .resorted-<folder> stops it repeating). events = inbox folders whose name holds one of these words go to <group>/<event>/<year>/ instead of <group>/<year>/ (the Christmas parties).",
  "groups": {
   "tamils-in-railway": {
    "legacy": {
@@ -7,7 +7,20 @@
    },
    "resort": [
     "2024/"
-   ]
+   ],
+   "events": {
+    "picnic": [
+     "picnic"
+    ],
+    "lunch": [
+     "lunch"
+    ],
+    "onsite": [
+     "onsite",
+     "on site",
+     "on-site"
+    ]
+   }
   }
  }
 }

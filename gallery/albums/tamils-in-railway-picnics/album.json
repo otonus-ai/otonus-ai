@@ -1,0 +1,26 @@
+{
+ "passwordSecret": "GALLERY_PW_2024",
+ "title": "Tamils in Railway · Picnics",
+ "eyebrow": "Summer picnics · Tamils in Railway",
+ "lockTitle": "Tamils in Railway · Picnics",
+ "theme": {
+  "snow": false,
+  "colors": {
+   "paper": "#f7f2e7",
+   "card": "#fffdf8",
+   "line": "#e6dcc4",
+   "sand": "#efe6d2",
+   "ink": "#1d3a2a",
+   "muted": "#5e6b5f",
+   "navy": "#1f5a3a",
+   "navy-2": "#174a2f",
+   "accent": "#b3262d",
+   "focus": "#b08a3e"
+  }
+ },
+ "closing": "Different tracks. One journey.",
+ "org": "tamils-christmas",
+ "labels": true,
+ "years": "tamils-in-railway/picnic/",
+ "sectionTitle": "Picnic {year}"
+}

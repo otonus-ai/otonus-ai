@@ -16,6 +16,7 @@ open(p,'w').write(s)
 PY
 (cd "$T/site/public" && PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8765 >"$T/server.log" 2>&1) & PID=$!
 sleep 1
-AUDIT_SITE="$T/site" NODE_PATH=${NODE_PATH:-$(npm root -g)} node "$HERE/run.js"; RC=$?
+AUDIT_SITE="$T/site" NODE_PATH=${NODE_PATH:-$(npm root -g)} node "$HERE/${TEST_SCRIPT:-run.js}"; RC=$?
+if [ -z "$TEST_SCRIPT" ] && grep -q "v:3" "$T/site/public/admin.html"; then node "$HERE/t15.js" || RC=1; fi
 kill $PID 2>/dev/null; pkill -f "php -S 127.0.0.1:8765" 2>/dev/null || true
 exit $RC

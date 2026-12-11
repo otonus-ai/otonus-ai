@@ -42,7 +42,7 @@ async function paste(text, { price = 70, edit } = {}) {
   await page.click('#payC');
   const promised = await page.evaluate(() => {
     const rows = __T.payRows.map(r => ({ name: r.name, amount: r.amount, people: r.people, pick: r.pick === 'new' ? 'new' : (__T.S.guests.find(g => g.tok === r.pick) || {}).name, twin: !!r.twin, sure: r.sure }));
-    return { rows, text: document.getElementById('payR').innerText.split('\n').slice(0, 4).join(' | ') };
+    return { rows, full: document.getElementById('payR').innerText, text: document.getElementById('payR').innerText.split('\n').slice(0, 4).join(' | ') };
   });
   if (edit) await page.evaluate(edit);
   const has = await page.$('#payS');

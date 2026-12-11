@@ -82,7 +82,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'paylist' => $db['paylist'] ?? null, 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'paylist' => $db['paylist'] ?? null, 'paylist_names' => $db['paylist_names'] ?? (object)[], 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -332,22 +332,70 @@ if ($a === 'guest_remove' && $post) {
   out(['ok' => $ok]);
 }
 
+// Budget (11 Dec, audit F17): a double tap can't add the same expense twice (cid), removing moves it to a hidden
+// list instead of deleting it, and every add, remove and bill is logged with who and the values.
 if ($a === 'budget_add' && $post) {
-  $item = str_in($in, 'item', 80);
-  if ($item === '') fail('input');
-  $row = ['id' => bin2hex(random_bytes(6)), 'item' => $item, 'amount' => money($in['amount'] ?? 0), 'paid_by' => str_in($in, 'paid_by', 60),
-    'note' => str_in($in, 'note', 200), 'by' => $me['name'], 'at' => date('c')];
-  with_db(function (&$db) use ($row) { $db['budget'] = $db['budget'] ?? []; $db['budget'][] = $row; });
-  out(['ok' => true]);
+  $item = str_in($in, 'item', 80); $amt = money($in['amount'] ?? 0); $cid = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['cid'] ?? '')));
+  if ($item === '') fail('Please say what it was for.');
+  if ($amt <= 0 || $amt > 100000) fail('Please type the amount (more than $0).');
+  $row = ['id' => bin2hex(random_bytes(6)), 'cid' => $cid, 'item' => $item, 'amount' => $amt, 'paid_by' => str_in($in, 'paid_by', 60),
+    'note' => str_in($in, 'note', 200), 'by' => $me['name'], 'at' => date('c'), 'bills' => []];
+  $dup = with_db(function (&$db) use ($row) {
+    foreach ($db['budget'] ?? [] as $r) if ($row['cid'] !== '' && ($r['cid'] ?? '') === $row['cid']) return true;
+    $db['budget'] = $db['budget'] ?? []; $db['budget'][] = $row; return false; });
+  if (!$dup) wlog($me['name'] . ' budget added: ' . $item . ' $' . $amt . ($row['paid_by'] !== '' ? ' paid by ' . $row['paid_by'] : ''));
+  out(['ok' => true, 'dup' => $dup]);
 }
 
 if ($a === 'budget_remove' && $post) {
   $id = (string)($in['id'] ?? '');
-  $ok = with_db(function (&$db) use ($id) {
-    foreach ($db['budget'] ?? [] as $i => $r) if ($r['id'] === $id) { array_splice($db['budget'], $i, 1); return true; }
+  $gone = with_db(function (&$db) use ($id, $me) {
+    foreach ($db['budget'] ?? [] as $i => $r) if ($r['id'] === $id) { array_splice($db['budget'], $i, 1); $db['budget_removed'][] = $r + ['removed_at' => date('c'), 'removed_by' => $me['name']]; return $r; }
+    return null;
+  });
+  if ($gone) wlog($me['name'] . ' budget removed (kept hidden): ' . $gone['item'] . ' $' . $gone['amount']);
+  out(['ok' => (bool)$gone]);
+}
+
+// A bill for an expense: a photo (shrunk on the phone) or a PDF, kept in the private data folder, shown only to admins.
+if ($a === 'budget_bill' && $post) {
+  $id = (string)($in['id'] ?? ''); $data = base64_decode((string)($in['data'] ?? ''), true); $nm = str_in($in, 'name', 80);
+  if ($data === false || $data === '') fail('No file came through. Try again.');
+  if (strlen($data) > 4000000) fail('That file is too big (over 4 MB).');
+  $f = new finfo(FILEINFO_MIME_TYPE); $mime = $f->buffer($data);
+  $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'][$mime] ?? '';
+  if ($ext === '') fail('Only a photo or a PDF can be attached.');
+  $dir = data_dir() . '/bills'; if (!is_dir($dir)) @mkdir($dir, 0700);
+  $file = bin2hex(random_bytes(8)) . '.' . $ext;
+  if (@file_put_contents("$dir/$file", $data) !== strlen($data)) fail('The bill could not be saved. Nothing changed.', 507);
+  $ok = with_db(function (&$db) use ($id, $file, $nm, $me) {
+    foreach ($db['budget'] ?? [] as $i => $r) if ($r['id'] === $id) { $db['budget'][$i]['bills'][] = ['f' => $file, 'name' => $nm, 'at' => date('c'), 'by' => $me['name']]; return $r['item']; }
+    return null;
+  });
+  if (!$ok) { @unlink("$dir/$file"); fail('That expense is gone. Refresh the page.', 404); }
+  wlog($me['name'] . ' bill attached to ' . $ok . ': ' . $file . ($nm !== '' ? ' (' . $nm . ')' : ''));
+  out(['ok' => true]);
+}
+if ($a === 'bill') {
+  $file = (string)($_GET['f'] ?? '');
+  if (!preg_match('/^[a-f0-9]{16}\.(jpg|png|webp|pdf)$/', $file) || !is_file(data_dir() . '/bills/' . $file)) fail('not found', 404);
+  header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf'][pathinfo($file, PATHINFO_EXTENSION)]);
+  header('Content-Disposition: inline; filename="bill.' . pathinfo($file, PATHINFO_EXTENSION) . '"');
+  readfile(data_dir() . '/bills/' . $file); exit;
+}
+
+// The people under one payment: a couple paying $140 can name who comes with the payer. Names only; money is untouched.
+if ($a === 'paylist_names' && $post) {
+  $key = str_in($in, 'key', 140); $names = array_values(array_filter(array_map(function ($x) { return trim(mb_substr(preg_replace('/\s+/', ' ', (string)$x), 0, 60)); }, is_array($in['names'] ?? null) ? $in['names'] : [])));
+  $ok = with_db(function (&$db) use ($key, $names) {
+    foreach ($db['paylist']['rows'] ?? [] as $r) if ($r['name'] . '|' . $r['amount'] === $key) {
+      if (count($names) > $r['people'] - 1) return 'many';
+      if ($names) $db['paylist_names'][$key] = $names; else unset($db['paylist_names'][$key]); return true; }
     return false;
   });
-  out(['ok' => $ok]);
+  if ($ok === 'many') fail('More names than people on this payment.', 422);
+  if ($ok) wlog($me['name'] . ' people for ' . $key . ': ' . (implode(', ', $names) ?: '(cleared)'));
+  out(['ok' => (bool)$ok]);
 }
 
 // A pasted payments list (name + amount). The page matched each line to a guest (by tok) or chose "new".

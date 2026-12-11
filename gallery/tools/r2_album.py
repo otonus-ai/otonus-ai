@@ -11,9 +11,13 @@ def photos(src):
 
 cmd, album_dir, src = sys.argv[1], sys.argv[2], sys.argv[3]
 slug = os.path.basename(os.path.normpath(album_dir))
-def flatten(src):
-    """photos may sit in subfolders (pt1, pt2 ...): bring them up one level; music/ stays as it is"""
+def flatten(src, origin=None, prefix=""):
+    """photos may sit in subfolders (pt1, pt2 ...): bring them up one level; music/ stays as it is.
+    origin (dict): file name here -> its path in R2 (prefix + path inside the folder), so left-out photos can be moved to backup/"""
     other = {}
+    if origin is not None:
+        for f in os.listdir(src):
+            if f.lower().endswith(PHOTO): origin[f] = prefix + f
     for root, dirs, files in os.walk(src, topdown=False):
         rel = os.path.relpath(root, src)
         if rel == "." or rel.split(os.sep)[0] in ("music", "_y"):
@@ -25,6 +29,7 @@ def flatten(src):
             if os.path.exists(dest):
                 dest = os.path.join(src, rel.replace(os.sep, "-") + "-" + f)
             os.replace(os.path.join(root, f), dest)
+            if origin is not None: origin[os.path.basename(dest)] = prefix + rel.replace(os.sep, "/") + "/" + f
     for f in os.listdir(src):
         if os.path.isfile(os.path.join(src, f)) and not f.lower().endswith(PHOTO) and not f.startswith("."):
             ext = f.rsplit(".", 1)[-1].lower(); other[ext] = other.get(ext, 0) + 1
@@ -47,25 +52,27 @@ if cmd == "fetch":
     #             "musicFrom": "<group>/music/" -> the slideshow songs (played in file-name order)
     cfg = json.load(open(os.path.join(album_dir, "album.json")))
     B = "r2:otonus-originals/"
+    origin = {}
     os.makedirs(src, exist_ok=True)
     if cfg.get("originals"):
         rclone("copy", B + cfg["originals"], src, "--transfers", "16", "--fast-list")
-        flatten(src)
+        flatten(src, origin, cfg["originals"])
     if cfg.get("years"):
         groups = {}
         years = sorted(d.strip("/") for d in rclone("lsf", "--dirs-only", B + cfg["years"]).split() if re.fullmatch(r"(19|20)\d\d/", d))
         for y in years:
             yd = os.path.join(src, "_y", y)
             rclone("copy", B + cfg["years"] + y + "/", yd, "--transfers", "16", "--fast-list")
-            flatten(yd)
+            o = {}; flatten(yd, o, cfg["years"] + y + "/")
             n = 0
             for f in sorted(os.listdir(yd)):
                 if f.lower().endswith(PHOTO):
-                    os.replace(os.path.join(yd, f), os.path.join(src, f"{y}-{f}"))
+                    os.replace(os.path.join(yd, f), os.path.join(src, f"{y}-{f}")); origin[f"{y}-{f}"] = o.get(f, cfg["years"] + y + "/" + f)
                     groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = cfg.get("sectionTitle", "{year}").format(year=y); n += 1
             print(f"::notice title={slug}::{y}: {n} photos")
         shutil.rmtree(os.path.join(src, "_y"), ignore_errors=True)
         json.dump(groups, open(os.path.join(src, ".groups.json"), "w"))
+    json.dump(origin, open(os.path.join(src, ".origin.json"), "w"))
     if cfg.get("musicFrom"):
         rclone("copy", B + cfg["musicFrom"], os.path.join(src, "music"), "--include", "*.{mp3,m4a,MP3,M4A}")
 elif cmd == "flatten":
@@ -75,6 +82,28 @@ elif cmd == "report":
     size = sum(os.path.getsize(os.path.join(src, p)) for p in ps)
     music = os.listdir(os.path.join(src, "music")) if os.path.isdir(os.path.join(src, "music")) else []
     print(f"::notice title={slug}::{len(ps)} photos ({size / 1e9:.2f} GB), {len(music)} songs in R2 originals")
+elif cmd == "backup":
+    # move the photos the build left out (repeat shots, decorations / empty hall) to <group>/backup/<kind>/ in R2.
+    # Nothing is deleted; each move is logged in <group>/backup/moved.txt (from -> to) so it can be put back.
+    left = json.load(open(sys.argv[4])) if os.path.exists(sys.argv[4]) else []
+    origin = json.load(open(os.path.join(src, ".origin.json"))) if os.path.exists(os.path.join(src, ".origin.json")) else {}
+    B, log, n = "r2:otonus-originals/", [], 0
+    import datetime
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    for x in left:
+        frm = origin.get(x["name"])
+        if not frm or "/backup/" in frm: continue
+        group, rest = frm.split("/", 1)
+        to = f"{group}/backup/{x['kind']}/{rest}"
+        rclone("moveto", B + frm, B + to); log.append(f"{stamp}\t{frm}\t->\t{to}"); n += 1
+    if log:
+        group = log[0].split("\t")[1].split("/", 1)[0]
+        old = os.path.join(src, ".moved-old.txt")
+        try: open(old, "w").write(rclone("cat", B + group + "/backup/moved.txt"))
+        except SystemExit: open(old, "w").write("")
+        open(old, "a").write("\n".join(log) + "\n")
+        rclone("copyto", old, B + group + "/backup/moved.txt")
+    print(f"::notice title={slug}::Moved {n} left-out photos to backup/ in Cloudflare (nothing deleted; list in backup/moved.txt)")
 elif cmd == "prepare":
     work = sys.argv[4]
     cfg = json.load(open(os.path.join(album_dir, "album.json")))

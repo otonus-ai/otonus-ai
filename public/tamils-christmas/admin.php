@@ -55,7 +55,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'final_list_done' => !empty($db['final_list_done']), 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -121,6 +121,66 @@ if ($a === 'guest' && $post) {
   if ($ok === 'changed') { wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . ' REFUSED: changed by someone else since the page loaded'); fail('changed', 409); }
   wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . '=' . json_encode(array_values((array)$fields)) . ': ' . ($ok ? 'saved' : 'guest NOT FOUND'));
   out(['ok' => $ok]);
+}
+
+// SURESH, 11 Dec 11:17 UTC: start the Guests page fresh from his final list (50 payments, 76 people, $5,320).
+// The list itself is never in this public repo: only its fingerprint. He pastes the WhatsApp message once; anything else is refused.
+// Guests are kept (mobiles, replies, links, door). Only payments are reset and set from the list; the old state is kept in db['final_list_before'] and an evidence copy of the files.
+const FINAL_LIST_HASH = '425ce2f5e37b91239af28df39f6e7208ce36b54e381a45b69adb079b5d63dcd7';
+const FINAL_LIST_N = 50, FINAL_LIST_PEOPLE = 76, FINAL_LIST_MONEY = 5320;
+function final_list_parse($text) {
+  $rows = []; $bad = [];
+  foreach (preg_split('/\r?\n/', (string)$text) as $line) {
+    $l = trim($line); if ($l === '') continue;
+    if (preg_match('/^(.+?)\s+\$\s?(\d+(?:\.\d+)?)\s*$/', $l, $m)) $rows[] = ['name' => preg_replace('/\s+/', ' ', trim($m[1])), 'amount' => (int)(float)$m[2]];
+    elseif (strpos($l, '$') !== false || preg_match('/\d/', $l)) $bad[] = $l;
+  }
+  $keys = array_map(function ($r) { return strtolower($r['name']) . '|' . $r['amount']; }, $rows); sort($keys, SORT_STRING);
+  return [$rows, $bad, hash('sha256', implode("\n", $keys))];
+}
+if ($a === 'final_list' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  [$rows, $bad, $h] = final_list_parse($in['text'] ?? '');
+  $n = count($rows); $mo = array_sum(array_column($rows, 'amount')); $pp = array_sum(array_map(function ($r) { return intdiv($r['amount'], 70); }, $rows));
+  if ($bad || $h !== FINAL_LIST_HASH) { wlog($me['name'] . ' final list REFUSED: not the approved list (' . $n . ' lines, $' . $mo . ', ' . count($bad) . ' unreadable)'); fail('This is not the exact list you approved (it reads ' . $n . ' payments, $' . $mo . '). Paste the whole WhatsApp message again, unchanged. Nothing was changed.', 422); }
+  $res = with_db(function (&$db) use ($rows, $me) {
+    if (!empty($db['final_list_done'])) return ['error' => 'done'];
+    $orig = $db;
+    $dir = data_dir(); $ev = $dir . '/evidence-' . date('Y-m-d-His') . '-before-final-list'; @mkdir($ev, 0700);
+    foreach (['db.json', 'db.bak', 'changes.log', 'changes.log.old', 'settings.json', 'room.json'] as $f) if (is_file("$dir/$f")) @copy("$dir/$f", "$ev/$f");
+    if (!is_file("$ev/db.json") || @file_get_contents("$ev/db.json") !== @file_get_contents("$dir/db.json")) return ['error' => 'evidence'];
+    $tot = function ($G) { $p = array_filter($G, function ($x) { return !empty($x['paid']); }); return count($G) . ' guests, ' . count($p) . ' paid, $' . array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $p)) . ', ' . array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $p)) . ' people'; };
+    $was = $tot($db['guests']); $old = $db['guests'];
+    // Guests stay (mobiles, replies, personal links, door). Only the payment side is reset, then set from the list.
+    $paidBefore = [];
+    foreach ($db['guests'] as $i => $g) {
+      if (!empty($g['paid'])) $paidBefore[$g['tok'] ?? $i] = $g['name'] . ' ($' . ($g['amount'] ?? 0) . ')';
+      $db['guests'][$i]['paid'] = false; $db['guests'][$i]['amount'] = 0; unset($db['guests'][$i]['hc_amt']);
+      $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c');
+    }
+    $idx = []; foreach ($db['guests'] as $i => $g) $idx[strtolower(preg_replace('/\s+/', ' ', trim($g['name'])))][] = $i;
+    $matched = 0; $added = []; $used = [];
+    foreach ($rows as $r) {
+      $k = strtolower($r['name']); $at = null;
+      foreach ($idx[$k] ?? [] as $i) if (!isset($used[$i])) { $at = $i; break; }
+      $pay = ['paid' => true, 'amount' => (float)$r['amount'], 'party' => intdiv($r['amount'], 70), 'hc_amt' => (float)$r['amount'], 'method' => 'e-transfer', 'paid_by' => $me['name'], 'paid_at' => date('c'), 'status' => 'coming'];
+      if ($at !== null) { $db['guests'][$at] = $pay + $db['guests'][$at]; foreach ($pay as $f => $v) $db['guests'][$at][$f] = $v; $used[$at] = 1; $matched++; unset($paidBefore[$db['guests'][$at]['tok'] ?? $at]); }
+      else { $g = ['name' => $r['name'], 'phone' => '', 'email' => '', 'at' => date('c'), 'from_final_list' => true, 'note' => ''] + $pay; guest_tok($g); $db['guests'][] = $g; $added[] = $r['name']; }
+    }
+    $db['final_list_before'] = array_merge($db['final_list_before'] ?? [], [['at' => date('c'), 'by' => $me['name'], 'evidence' => basename($ev), 'guests' => $old]]);
+    unset($db['pay_undo']); $db['final_list_done'] = date('c');
+    $after = $tot($db['guests']); $P = array_filter($db['guests'], function ($x) { return !empty($x['paid']); });
+    if (count($P) !== FINAL_LIST_N || array_sum(array_map(function ($x) { return (float)$x['amount']; }, $P)) != FINAL_LIST_MONEY || array_sum(array_map(function ($x) { return (int)$x['party']; }, $P)) !== FINAL_LIST_PEOPLE) { $db = $orig; return ['error' => 'totals']; }
+    wlog('final list: before ' . $was . '; after ' . $after . '; ' . $matched . ' matched by exact name, ' . count($added) . ' added as new guests; evidence in ' . basename($ev));
+    foreach ($old as $g) if (!empty($g['paid'])) wlog('final list: payment before reset ' . $g['name'] . ' $' . ($g['amount'] ?? 0) . ', ' . (int)($g['party'] ?? 1) . ' people');
+    if ($added) wlog('final list: added (no exact name in the admin) ' . implode('; ', $added));
+    if ($paidBefore) wlog('final list: paid before but no exact name on the list, now not paid: ' . implode('; ', $paidBefore));
+    return ['before' => $was, 'after' => $after, 'matched' => $matched, 'added' => $added, 'unmatched' => array_values($paidBefore)];
+  });
+  if (($res['error'] ?? '') === 'done') fail('The final list is already loaded. Nothing was changed.', 409);
+  if (($res['error'] ?? '') === 'totals') { wlog($me['name'] . ' final list REFUSED: result did not equal 50 / 76 / $5,320; nothing changed'); fail('The result did not come to 50 payments, 76 people, $5,320, so nothing was changed.', 500); }
+  if (($res['error'] ?? '') === 'evidence') { wlog($me['name'] . ' final list REFUSED: evidence copy failed; nothing changed'); fail('The safety copy could not be saved, so nothing was changed.', 500); }
+  out(['ok' => true, 'n' => FINAL_LIST_N, 'people' => FINAL_LIST_PEOPLE, 'money' => FINAL_LIST_MONEY] + $res);
 }
 
 if ($a === 'removed_clear' && $post) {

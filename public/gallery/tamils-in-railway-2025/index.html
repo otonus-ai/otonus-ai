@@ -162,6 +162,10 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pk-n{font-weight:700;color:var(--muted);margin-right:auto}
 .pk-cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pk-cats>span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
 .pk-cats .chip small{margin-left:5px;opacity:.7}
+.strip-h{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 0}
+.strip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
+.strip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
+.strip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
 .sh-song .mv{margin-left:4px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15px;line-height:1;cursor:pointer;color:var(--navy)}
 .sh-song .mv:disabled{opacity:.3}
 .sh-song b{min-width:18px;color:var(--muted)}
@@ -249,7 +253,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
     <h3>Which slideshow</h3><div class="sh-chips" id="shShows"></div>
-    <div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
+    <p class="strip-h" id="shSelH" hidden></p><div class="strip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
     <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
     <label class="sh-check" id="shOneWrap"><input type="checkbox" id="shOne"> One photo per moment (skips repeat shots taken seconds apart)</label></div>
     <p class="sh-hint" id="shCount"></p>
@@ -273,6 +277,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <div class="r"><input type="text" id="pkName" maxlength="40" placeholder="Name this slideshow, e.g. Couples" aria-label="Slideshow name"><button type="button" class="icon" id="pkClose" aria-label="Close">✕</button></div>
     <div class="r"><span class="pk-n" id="pkN"></span><button type="button" class="btn soft" id="pkAll">Tick all</button><button type="button" class="btn soft" id="pkNone">Untick all</button><button type="button" class="btn soft" id="pkOne" hidden>Untick repeat shots</button></div>
     <div class="pk-cats" id="pkCats" hidden></div>
+    <p class="strip-h" id="pkSelH"></p><div class="strip" id="pkSel"></div>
   </div>
   <div class="pk-grid" id="pkGrid"></div>
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
@@ -374,6 +379,11 @@ const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAA
 const S = (size, id) => { const u = src(size, id); return u.startsWith("locked:") ? `src="${PIXEL}" data-e="${u.slice(7)}"` : `src="${u}"`; };
 const lazyIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); fill(e.target); } }), { rootMargin: "600px" }) : null;
 function fill(img) { const n = img.dataset.e; delete img.dataset.e; unlockUrl(n).then(u => { img.src = u; }).catch(() => {}); }
+// a row of small pictures, so people see which photos a slideshow holds
+function strip(el, ps, max = 80) {
+  el.innerHTML = ps.slice(0, max).map(p => `<img loading="lazy" ${S("thumb", p.id)} data-id="${esc(p.id)}" alt="">`).join("") + (ps.length > max ? `<em>+ ${ps.length - max} more</em>` : "");
+  hydrate(el);
+}
 function hydrate(root) { root.querySelectorAll("img[data-e]").forEach(img => img.loading === "lazy" && lazyIO ? lazyIO.observe(img) : fill(img)); }
 // set an image (or audio) element's source, unlocking it first when needed
 async function setSrc(el, size, id, ext) { const u = src(size, id, ext); el.src = u.startsWith("locked:") ? await unlockUrl(u.slice(7), ext) : u; }
@@ -880,7 +890,10 @@ async function openSetup() {
     $("#shOneWrap").hidden = !A.photos.some(p => p.alt); $("#shOne").checked = SS.one;
     $("#shGroups").innerHTML = `<button type="button" class="chip" data-g="" aria-pressed="${!SS.groups.length}">All</button>` +
       groups.map(g => `<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${SS.groups.includes(g)}">${g === "__best" ? "♥ " : ""}${esc(GNAME(g))}</button>`).join("");
-    const n = pickDeck().length;
+    const n = pickDeck().length, cs = curShow();
+    const deckPs = cs?.items ? [...new Map(buildDeck().filter(p => p.id).map(p => [p.id, p])).values()] : pickDeck();
+    $("#shSelH").hidden = $("#shSel").hidden = !(cs || SS.groups.length);
+    if (cs || SS.groups.length) { $("#shSelH").textContent = `Pictures in this slideshow (${deckPs.length})`; strip($("#shSel"), deckPs); }
     const secs = n * SS.speed;
     $("#shCount").textContent = `${n} photos, ${secs < 60 ? "under a minute" : `about ${Math.round(secs / 60)} min`} at this speed`;
     $("#shSpeed").value = SS.speed; $("#shSpeedLbl").textContent = `${SS.speed} seconds a photo`;
@@ -947,6 +960,9 @@ function picker(show, done) {
   $("#pkShare").checked = SHOWS.admin && (!show || !!show.shared);
   const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
   const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`;
+    const chosen = A.photos.filter(p => on.has(p.id));
+    $("#pkSelH").textContent = chosen.length ? `In this slideshow (${chosen.length}) · tap a picture to take it out` : "In this slideshow: none yet. Pick a category or tick photos below.";
+    strip($("#pkSel"), chosen, 200);
     $("#pkCats").hidden = !cats.length;
     $("#pkCats").innerHTML = `<span>Pick by category:</span>` + cats.map((c, k) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${c.ids.every(id => on.has(id))}">${c.g === "__best" ? "♥ " : ""}${esc(GNAME(c.g))}<small>${c.ids.length}</small></button>`).join(""); };
   $("#pkCats").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; const c = cats[+b.dataset.c], all = c.ids.every(id => on.has(id));
@@ -955,6 +971,7 @@ function picker(show, done) {
     <img loading="lazy" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"><i>✓</i>${p.alt ? "<b>repeat</b>" : ""}</button>`).join("");
   hydrate(grid);
   const paint = () => { grid.querySelectorAll(".pk-t").forEach(t => { const y = on.has(t.dataset.id); t.classList.toggle("off", !y); t.setAttribute("aria-pressed", y); }); count(); };
+  $("#pkSel").onclick = e => { const id = e.target.dataset?.id; if (id) { on.delete(id); paint(); } };
   grid.onclick = e => { const t = e.target.closest(".pk-t"); if (!t) return; on.has(t.dataset.id) ? on.delete(t.dataset.id) : on.add(t.dataset.id); paint(); };
   $("#pkAll").onclick = () => { A.photos.forEach(p => on.add(p.id)); paint(); };
   $("#pkNone").onclick = () => { on.clear(); paint(); };

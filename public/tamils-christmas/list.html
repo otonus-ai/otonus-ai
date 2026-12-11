@@ -22,7 +22,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 (async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false,net:1}}
   if(!r.ok){$('G').innerHTML='<div class="card empty">'+(r.net?'Couldn’t load the list. Check your connection and pull down to refresh.':s?'This link has been replaced. Ask the organiser for the new group link.':'This link is missing its code. Open it again from the WhatsApp message, tapping the whole link.')+'</div>';return}
   const R=r.rows.slice().sort((a,b)=>a.name.localeCompare(b.name)),pp=R.reduce((a,x)=>a+x.people,0);
-  const G=[['Coming as a couple',R.filter(x=>x.people===2)],['Coming as a single',R.filter(x=>x.people===1)],['Coming as a family or group',R.filter(x=>x.people>2)]].filter(g=>g[1].length);
+  const G=[['Coming with their partner',R.filter(x=>x.people===2)],['Coming alone',R.filter(x=>x.people===1)],['Coming with family',R.filter(x=>x.people>2)]].filter(g=>g[1].length);
   $('st').innerHTML=`<div class="stat" style="grid-column:1/-1;text-align:center"><b>${pp}</b><span>colleagues and family are coming</span></div>`;
   $('G').innerHTML='';G.forEach(([t,L])=>{const d=document.createElement('div');d.className='card grp';
     d.innerHTML=`<div class="gh"><span class="arw">▸</span>${t}<span class="n">${L.length}</span></div><div class="body">${L.map(x=>`<div class="p">${esc(nice(x.name))}${x.people>2?' <span style="color:var(--mut);font-weight:400">· '+x.people+' people</span>':''}</div>`).join('')}</div>`;

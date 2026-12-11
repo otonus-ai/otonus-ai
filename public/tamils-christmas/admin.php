@@ -44,8 +44,8 @@ if (($_GET['a'] ?? '') === 'public_list' && ($_SERVER['REQUEST_METHOD'] ?? '') =
   $in = json_decode(file_get_contents('php://input'), true); $t = strtolower(preg_replace('/[^a-f0-9]/i', '', (string)($in['s'] ?? '')));
   $db = with_db(function (&$db) { return $db; });
   if (strlen($t) !== 24 || empty($db['share_tok']) || !hash_equals($db['share_tok'], $t)) fail('This link does not work.', 403);
-  $rows = array_map(function ($r) { return ['name' => $r['name'], 'people' => (int)$r['people'], 'amount' => (float)$r['amount']]; }, $db['paylist']['rows'] ?? []);
-  out(['ok' => true, 'rows' => $rows]);
+  $rows = array_map(function ($r) { return ['name' => $r['name'], 'people' => (int)$r['people']]; }, $db['paylist']['rows'] ?? []);
+  out(['ok' => true, 'rows' => $rows]); // names and head counts only: no money on the group page (SURESH, 11 Dec)
 }
 
 // Who is signing in?

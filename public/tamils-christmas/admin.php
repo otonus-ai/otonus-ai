@@ -245,6 +245,7 @@ function pay_undo_plan($db) {
   return $plan;
 }
 if ($a === 'pay_undo' && $post) {
+  fail('payments list is switched off (SURESH, 11 Dec): the money side will be rebuilt after the audit', 410);
   if ($me['role'] !== 'owner') fail('owner', 403);
   $apply = !empty($in['apply']); $applySig = (string)($in['sig'] ?? '');
   $res = with_db(function (&$db) use ($apply, $applySig, $me) {
@@ -282,6 +283,7 @@ if ($a === 'pay_undo' && $post) {
 }
 
 if ($a === 'pay_import' && $post) {
+  fail('payments list is switched off (SURESH, 11 Dec): the money side will be rebuilt after the audit', 410);
   // v3 (11 Dec): the page sends a plan it showed the admin; this does exactly that plan and nothing else.
   // act 'new' always adds a guest (never merges by name). act 'guest' changes only the guest with that tok.
   // v4 (11 Dec night, after the bad save): hard guards. A list can only add guests, mark unpaid guests paid, or raise an amount.

@@ -181,6 +181,15 @@ footer p{font-size:14px;margin-top:8px}
 <body>
 <header class="hero2">
   <div class="banner"><canvas id="snow" aria-hidden="true"></canvas><img src="img/top-poster-holidays.jpg" alt="Tamils in Railway Holidays Celebration 2026: Saturday, December 12, 2026. A green and gold train in the snow, festive bows, ornaments and gifts, and the words Different Tracks. One Journey."></div>
+<script>
+/* Backup look (SURESH, 11 Dec): ?b=2 shows his invitation poster as the top picture, tap it to register.
+   To switch for everyone, change USE_POSTER to true. To switch back, set it to false. */
+(function(){var USE_POSTER=false;var q=new URLSearchParams(location.search).get('b');var on=q==='2'||(USE_POSTER&&q!=='1');if(!on)return;
+  var b=document.querySelector('.banner'),im=b&&b.querySelector('img');if(!im)return;
+  im.src='img/invite-poster.jpg';im.alt='Still not too late! Register here. Tamils in Railway Holidays Celebration 2026. Tap to register.';
+  b.style.aspectRatio='900/1200';b.style.maxWidth='640px';b.style.cursor='pointer';b.setAttribute('role','link');b.tabIndex=0;
+  var go=function(){location.hash='';location.hash='register'};b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter')go()});})();
+</script>
   <div class="inv2">
     <p id="announce" class="announce" hidden></p>
     <p id="coming" class="coming" hidden></p>

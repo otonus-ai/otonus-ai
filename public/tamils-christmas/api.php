@@ -1,5 +1,5 @@
 <?php
-// Otonus Events: registrations for the Tamils in Railway Christmas Celebration 2026 page.
+// Otonus Events: registrations for the Tamils in Railway Holidays Celebration 2026 page.
 // Guests POST ?a=register with name, phone, email. Registrations live in a JSON file
 // outside public_html (never served, never touched by the GitHub updater).
 // Organisers open the list with SURESH's private organiser code (the same one as his
@@ -220,10 +220,10 @@ if ($a === 'list' || $a === 'csv') {
   $e = function ($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); };
   $code = $e($_GET['org']);
   echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
-    . '<title>Registrations - Tamils in Railway Christmas 2026</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f6f4ef;color:#1d2b22;margin:0;padding:20px}'
+    . '<title>Registrations - Tamils in Railway Holidays 2026</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f6f4ef;color:#1d2b22;margin:0;padding:20px}'
     . 'h1{color:#12452f;font-size:24px;margin:0 0 4px}p{margin:0 0 16px;color:#5b665e}a.b{display:inline-block;background:#12452f;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600;margin:0 8px 16px 0}'
     . 'table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6e1d4;font-size:15px}th{background:#eef1e8;color:#12452f}button{font:inherit;font-size:14px;border:1px solid #c9c2b0;background:#fff;color:#8a1f24;border-radius:999px;padding:6px 12px;cursor:pointer}button.y{background:#b3262d;color:#fff;border-color:#b3262d}.note{background:#fff4d6;padding:10px 14px;border-radius:10px;color:#5b4a12}</style></head><body>'
-    . '<h1>Registrations</h1><p>Tamils in Railway Christmas Celebration 2026 &middot; ' . count($guests) . ' registered</p>'
+    . '<h1>Registrations</h1><p>Tamils in Railway Holidays Celebration 2026 &middot; ' . count($guests) . ' registered</p>'
     . (isset($_GET['removed']) ? '<p class="note">Removed: ' . $e($_GET['removed']) . '</p>' : '')
     . '<a class="b" href="api.php?a=csv&amp;org=' . $code . '">Download for Excel</a><a class="b" href="api.php?a=list&amp;org=' . $code . '">Refresh</a>'
     . '<table><tr><th>#</th><th>Name</th><th>Mobile</th><th>Email</th><th>Registered</th><th></th></tr>';

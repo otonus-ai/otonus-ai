@@ -1,5 +1,5 @@
 <?php
-// Otonus Events: organiser admin page back end (Tamils in Railway Christmas 2026).
+// Otonus Events: organiser admin page back end (Tamils in Railway Holidays 2026).
 // Sign-in = a private admin link (?org=CODE). SURESH's code is the owner (ADMIN_HASH in api.php);
 // he adds helper admins here, each with their own code. Only hashes are stored.
 define('LIB_ONLY', 1);

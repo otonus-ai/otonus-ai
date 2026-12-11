@@ -110,7 +110,9 @@ if ($a === 'info') {
   $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : [];
   // How many are coming (a number only, never names).
   $db = with_db(function (&$db) { return $db; });
-  $people = 0; foreach ($db['guests'] as $g) if (guest_status($g) === 'coming') $people += max(1, (int)($g['party'] ?? 1));
+  // The payments list is the count of record once it is in (SURESH, 11 Dec); before that, registered guests who said yes.
+  if (!empty($db['paylist']['rows'])) $people = array_sum(array_map(function ($r) { return (int)($r['people'] ?? 0); }, $db['paylist']['rows']));
+  else { $people = 0; foreach ($db['guests'] as $g) if (guest_status($g) === 'coming') $people += max(1, (int)($g['party'] ?? 1)); }
   out(['ok' => true, 'announce' => (string)($s['announce'] ?? ''), 'coming' => $people]);
 }
 

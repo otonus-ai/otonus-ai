@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tamils in Railway Christmas Celebration 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>:root{--pine:#0f4c3a;--line:#e6e0d2;--mut:#6b746e}*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:#f6f4ef;color:#1d2b24}header{background:var(--pine);color:#fff;padding:16px 18px}header h1{margin:0;font:800 19px Montserrat,sans-serif}main{max-width:640px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:8px;margin:0 0 12px}.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Montserrat,sans-serif;color:var(--pine);cursor:pointer}.tabs button.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.stat b{display:block;font:800 26px Montserrat,sans-serif;color:var(--pine)}.stat span{color:var(--mut);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;margin:10px 0}.sum{padding:12px 16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px}
+.g{padding:12px 16px;border-bottom:1px solid var(--line)}.g:last-child{border-bottom:0}.row1{display:flex;align-items:center;gap:10px;cursor:pointer}.nm{flex:1;font:700 15px Montserrat,sans-serif;color:var(--pine)}.sumr{font-size:13px;color:var(--mut);white-space:nowrap}.arw{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#f1ede3;color:var(--pine);font-size:12px;transition:transform .2s}.g.open .arw{transform:rotate(90deg)}.det{display:none;color:var(--mut);font-size:14px;margin:6px 0 0 32px}.g.open .det{display:block}
+.empty{padding:26px 18px;text-align:center;color:var(--mut)}</style></head>
+<body><header><h1>🎄 Tamils in Railway Christmas Celebration 2026</h1></header><main>
+<div class="tabs"><button class="on" data-t="p">Who's coming</button><button data-t="b">Budget</button></div>
+<div id="p"><div class="stats" id="st"></div><div class="card sum" id="sm"></div><div class="card" id="L"><div class="empty">Loading…</div></div></div>
+<div id="b" hidden><div class="card empty"><b style="color:var(--pine);font:700 17px Montserrat,sans-serif">Budget details coming soon</b><br>You'll see what was spent on the hall, food and drinks here.</div></div>
+</main><script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,a,b)=>a+b.toUpperCase()):n;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('p').hidden=b.dataset.t!=='p';$('b').hidden=b.dataset.t!=='b'});
+(async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false}}
+  if(!r.ok){$('L').innerHTML='<div class="empty">This link does not work. Ask the organiser for the group link.</div>';return}
+  const R=r.rows.slice().sort((a,b)=>a.name.localeCompare(b.name)),n=R.length,pp=R.reduce((a,x)=>a+x.people,0),m=R.reduce((a,x)=>a+x.amount,0),c1=R.filter(x=>x.people===1).length,c2=R.filter(x=>x.people===2).length;
+  $('st').innerHTML=`<div class="stat"><b>${pp}</b><span>people coming</span></div><div class="stat"><b>${n}</b><span>payments</span></div>`;
+  $('sm').innerHTML=`<span><b>${c2}</b> couples</span><span><b>${c1}</b> singles</span><span><b>$${m.toLocaleString()}</b> collected</span>`;
+  $('L').innerHTML='';R.forEach(x=>{const d=document.createElement('div');d.className='g';d.innerHTML=`<div class="row1"><span class="arw">▸</span><div class="nm">${esc(nice(x.name))}</div><span class="sumr">${x.people} ${x.people>1?'people':'person'} · $${x.amount.toLocaleString()}</span></div><div class="det">Paid $${x.amount.toLocaleString()} for ${x.people} ${x.people>1?'people (a couple)':'person'}.</div>`;d.querySelector('.row1').onclick=()=>d.classList.toggle('open');$('L').append(d)})})();
+</script></body></html>

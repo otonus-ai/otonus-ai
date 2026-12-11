@@ -44,51 +44,18 @@ $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 
 // Everything the page needs in one go.
 function state($me) {
+  // Opening the admin writes nothing (audit F11): no head counts, statuses, tasks or tokens are changed on load.
+  // The one-time jobs that used to run here have all run on the live data already.
   $db = with_db(function (&$db) {
-    // First run: SURESH's organiser lists from 9 Dec (things to buy and bring), as tasks.
-    if (!isset($db['tasks'])) {
-      $db['tasks'] = [];
-      foreach ([['Buy raffle tickets and a bowl', 'Bremi', 'Things to buy'], ['Buy raffle prizes', 'Bremi', 'Things to buy'],
-        ['Buy cards', 'Niroshini', 'Things to buy'], ['Buy blindfolds', 'Bremi', 'Things to buy'],
-        ['Bring the banner', 'Mathi', 'Things to bring'], ['Bring Christmas decorations', 'Prapah and Bremi', 'Things to bring'],
-        ['Bring the slideshow', 'SURESH', 'Things to bring']] as $t)
-        $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
-          'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
-    }
-    foreach ($db['guests'] as $i => $g) if (empty($g['tok'])) guest_tok($db['guests'][$i]);
-    // Fake lines from the 11 Dec bad save that were removed by hand: out of Recently removed, kept aside in 'undone'.
-    if (!empty($db['removed'])) { $keepR = []; foreach ($db['removed'] as $g) { if (bad_paid($g)) { $db['undone'] = array_slice(array_merge([$g], $db['undone'] ?? []), 0, 100); wlog('removed line with impossible amount taken off Recently removed: ' . $g['name'] . ' $' . ($g['amount'] ?? 0)); } else $keepR[] = $g; } $db['removed'] = $keepR; }
-    // A paid amount sets the head count: $140 at $70 a person = 2 people. Never lowers a count, and a paid guest counts as coming.
-    $st = settings(); $price = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
-    foreach ($db['guests'] as $i => $g) {
-      if (empty($g['paid'])) continue;
-      // Only once per amount: a later price change or a hand-set head count is never overridden again.
-      if ((string)($g['hc_amt'] ?? '') !== (string)(float)($g['amount'] ?? 0)) {
-        $need = max(1, min(20, (int)round((float)($g['amount'] ?? 0) / $price)));
-        if ((int)($g['party'] ?? 1) < $need) { $db['guests'][$i]['party'] = $need; wlog('head count from payment: ' . $g['name'] . ' $' . $g['amount'] . ' -> ' . $need . ' people'); }
-        $db['guests'][$i]['hc_amt'] = (float)($g['amount'] ?? 0);
-      }
-      if (($g['status'] ?? 'coming') === 'invited') $db['guests'][$i]['status'] = 'coming';
-    }
-    // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
-    if (($db['tasks_v'] ?? 1) < 2) {
-      $have = array_map(function ($t) { return strtolower($t['title']); }, $db['tasks']);
-      foreach ($db['tasks'] as $i => $t) if ($t['title'] === 'Bring Christmas decorations' && $t['who'] === 'Prapah and Bremi') $db['tasks'][$i]['who'] = 'Prapah';
-      foreach ([['Buy tape', 'Naveenan', 'Things to buy'], ['Bring scissors', 'Bremi', 'Things to bring'], ['Bring cash for tips', 'Bremi', 'Things to bring']] as $t)
-        if (!in_array(strtolower($t[0]), $have, true))
-          $db['tasks'][] = ['id' => bin2hex(random_bytes(6)), 'title' => $t[0], 'who' => $t[1], 'due' => 'Sat Dec 12', 'note' => $t[2],
-            'status' => 'todo', 'by' => 'SURESH', 'at' => date('c'), 'upd' => date('c'), 'upd_by' => 'SURESH'];
-      $db['tasks_v'] = 2;
-    }
     return $db;
   });
   $guests = array_values($db['guests']);
-  foreach ($guests as $i => &$g) { $g['i'] = $i; $g['status'] = guest_status($g); $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
+  foreach ($guests as $i => &$g) { $g['i'] = $i; $g['status'] = guest_status($g); if (!empty($g['paid']) && $g['status'] === 'invited') $g['status'] = 'coming'; /* shown only, not saved */ $g += ['paid' => false, 'amount' => 0, 'method' => '', 'note' => '', 'arrived' => false, 'party' => 1]; }
   unset($g);
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -120,23 +87,37 @@ if ($a === 'guest' && $post) {
       if (array_key_exists('paid', $was) && (bool)$was['paid'] !== !empty($g['paid'])) return 'changed';
       if (array_key_exists('amount', $was) && abs((float)$was['amount'] - (float)($g['amount'] ?? 0)) > 0.001) return 'changed';
       if (array_key_exists('party', $was) && (int)($was['party'] ?: 1) !== (int)($g['party'] ?? 1)) return 'changed';
+      // Money edits (paid, amount, people) must say what the page saw for all three, or they are refused (audit F01).
+      $money = array_intersect(['paid', 'amount', 'party'], array_keys((array)$fields));
+      if ($money && !(array_key_exists('paid', $was) && array_key_exists('amount', $was) && array_key_exists('party', $was))) return 'reload';
+      if ($money) {
+        // One rule for hand edits (audit F06): whole multiples of the Settings price, 1 to 6 people, people = amount / price, Paid needs an amount.
+        $st = settings(); $pr = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
+        $nPaid = array_key_exists('paid', $fields) ? (bool)$fields['paid'] : !empty($g['paid']);
+        $nAmt = array_key_exists('amount', $fields) ? money($fields['amount']) : (float)($g['amount'] ?? 0);
+        $k = $nAmt / $pr;
+        if ($nAmt != 0 && (abs($k - round($k)) > 0.0001 || round($k) < 1 || round($k) > 6)) return 'bad:the amount must be $' . $pr . ' times 1 to 6 people';
+        if ($nPaid && $nAmt <= 0) return 'bad:type the amount before ticking Paid';
+        if ($nPaid && array_key_exists('party', $fields) && (int)$fields['party'] !== (int)round($k)) return 'bad:for a paid guest the people come from the amount ($' . $pr . ' a person)';
+        if (!$nPaid && array_key_exists('party', $fields) && ((int)$fields['party'] < 1 || (int)$fields['party'] > 20)) return 'bad:people must be 1 to 20';
+      }
       if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
-      if (array_key_exists('amount', $fields)) {
-        $db['guests'][$i]['amount'] = money($fields['amount']);
-        if (!empty($db['guests'][$i]['paid']) && $db['guests'][$i]['amount'] > 0) {
-          $st = settings(); $pr = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
-          $db['guests'][$i]['party'] = max(1, min(20, (int)round($db['guests'][$i]['amount'] / $pr))); $db['guests'][$i]['hc_amt'] = (float)$db['guests'][$i]['amount'];
-        }
+      if (array_key_exists('amount', $fields)) $db['guests'][$i]['amount'] = money($fields['amount']);
+      if ($money && !empty($db['guests'][$i]['paid'])) {
+        $db['guests'][$i]['party'] = (int)round((float)$db['guests'][$i]['amount'] / $pr); $db['guests'][$i]['hc_amt'] = (float)$db['guests'][$i]['amount'];
+        if (($db['guests'][$i]['status'] ?? '') !== 'cant') $db['guests'][$i]['status'] = 'coming';
       }
       if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
       if (array_key_exists('note', $fields)) $db['guests'][$i]['note'] = str_in($fields, 'note', 200);
-      if (array_key_exists('party', $fields)) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
+      if (array_key_exists('party', $fields) && empty($db['guests'][$i]['paid'])) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
       if (array_key_exists('status', $fields) && in_array($fields['status'], ['invited', 'coming', 'cant'], true)) $db['guests'][$i]['status'] = $fields['status'];
       if (array_key_exists('arrived', $fields)) { $db['guests'][$i]['arrived'] = (bool)$fields['arrived']; $db['guests'][$i]['arrived_at'] = date('c'); }
       return true;
     }
     return false;
   });
+  if ($ok === 'reload') { wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . ' REFUSED: page too old to edit money'); fail('reload', 409); }
+  if (is_string($ok) && strpos($ok, 'bad:') === 0) { wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . '=' . json_encode(array_values((array)$fields)) . ' REFUSED: ' . substr($ok, 4)); fail(substr($ok, 4), 422); }
   if ($ok === 'changed') { wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . ' REFUSED: changed by someone else since the page loaded'); fail('changed', 409); }
   wlog($me['name'] . ' guest ' . implode(',', array_keys((array)$fields)) . '=' . json_encode(array_values((array)$fields)) . ': ' . ($ok ? 'saved' : 'guest NOT FOUND'));
   out(['ok' => $ok]);

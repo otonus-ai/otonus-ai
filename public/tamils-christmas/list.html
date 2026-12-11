@@ -9,13 +9,22 @@
 .empty{padding:26px 18px;text-align:center;color:var(--mut)}
 .grp{overflow:hidden}.gh{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font:800 17px Montserrat,sans-serif;color:var(--pine)}.gh .n{margin-left:auto;font:700 14px Inter,sans-serif;color:var(--mut)}.grp .body{display:none;border-top:1px solid var(--line)}.grp.open .body{display:block}.grp.open .gh .arw{transform:rotate(90deg)}
 .p{padding:11px 16px 11px 48px;border-bottom:1px solid var(--line);font:600 15px Inter,sans-serif}.p:last-child{border-bottom:0}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:5}header,main{position:relative;z-index:1}</style></head>
-<body><header><h1>🎄 Guest list and budget details</h1><div style="font:600 14px Inter,sans-serif;opacity:.85;margin-top:2px">Tamils in Railway Christmas Celebration 2026</div></header><main>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}header,main{position:relative;z-index:1}.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 14px}.lk{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;text-decoration:none;color:var(--pine);font:700 14px Montserrat,sans-serif;line-height:1.25}.lk span{font-size:22px}.lk:last-child:nth-child(odd){grid-column:1/-1}.lk small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}
+.back{display:inline-block;margin:0 0 10px;color:#fff;opacity:.9;font:600 14px Inter,sans-serif;text-decoration:none}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 14px 28px;position:relative;z-index:1}footer a{color:var(--pine)}</style></head>
+<body><header><a class="back" href="./?v=2">← Party page</a><h1>🎄 Guest list and budget details</h1><div style="font:600 14px Inter,sans-serif;opacity:.85;margin-top:2px">Tamils in Railway Christmas Celebration 2026</div></header><main>
 <img src="img/list-banner-hub.jpg" alt="Guest and Budget Hub: Tamils in Railway Christmas Celebration 2026" style="display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px">
+<nav class="links" aria-label="More for the party">
+<a class="lk" href="./?v=2"><span>🎄</span><div>Party page<small>Programme, time and place</small></div></a>
+<a class="lk" href="./?v=2#programme"><span>🎶</span><div>Programme<small>Songs, games and dinner</small></div></a>
+<a class="lk" href="https://www.google.com/maps/search/?api=1&amp;query=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%2C%20Markham%2C%20ON%20L3R%203W2" target="_blank" rel="noopener"><span>📍</span><div>Directions<small>J &amp; J Swagat, Markham</small></div></a>
+<a class="lk" href="room.html"><span>📸</span><div>Party room<small>Share photos on the night</small></div></a>
+<a class="lk" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener"><span>🖼️</span><div>Photo gallery<small>Our memories</small></div></a>
+</nav>
 <div class="tabs"><button class="on" data-t="p">Who's coming</button><button data-t="b">Budget</button></div>
 <div id="p"><div class="stats" id="st"></div><div id="G"><div class="card empty">Loading…</div></div></div>
 <div id="b" hidden><div class="card empty"><b style="color:var(--pine);font:700 17px Montserrat,sans-serif">Budget details coming soon</b><br>You'll see what was spent on the hall, food and drinks here.</div></div>
-</main><canvas id="snow" aria-hidden="true"></canvas><script>
+</main><footer><a href="./?v=2">Back to the party page</a> · <a href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener">Photo gallery</a></footer><canvas id="snow" aria-hidden="true"></canvas><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,a,b)=>a+b.toUpperCase()):n;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('p').hidden=b.dataset.t!=='p';$('b').hidden=b.dataset.t!=='b'});

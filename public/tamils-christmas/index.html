@@ -176,7 +176,7 @@ footer p{font-size:14px;margin-top:8px}
   <div class="inv2">
     <p id="announce" class="announce" hidden></p>
     <p id="coming" class="coming" hidden></p>
-    <div class="cta"><a class="btn pri" href="#register" id="heroReg">Register now</a><a class="btn sec" href="room.html">Party room</a></div>
+    <div class="cta"><a class="btn pri" href="#register" id="heroReg">Register now</a><a class="btn sec" href="room.html" id="heroRoom">Memory room</a></div><div id="roomGate" hidden style="margin:10px auto 0;max-width:420px;background:#fff7e0;border-radius:14px;padding:12px 14px;font-size:15px;text-align:center">Please register first, it takes a few seconds: just your name and mobile.<div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn pri" href="#register" id="gateReg">Register now</a><a href="room.html" style="align-self:center;color:var(--pine);font-size:14px">Already registered on another phone?</a></div></div>
   </div>
 </header>
 
@@ -238,7 +238,7 @@ footer p{font-size:14px;margin-top:8px}
         <p class="err" id="er" role="alert"></p>
         <button class="btn pri" type="submit">Register</button>
       </form>
-      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the party room.</p><div class="okbtns"><a class="btn pri" href="room.html">Go to the party room</a><a class="btn sec" href="#programme">See the programme</a><a class="btn sec" id="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Tamils%20in%20Railway%20Christmas%20Celebration&amp;dates=20261212T230000Z/20261213T040000Z&amp;ctz=America/Toronto&amp;location=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%20%2322%2C%20Markham%2C%20ON%20L3R%203W2&amp;details=https%3A//otonus.ai/tamils-christmas/" target="_blank" rel="noopener">Add to Google Calendar</a></div><p class="okmore" style="margin-top:8px!important"><a class="lnk" id="cal" download="tamils-in-railway-christmas.ics">iPhone or other calendar</a></p><p class="okmore"><button class="lnk" id="change" hidden>Change my answer</button><span id="changeSep" hidden> · </span><button class="lnk" id="again">Register someone else</button> · <button class="lnk" id="notme">Not you?</button></p></div>
+      <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the Memory room.</p><div class="okbtns"><a class="btn pri" href="room.html">Go to the Memory room</a><a class="btn sec" href="#programme">See the programme</a><a class="btn sec" id="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Tamils%20in%20Railway%20Christmas%20Celebration&amp;dates=20261212T230000Z/20261213T040000Z&amp;ctz=America/Toronto&amp;location=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%20%2322%2C%20Markham%2C%20ON%20L3R%203W2&amp;details=https%3A//otonus.ai/tamils-christmas/" target="_blank" rel="noopener">Add to Google Calendar</a></div><p class="okmore" style="margin-top:8px!important"><a class="lnk" id="cal" download="tamils-in-railway-christmas.ics">iPhone or other calendar</a></p><p class="okmore"><button class="lnk" id="change" hidden>Change my answer</button><span id="changeSep" hidden> · </span><button class="lnk" id="again">Register someone else</button> · <button class="lnk" id="notme">Not you?</button></p></div>
       <div class="card done" id="rsvp" role="status"><h2 id="rvh" style="font-size:28px">Hi!</h2><p id="rvp">Are you coming to our Christmas Celebration on Saturday, December 12?</p>
         <div class="okbtns" id="rvq"><button class="btn pri" id="rvYes">Yes, I’m coming</button><button class="btn sec" id="rvNo">Sorry, I can’t</button></div>
         <div id="rvn" hidden><p style="color:var(--ink);font-weight:600;margin-top:16px">How many of you are coming, including you?</p><div class="okbtns" id="rvnum"></div></div>
@@ -284,7 +284,7 @@ footer p{font-size:14px;margin-top:8px}
       .then(d=>{btn.disabled=false;btn.textContent='Register';
         if(!d.ok){er.textContent=d.error==='busy'?'Too many tries from this network. Please try again in a while.':'Sorry, that did not go through. Please try again.';return}
         el('okh').textContent=(d.again?'Welcome back, ':'See you there, ')+nm.split(' ')[0]+'!';
-        el('okp').textContent=d.again?'You were already on the list, and we’ve updated your details.':'You’re all set. On the night, share your photos and wishes in the party room.';
+        el('okp').textContent=d.again?'You were already on the list, and we’ve updated your details.':'You’re all set. On the night, share your photos and wishes in the Memory room.';
         try{localStorage.setItem('hx26_name',nm);localStorage.setItem('hx26_reg',JSON.stringify({name:nm,t:d.t||'',status:'coming',party:1,at:Date.now()}))}catch(e){}
         f.style.display='none';ok.classList.add('on');regView(nm);ok.scrollIntoView({block:'center'});})
       .catch(()=>{btn.disabled=false;btn.textContent='Register';er.textContent='No connection. Please check your internet and try again.'});});
@@ -295,7 +295,7 @@ footer p{font-size:14px;margin-top:8px}
   /* Registered on this phone before: show the registered view, not the form. No sign-up needed. */
   function regView(nm){const first=nm.split(' ')[0];el('regHead').style.display='none';
     el('okh').textContent='You’re registered, '+first+'!';
-    if(!el('okp').dataset.keep)el('okp').textContent='See you on Saturday, December 12, from 6 PM. On the night, share your photos and wishes in the party room.';
+    if(!el('okp').dataset.keep)el('okp').textContent='See you on Saturday, December 12, from 6 PM. On the night, share your photos and wishes in the Memory room.';
     const hb=el('heroReg');hb.textContent='✓ You’re registered';}
   /* Personal invite links (?t=...): the guest just taps Yes or No and says how many are coming. No names of family. */
   const rv=el('rsvp');let me=null;
@@ -305,7 +305,7 @@ footer p{font-size:14px;margin-top:8px}
     el('rvq').hidden=false;el('rvn').hidden=true;el('rver').textContent='';el('rvYes').textContent='Yes, I’m coming';el('rvNo').hidden=false;showOnly(rv)}
   function cantView(){const first=me.name.split(' ')[0];el('rvh').textContent='We’ll miss you, '+first+'!';el('rvp').textContent='Thanks for letting us know. If your plans change, tap below.';
     el('rvq').hidden=false;el('rvn').hidden=true;el('rvYes').textContent='I can come after all';el('rvNo').hidden=true;showOnly(rv);el('heroReg').textContent='Register now'}
-  function comingView(){showOnly(ok);regView(me.name);if(me.party>1)el('okp').textContent='See you on Saturday, December 12, from 6 PM. We’ve saved '+me.party+' places for you. On the night, share your photos and wishes in the party room.';
+  function comingView(){showOnly(ok);regView(me.name);if(me.party>1)el('okp').textContent='See you on Saturday, December 12, from 6 PM. We’ve saved '+me.party+' places for you. On the night, share your photos and wishes in the Memory room.';
     el('change').hidden=!me.t;el('changeSep').hidden=!me.t}
   el('rvnum').innerHTML=[1,2,3,4,5,6].map(n=>'<button class="btn sec" data-n="'+n+'" style="min-width:64px">'+(n===6?'6+':n)+'</button>').join('');
   async function answer(st,n){el('rver').textContent='';
@@ -349,6 +349,10 @@ fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.an
     const n=new Image();n.alt=L[i][1].replace(/&#8217;/g,'’');n.style.opacity=0;n.onload=()=>{f.append(n);requestAnimationFrame(()=>requestAnimationFrame(()=>{n.style.opacity=1}));
       setTimeout(()=>{while(f.children.length>1)f.firstChild.remove();busy=false},1300)};n.onerror=()=>{busy=false};n.src=L[i][0]},4500);
 })();
+
+// Memory room: ask people to register first if this phone hasn't (SURESH, 11 Dec). The room link itself still works for the slideshow.
+(function(){var b=document.getElementById('heroRoom'),g=document.getElementById('roomGate');if(!b||!g)return;b.addEventListener('click',function(e){var r=null;try{r=JSON.parse(localStorage.getItem('hx26_reg')||'null')}catch(x){}if(r&&r.name)return;e.preventDefault();g.hidden=false;g.scrollIntoView({block:'nearest',behavior:'smooth'})});
+var gr=document.getElementById('gateReg');if(gr)gr.addEventListener('click',function(){g.hidden=true})})();
 </script>
 </body>
 </html>

@@ -265,19 +265,19 @@ $('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('todoLk').href='todo.htm
 
 /* tasks */
 let tf='open', tp='';
-const ST={todo:'To do',doing:'Doing',done:'Done'};
+const ST={todo:'To do',doing:'Doing',done:'Done',cancelled:'Cancelled'};
 function people(){const n=new Set([...(S.team||[]),...S.tasks.map(t=>t.who).filter(Boolean),...S.guests.map(g=>g.name)]);return [...n]}
 function phoneOf(name){const k=(name||'').trim().toLowerCase();if(!k)return '';if(S.phones&&S.phones[k])return S.phones[k];const g=guestOf(name);return g?g.phone:''}
 function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests.find(g=>g.name.trim().toLowerCase()===k):null}
-function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
+function rTasks(){const T=S.tasks,TL=T.filter(t=>t.status!=='cancelled').length,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
   $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
-  $('tsum').textContent=T.length?`${done} of ${T.length} done, ${doing} in progress, ${T.length-done-doing} not started`:'No tasks yet.';
-  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';$('todoPc').textContent=T.length?Math.round(done*100/T.length)+'% done':'';
+  $('tsum').textContent=TL?`${done} of ${TL} done, ${doing} in progress, ${TL-done-doing} not started`:'No tasks yet.';
+  $('tbar').style.width=(TL?Math.round(done*100/TL):0)+'%';$('todoPc').textContent=TL?Math.round(done*100/TL)+'% done':'';
   const by={};T.forEach(t=>{const w=t.who||'Nobody yet';(by[w]=by[w]||{n:0,d:0}).n++;if(t.status==='done')by[w].d++});
   $('tppl').innerHTML=Object.keys(by).sort().map(w=>`<div class="p ${tp===w?'on':''}" data-w="${esc(w)}"><b>${esc(w)}</b><div class="muted">${by[w].d} of ${by[w].n} done</div><div class="bar"><i style="width:${Math.round(by[w].d*100/by[w].n)}%"></i></div></div>`).join('');
   $('tppl').querySelectorAll('.p').forEach(e=>e.onclick=()=>{tp=tp===e.dataset.w?'':e.dataset.w;rTasks()});
-  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2};
-  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
+  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2,cancelled:3};
+  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done'&&t.status!=='cancelled')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
   const L=$('tlist');L.innerHTML=list.length?'':'<p class="muted">Nothing here.</p>';
   list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
     const first=(t.who||'').split(/\s|,/)[0];const msg='Hi '+first+', a reminder for Saturday: '+t.title+(t.due&&t.due!=='Sat Dec 12'?' (by '+t.due+')':'')+'. Thank you!';

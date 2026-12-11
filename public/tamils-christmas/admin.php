@@ -13,6 +13,33 @@ function admins_save($l) { $j = json_encode(array_values($l)); file_put_contents
 function settings() { $s = is_file(data_dir() . '/settings.json') ? json_decode(file_get_contents(data_dir() . '/settings.json'), true) : []; return (is_array($s) ? $s : []) + ['fee' => 0, 'fee_per' => 'family', 'announce' => '']; }
 function settings_save($s) { $j = json_encode($s); file_put_contents(data_dir() . '/settings.tmp', $j); rename(data_dir() . '/settings.tmp', data_dir() . '/settings.json'); }
 
+// SURESH's final payments list (11 Dec, 50 payments, 76 people, $5,320), encrypted. The key is not in this repo:
+// it is only in his private link (load-list.html#k=...). Tapping the button there puts the list on the Guests tab once.
+const PAYLIST_BLOB = 'pEBo4nN6KrEL86fT/K1uEMh6Bl04VbYujBCZYZa7whJ2bRWMWB1fwOAP7TQHg81eIfGMb39CprCnJNtvSrqSEkx46PxtZ3AwES6Nm5aRvt5z076sSif9Ry8F4bzHEtY1Drd7gSXrJXxyYHhxuARBWD1jMkkgsAqh7eLOpT/ooK8rS+ov5+c2KBPUcvXL06/BqNCQ2ffG0uBtzvXHNNP+uzwvBAYbyLhVk2Q/pX9Cwl7seVQe+haeFxNP4kA2/GhpxR1r9EwHcM6l4DXGm3keLY/mOOLfUj3jRuywfdGIO3pFvvTN6c1dQnG/NSrbFsd1/wpWh8ljF4Fv4VbBf0AFzvceDPrXaxmN940/JaYoorXL6mgWtW0jzv4DTJqpZrk9JHOCmVOFl8YwfA9aBJfZXpdodaD796ipuNCbVGryMUbVKjayg2sPDAS/SwZQekbfr/W8rIo7VNBXJBBrz2PXlHfhkM8YUNJL96FpShWcs6AH7DVVmAPkOrbqsz1CGCmyEpBHI65NaGOPfb6e8/Oo3Ib68v67mR6Jq1i4GTzpwNq2RpfwEIyE+Fw+GCMsDDmyl0/PPixty40o9t1bmJJS0+OBL5qZReHb2Bhguc0SNu1bPG/I21RZfKv/SVQwI1h6u2u8S732RWIwIY62mQe1WjeOZhWcd+gy8uZswCuB6pYLlrv46dymMluk+Uo4leSkD3qnAKuu6927GOH7jMF1lbHKEWv4ogAqIL/8lo57V2BJg+AEFjzDbEsS9umXNbHeTXEvCbd3Tr0kdf3yR6vsUbAE1RrCvmS2+6IylEmaMAMA5w3dvi3UZ6x9GvEWVPqfwn/jZbp95aus+2wT1RNDC9MnOSFANrVKqdh6sSKA02NhNTrknrOV8u6akKCvXaLPdGsZxjEUSn4Ecbyoz0K1r0JscUJ1mtCBrgzc2OBfCx+EfCpAgD2h7xBeko1AYYA80ZKREfEA66cWhVpurjBvHhIiwBDfXDf1Gx9LHi2ySM8EwfXpKF1FV3Sve2kvkDh22OV8MvxxCb3b78OB+wGn9wUM+qJIDPpBV1bBNPbxSDFgMfwUThwoSW+iGbRtbnYsifTK1mKghdNVrqisKP153ft7pRN2LqVymX8yiTNoIBU85ccWTicUfzRqgj748m/A9Bv5RkTzgYvfXd55EeW63W0p/ohFqlQ72IgPqXdzz8sElvE7Q7HKDknsfnNU+lQuCRNQXKM79tiWOEzD1dc4LOjL9kl2VK6eWuX4Q2RdPD2gScmxwuHc9y43Mcc0srvRS0rdLHQSo6UmYvDUStjFh20BMCdrEsaI3J/bSfX2FHXH8sXbbJ44W6WzBE0gQEgTK7MnVOws4P70R5VdawBY0X1u5RDHDDf8Me5uGoQMP9B9GGw6t069T9Z3I40JwmsyYSfl857d7h5y17vM0wMWa8woS9zlx75Qbim4WiBUnEQ78/Qd2o6BgC/SBZCYCjOJHl0AN8uSxyYhlCPa7KiLTIOc/SPUDRmc8X4ZDomiD2UlDK1FBJEngzdV7JCiOx3Mx5hzn/lsWCa5A8gZl3ce3l3VdIfLG1jCps/wqck35ERuBsH+bWxd++EB19xXeyNr2+/XOFTPFQaRHRcryhUTdgcttyVS5bdXAs3S8aD1sBEsEfiIgbaxy1z5O+G5WxIChkyJ5nZn2F6weuzur4WjYbUzjIqRwQpQMyo+Pyjguqn7FF57cFFNo/qJh5rmXVHe0laMSMs/QdSSze1JB+SACx7b3DFOoM9pvco1L+E1aQwAT6hv7i+AalZto/6xla9C/6ZYd3MvUhS0dYTG4Pr/8U9FI36eiMpursptA4c7+Go8zWyK+wF4gZLlNtmwrIjGvKc6LJW5Oeeeu/SZE9Tb/mGaauq0mnQxE8+9NEx1xTUGoTiJVT1R6AvRfXrY0tcr/TvUcghuYXkRY9ripWZHvWran9+p4U3aZ+rfqxzXH3fuS6vROOrlSzX3ex9el3A/CJwUnh6EQ1TCyO0bHMQBBuvvg9HJrYZV0LfusbAmKSNW6sy2QMClLZ/TjP34gvdupX5Ww+amZnisssIPwtkHzfPovZISa1tEYxR8ErjQ+RYf7a12Yn5jBHhxBkS2kBPcenvqEcFh3uym3TuqT5/QyvAuH6u5ihYxpUdQqMleH0Jumn5YgdEeXUMzrIf7D9vlpCM+BdsJr5ls4+Z5UMJeHU6iQ6oAUROxhZjbNf3fAzqSs5r1V0fgMQJlG062Q5EUxdBZ5EHMKOVkzyIYpoLnVIXY0V7SDVMR4ymBaG6RlbBfSTs7Poe6NHIhLZdC3u5mOJYFzATivZ7S9gnMn8RtgbhK1nE8BwAuReCnRMo2JsiTJBPFCeAO0hkq+eJ0s1GfIO1m/f+4nOyTAwGLDidnKT0sMpqr4rHj1UG1QrVBG5VjdmRzS44qprm2rF12q1FkRFd08bFKsGannUo3GczGBgrILa8LqRX/8WoVlU7MtWamQV7jKIVW/lAEQws7+uliEJgJg1id+Nw7panIdrdqzD9ySquPm7c77T82Wxps+WYnBTHoZFb6lS08K7u4/FgNixH6CwWwCU1MDzExmQ184/PBuDu18m7NGyJUUF66fbBB8O7Bn9JDrAcsjIsC2UobPJBdYvPRav9GRRVrohD0De6BPMvInTebPUuC9ag4jlLdW+ujrc6LtIf6VuEpaqSxt+ttfjvjhikcotdhZIOdtWBonNps4MRDALnP7Wd82GRBfm9Aggtzsp6kNkVsPH+/61nAMlqN9K8ophJiEtbwW8OwomwC0k8HA2izLNl43pounYYEkdwNlu3WDdEtIEORVh+5jdZvhqgVw0iGuT1y8YCxCsFpguvirm0L1EvfKONnv/UfdrwkPv6a/x7NieSIs+ZYbejop3LcNoRgjOYvJi/RclGg4nRvU8AK/+ulmJuHsW8xPcriun4KilaMTxJ9g/zYbiJRT7Xs9bnqf+hqeQYfahvXxsWDlzIuTHQ8b25ZOloNwhTy3wIdHbZJCsTbpQqe4pQ5DMI0YSMsZKkikyztPuyjTVFJIL+8AaXxJLfgo7q0NwNuBc+SkTZOQ0SjucjuJpY0Iv0puWxtGKXVp7tpiGKdsBxcCpFGgTMpTRuR9mIbhC0xO+ZhI2cnBA2ESS8/1JHXsNqmFt73uf26Swoa1b3VEIfKQMiYuaZiWjkIR64pvnk43nFVkbowZll2AVaBDGdJZYoYT3xxubrc5+BmxkDHzvFNk2/a9dmHfC4M/z5Y7UJEPhX5QYWp3mJZkCJ00aNS1XrUETa00iFN0orOWOJp3KXfW5jtfoduFe5PNucW2l7WtfNmLKo2YHeveovr9EqjheQsbI5iEl1lJ0TMg+ZKftihIIszEEPHM/fEIzJaWDvVIhQNsG8OiiMcWug78J3iIT55ZFP5l13KJ9Q8wwvaz67DP0YHV2iQMSkkBoGbED68tSJEfBjbzfFPctD5m0V11/3gkpUjagQuIBT3JaiwyYnC2kFdeivbYQ5kVaifhruVi/v+U+NW6K446VDkI8pfUjhHBg3yQvIDJi+H8VoMsre2DHd2+Wke4dORDsx+aEt95CowV9De5rrFd5N3Sszyrz6bpAVwOWxTkCDgLc+cm2BnEI1/WaeRNNgt2AY9ZwnB0qld+tN8hClxnXKv4mahjrN0jXjTlsONdLsqQWc+5Hc=';
+const PAYLIST_N = 50, PAYLIST_PEOPLE = 76, PAYLIST_MONEY = 5320;
+if (($_GET['a'] ?? '') === 'paylist_key' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+  $in = json_decode(file_get_contents('php://input'), true); $k = strtolower(preg_replace('/[^a-fA-F0-9]/', '', (string)($in['k'] ?? '')));
+  $raw = base64_decode(PAYLIST_BLOB); $rows = strlen($k) === 64 ? json_decode((string)openssl_decrypt(substr($raw, 28), 'aes-256-gcm', hex2bin($k), OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16)), true) : null;
+  if (!is_array($rows)) { wlog('payments list link: wrong key'); fail('This link does not work. Nothing was changed.', 403); }
+  foreach ($rows as $r) if (!is_string($r['name'] ?? null) || preg_match('/\d|:/', $r['name']) || fmod((float)$r['amount'], 70) != 0 || (int)$r['people'] !== (int)($r['amount'] / 70) || $r['people'] < 1 || $r['people'] > 6) fail('The list did not check out. Nothing was changed.', 422);
+  if (count($rows) !== PAYLIST_N || array_sum(array_column($rows, 'amount')) != PAYLIST_MONEY || array_sum(array_column($rows, 'people')) !== PAYLIST_PEOPLE) fail('The list did not add up to 50 / 76 / $5,320. Nothing was changed.', 422);
+  $res = with_db(function (&$db) use ($rows) {
+    if (!empty($db['paylist_from_link'])) return ['done' => true];
+    $dir = data_dir(); $ev = $dir . '/evidence-' . date('Y-m-d-His') . '-before-payments-list'; @mkdir($ev, 0700);
+    foreach (['db.json', 'db.bak', 'changes.log', 'settings.json'] as $f) if (is_file("$dir/$f")) @copy("$dir/$f", "$ev/$f");
+    if (!is_file("$ev/db.json") || @file_get_contents("$ev/db.json") !== @file_get_contents("$dir/db.json")) return ['error' => 'evidence'];
+    $P = array_filter($db['guests'], function ($x) { return !empty($x['paid']); });
+    $was = 'old guest records: ' . count($P) . ' paid, $' . array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $P)) . ' (kept as they are, no longer shown on Guests)';
+    if (!empty($db['paylist'])) $db['paylist_history'] = array_slice(array_merge($db['paylist_history'] ?? [], [$db['paylist']]), -20);
+    $db['paylist'] = ['at' => date('c'), 'by' => 'SURESH (his private link)', 'rows' => $rows]; $db['paylist_from_link'] = date('c');
+    wlog('payments list put in from SURESH\'s private link: 50 payments, 76 people, $5320; ' . $was . '; evidence in ' . basename($ev));
+    foreach ($rows as $r) wlog('payments list: ' . $r['name'] . ' $' . $r['amount'] . ' (' . $r['people'] . ')');
+    return ['done' => false];
+  });
+  if (($res['error'] ?? '') === 'evidence') fail('The safety copy could not be saved, so nothing was changed.', 500);
+  out(['ok' => true, 'already' => $res['done'], 'n' => PAYLIST_N, 'people' => PAYLIST_PEOPLE, 'money' => PAYLIST_MONEY]);
+}
+
 // Who is signing in?
 function who() {
   $in = json_decode(file_get_contents('php://input'), true);
@@ -55,7 +82,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'paylist' => $db['paylist'] ?? null, 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -167,6 +194,20 @@ function fl_plan($rows, $guests) {
     $p['cands'] = array_values(array_map(function ($t) use ($byTok) { return ['tok' => $t, 'name' => $byTok[$t]['name'], 'paid' => !empty($byTok[$t]['paid']), 'amount' => (float)($byTok[$t]['amount'] ?? 0)]; }, array_unique(array_merge($p['tok'] !== 'new' ? [$p['tok']] : [], $cands[$i] ?? []))));
     $out[] = ['name' => $r['name'], 'amount' => $r['amount']] + $p; }
   return $out;
+}
+// SURESH, 11 Dec 11:41 UTC: the Guests tab is just his payments list. He pastes it; the page shows those names, people and amounts.
+// Registered guests stay in db['guests'] untouched (invite links, door check-in); they are no longer shown on the Guests tab.
+function paylist_parse($text, $price) {
+  $rows = []; $bad = [];
+  foreach (preg_split('/\r?\n/', (string)$text) as $line) {
+    $l = trim($line); if ($l === '') continue;
+    if (preg_match('/^(.+?)\s+\$\s?(\d+(?:\.\d+)?)\s*$/', $l, $m)) {
+      $amt = (float)$m[2]; $k = $amt / $price; $name = preg_replace('/\s+/', ' ', trim($m[1]));
+      if (abs($k - round($k)) > 0.0001 || round($k) < 1 || round($k) > 6 || preg_match('/\d|:/', $name)) $bad[] = $l . '  (not $' . $price . ' times 1 to 6 people)';
+      else $rows[] = ['name' => $name, 'amount' => $amt, 'people' => (int)round($k)];
+    } elseif (strpos($l, '$') !== false || preg_match('/\d/', $l)) $bad[] = $l . '  (can\'t read this line)';
+  }
+  return [$rows, $bad];
 }
 if ($a === 'final_list_ack' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);

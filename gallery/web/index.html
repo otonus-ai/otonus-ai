@@ -152,12 +152,12 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pk-top input[type=text]{flex:1;min-width:180px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
 .pk-top .btn{min-height:38px;padding:8px 14px;font-size:14px}
 .pk-n{font-weight:700;color:var(--muted);margin-right:auto}
-.pk-cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pk-cats>span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
+.pk-cats{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:none;margin:0 -14px;padding:0 14px}.pk-cats .chip{flex:0 0 auto}.pk-t.hide{display:none}.pk-empty{grid-column:1/-1;color:var(--muted);padding:30px 10px;text-align:center}.pk-cats>span{font-size:13px;color:var(--muted);font-weight:600;margin-right:2px}
 .pk-cats .chip small{margin-left:5px;opacity:.7}
 .strip-h{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 0}
-.strip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
-.strip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
-.strip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
+.pstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
+.pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
+.pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
 .sh-song .mv{margin-left:4px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15px;line-height:1;cursor:pointer;color:var(--navy)}
 .sh-song .mv:disabled{opacity:.3}
 .sh-song b{min-width:18px;color:var(--muted)}
@@ -245,7 +245,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
     <h3>Which slideshow</h3><div class="sh-chips" id="shShows"></div>
-    <p class="strip-h" id="shSelH" hidden></p><div class="strip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
+    <p class="strip-h" id="shSelH" hidden></p><div class="pstrip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
     <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
     <label class="sh-check" id="shOneWrap"><input type="checkbox" id="shOne"> One photo per moment (skips repeat shots taken seconds apart)</label></div>
     <p class="sh-hint" id="shCount"></p>
@@ -269,7 +269,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <div class="r"><input type="text" id="pkName" maxlength="40" placeholder="Name this slideshow, e.g. Couples" aria-label="Slideshow name"><button type="button" class="icon" id="pkClose" aria-label="Close">✕</button></div>
     <div class="r"><span class="pk-n" id="pkN"></span><button type="button" class="btn soft" id="pkAll">Tick all</button><button type="button" class="btn soft" id="pkNone">Untick all</button><button type="button" class="btn soft" id="pkOne" hidden>Untick repeat shots</button></div>
     <div class="pk-cats" id="pkCats" hidden></div>
-    <p class="strip-h" id="pkSelH"></p><div class="strip" id="pkSel"></div>
+    <p class="strip-h" id="pkSelH"></p>
   </div>
   <div class="pk-grid" id="pkGrid"></div>
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
@@ -950,20 +950,33 @@ function picker(show, done) {
   $("#pkShareWrap").hidden = !SHOWS.admin || (show && !show.shared);
   $("#pkShare").checked = SHOWS.admin && (!show || !!show.shared);
   const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
+  // what the grid shows: "all", "ticked", or the categories tapped (only their photos, ticked for you)
+  let view = show ? "ticked" : "all"; const vcats = new Set();
   const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`;
-    const chosen = A.photos.filter(p => on.has(p.id));
-    $("#pkSelH").textContent = chosen.length ? `In this slideshow (${chosen.length}) · tap a picture to take it out` : "In this slideshow: none yet. Pick a category or tick photos below.";
-    strip($("#pkSel"), chosen, 200);
-    $("#pkCats").hidden = !cats.length;
-    $("#pkCats").innerHTML = `<span>Pick by category:</span>` + cats.map((c, k) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${c.ids.every(id => on.has(id))}">${c.g === "__best" ? "♥ " : ""}${esc(GNAME(c.g))}<small>${c.ids.length}</small></button>`).join(""); };
-  $("#pkCats").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; const c = cats[+b.dataset.c], all = c.ids.every(id => on.has(id));
-    c.ids.forEach(id => all ? on.delete(id) : on.add(id)); paint(); };
+    $("#pkSelH").textContent = view === "cats" ? "Showing only the category you picked, all ticked. Tap a photo to leave it out. Tap ‘All photos’ to add others."
+      : view === "ticked" ? "Showing only the photos in this slideshow. Tap a photo to leave it out."
+      : cats.length ? "Tap a category to see and tick just its photos, or tick photos one by one." : "";
+    $("#pkCats").hidden = false;
+    $("#pkCats").innerHTML = `<button type="button" class="chip" data-v="all" aria-pressed="${view === "all"}">All photos</button><button type="button" class="chip" data-v="ticked" aria-pressed="${view === "ticked"}">✓ Ticked<small>${on.size}</small></button>` +
+      cats.map((c, k) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${view === "cats" && vcats.has(k)}">${c.g === "__best" ? "♥ " : ""}${esc(GNAME(c.g))}<small>${c.ids.length}</small></button>`).join(""); };
+  $("#pkCats").onclick = e => { const b = e.target.closest("[data-c],[data-v]"); if (!b) return;
+    if (b.dataset.v) { view = b.dataset.v; vcats.clear(); }
+    else { const k = +b.dataset.c, c = cats[k];
+      if (view === "cats" && vcats.has(k)) { vcats.delete(k); const keep = new Set([...vcats].flatMap(j => cats[j].ids)); c.ids.forEach(id => { if (!keep.has(id)) on.delete(id); }); if (!vcats.size) view = "ticked"; }
+      else { if (view !== "cats") vcats.clear(); view = "cats"; vcats.add(k); c.ids.forEach(id => on.add(id)); } }
+    paint(); grid.scrollTop = 0; };
   grid.innerHTML = A.photos.map((p, i) => `<button type="button" class="pk-t${on.has(p.id) ? "" : " off"}" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" aria-label="Photo ${i + 1}">
     <img loading="lazy" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"><i>✓</i>${p.alt ? "<b>repeat</b>" : ""}</button>`).join("");
   hydrate(grid);
-  const paint = () => { grid.querySelectorAll(".pk-t").forEach(t => { const y = on.has(t.dataset.id); t.classList.toggle("off", !y); t.setAttribute("aria-pressed", y); }); count(); };
-  $("#pkSel").onclick = e => { const id = e.target.dataset?.id; if (id) { on.delete(id); paint(); } };
-  grid.onclick = e => { const t = e.target.closest(".pk-t"); if (!t) return; on.has(t.dataset.id) ? on.delete(t.dataset.id) : on.add(t.dataset.id); paint(); };
+  let shown0 = null;  // in "ticked" view a photo you untick stays visible until the view changes, so you can tick it back
+  const paint = (keep) => {
+    const vis = view === "cats" ? new Set([...vcats].flatMap(k => cats[k].ids)) : view === "ticked" ? (keep && shown0 ? shown0 : new Set(on)) : null;
+    shown0 = vis; let n = 0;
+    grid.querySelectorAll(".pk-t").forEach(t => { const y = on.has(t.dataset.id), h = !!vis && !vis.has(t.dataset.id); t.classList.toggle("off", !y); t.classList.toggle("hide", h); t.setAttribute("aria-pressed", y); if (!h) n++; });
+    let em = grid.querySelector(".pk-empty"); if (!n && !em) { em = document.createElement("p"); em.className = "pk-empty"; grid.prepend(em); }
+    if (em) { em.hidden = !!n; em.textContent = "No photos ticked yet. Tap a category above, or ‘All photos’ to pick one by one."; }
+    count(); };
+  grid.onclick = e => { const t = e.target.closest(".pk-t"); if (!t) return; on.has(t.dataset.id) ? on.delete(t.dataset.id) : on.add(t.dataset.id); paint(true); };
   $("#pkAll").onclick = () => { A.photos.forEach(p => on.add(p.id)); paint(); };
   $("#pkNone").onclick = () => { on.clear(); paint(); };
   $("#pkOne").onclick = () => { A.photos.forEach(p => { if (p.alt) on.delete(p.id); }); paint(); };
@@ -989,7 +1002,7 @@ function picker(show, done) {
     } catch (err) { $("#pkWhere").textContent = err.message; }
     btn.disabled = false;
   };
-  count(); where(); pk.hidden = false; $("#pkName").focus({ preventScroll: true });
+  paint(); where(); pk.hidden = false; $("#pkName").focus({ preventScroll: true });
 }
 
 // ---------- live party photos: guests' new posts in the party room (album.json "live") pop in next ----------

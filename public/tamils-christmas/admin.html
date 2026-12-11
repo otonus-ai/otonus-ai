@@ -301,11 +301,22 @@ function rmStep(){const Q=$('rmQ');if(rmI>=rmQ.length){Q.innerHTML=rmQ.length?`<
 function nk(s){return String(s||'').toLowerCase().replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim()}
 function nameScore(a,b){const A=nk(a).split(' ').filter(Boolean),B=nk(b).split(' ').filter(Boolean);if(!A.length||!B.length)return 0;if(A.join(' ')===B.join(' '))return 9;let n=0;for(const x of A)if(B.some(y=>x===y||(x.length>=4&&y.length>=4&&(x.startsWith(y)||y.startsWith(x)))))n++;return n}
 let payRows=[],payBad=[],payOff={},payPrice=70,payRev='',payBatch='';
-function payParse(text){const rows=[],bad=[];for(const raw of String(text||'').split(/\n/)){const line=raw.trim();if(!line)continue;
+function payParse(text){const rows=[],bad=[];const TOT=/^((grand\s+)?(total|totals|sum|subtotal)\b.*|paid( people| guests)?|people( coming| paid)?|payments?|count|balance|amount( paid)?|names?|#|no\.?|guests?( paid)?|(your )?list( total)?|admin( now)?|difference|what|item|value)$/i;
+  for(const raw of String(text||'').split(/\n/)){const line=raw.trim();if(!line)continue;
+  // a table row (from a chat table or a spreadsheet): | 1 | NAME | $140 | 2 |  or  NAME<tab>140
+  if(/[|\t]/.test(line)){const cells=line.split(/[|\t]/).map(c=>c.trim()).filter(Boolean);
+    if(!cells.length||cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
+    const ni=cells.findIndex(c=>/[a-z]/i.test(c)&&!/^\$/.test(c));if(ni<0){bad.push({line,why:'no name in this row'});continue}
+    const name=cells[ni].replace(/\*\*/g,'').trim();if(TOT.test(name)){bad.push({line,why:'a heading or total line, not a payment'});continue}
+    const am=cells.slice(ni+1);const ci=am.findIndex(c=>/^\$\s*\d/.test(c))>=0?am.findIndex(c=>/^\$\s*\d/.test(c)):am.findIndex(c=>/^\d[\d,]*(\.\d{1,2})?$/.test(c));
+    if(ci<0){bad.push({line,why:'no amount after the name'});continue}const amount=+am[ci].replace(/[^\d.]/g,'');
+    if(!(amount>0)){bad.push({line,why:'no amount after the name'});continue}
+    rows.push({name,amount,line,odd:(/\d/.test(name)||amount<10)?'check':''});continue}
   const DT=/^((jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}(st|nd|rd|th)?,?(\s*\d{4})?|\d{1,4}[\/.-]\d{1,2}([\/.-]\d{2,4})?)[\s,:-]+/i;const dated=DT.test(line);const ln=line.replace(DT,'');
   const m=ln.match(/^(.*?[a-z].*?)[\s:,=-]*(?:CAD|C\$)?\s*\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?!\d)(.*)$/i);
-  if(!m){bad.push(line);continue}const name=m[1].replace(/[\s$:,=-]+$/,'').trim();const amount=+(m[2].replace(/,/g,'')+(m[3]||''));const rest=m[4].trim();
-  if(!name||!/[a-z]/i.test(name)||!(amount>0)){bad.push(line);continue}
+  if(!m){bad.push({line,why:/\d/.test(line)?'no name before the amount':'no amount on this line'});continue}const name=m[1].replace(/[\s$:,=*-]+$/,'').replace(/^[\s*#\d.)-]+(?=[a-z])/i,'').trim();const amount=+(m[2].replace(/,/g,'')+(m[3]||''));const rest=m[4].trim();
+  if(!name||!/[a-z]/i.test(name)||!(amount>0)){bad.push({line,why:'no name and amount found'});continue}
+  if(TOT.test(name)){bad.push({line,why:'a heading or total line, not a payment'});continue}
   rows.push({name,amount,line,odd:(dated||/\d|\bx\b/i.test(rest)||/\d/.test(name)||amount<10)?'check':''})}
   return {rows,bad}}
 function gOf(t){return S.guests.find(x=>x.tok===t)}
@@ -325,7 +336,7 @@ function payDraw(){const R=$('payR');const tot=payRows.reduce((s,r)=>s+r.amount,
   const ok=after.money===tot&&after.ppl===ppl;const cnt={};payRows.forEach(r=>{const k=payPlan(r).k;cnt[k]=(cnt[k]||0)+1});
   const box=`<div style="background:${ok?'#eef5ef':'#fff6e0'};border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;line-height:1.5">Your list: <b>$${tot.toLocaleString()}</b> · ${ppl} people · ${payRows.length} payments<br>Admin now: <b>$${nowMoney.toLocaleString()}</b> · ${nowPpl} people · ${paidNow.length} paid<br>After saving: <b>$${after.money.toLocaleString()}</b> · ${after.ppl} people · ${after.cnt} paid ${ok?'<b style="color:#1d6b3a">✓ matches your list</b>':`<br><b>Doesn’t match your list yet</b>: ${after.money>tot?'$'+(after.money-tot)+' more':'$'+(tot-after.money)+' less'}, ${after.ppl-ppl>=0?after.ppl-ppl+' more':ppl-after.ppl+' fewer'} people. Look at the yellow lines and the "paid but not on your list" box below.`}</div>`;
   const sum=`<div class="muted" style="margin-bottom:8px">What Save will do: ${[['new','new guests added'],['paid','guests marked paid'],['fix','amounts changed'],['same','already right'],['keep','kept as saved'],['skip','skipped']].filter(x=>cnt[x[0]]).map(x=>`<b>${cnt[x[0]]}</b> ${x[1]}`).join(', ')}.</div>`;
-  const bad=payBad.length?`<div style="background:#fdecea;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:14px"><b>${payBad.length} line${payBad.length>1?'s':''} not read</b> (no name and amount found), nothing saved for ${payBad.length>1?'them':'it'}:<br>${payBad.map(esc).join('<br>')}</div>`:'';
+  const bad=payBad.length?`<div style="background:#fdecea;border-radius:8px;padding:6px 8px;margin-bottom:8px;font-size:14px"><b>${payBad.length} line${payBad.length>1?'s':''} not read</b>, nothing saved for ${payBad.length>1?'them':'it'} (fine for headings and totals):<br>${payBad.map(x=>'“'+esc(x.line)+'”: '+x.why).join('<br>')}</div>`:'';
   const rows=payRows.map((r,i)=>{const p=payPlan(r),g=r.pick!=='new'&&r.pick!=='skip'?gOf(r.pick):null;const warn=(g&&!r.sure)||r.twin||r.odd||p.k==='keep'||p.k==='fix';
     const diff=g&&g.paid&&!((+g.amount||0)===r.amount&&(g.party||1)===r.people);
     return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px;border-bottom:1px solid #eee;${warn?'background:#fff6e0;border-radius:8px':''}"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b> $${r.amount}<div class="muted">${p.t}${g&&!r.sure?' · <b>check this match</b>':''}${r.twin?' · '+esc(r.twin):''}${r.twice?' · <b>'+r.twice+' payments with this name, added together</b> ('+esc(r.line)+')':''}${r.odd&&!r.twice?' · <b>check the amount</b>: line says “'+esc(r.line)+'”'+(r.amount%payPrice?' (not a multiple of $'+payPrice+')':''):''}${g&&g.method==='cash'&&g.paid?' · saved as cash':''}</div>${diff?`<label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:14px"><input type="checkbox" class="pfix" data-i="${i}" ${r.fix?'checked':''}> Change it to the list ($${r.amount}, ${r.people} ${r.people>1?'people':'person'})</label>`:''}</div><select data-i="${i}" style="max-width:48%">${r.cands.map(c=>`<option value="${c.g.tok}" ${c.g.tok===r.pick?'selected':''}>= ${esc(c.g.name)}${c.g.paid?' (paid $'+(+c.g.amount||0)+')':''}</option>`).join('')}<option value="new" ${r.pick==='new'?'selected':''}>Add as new guest</option><option value="skip" ${r.pick==='skip'?'selected':''}>Skip this line</option></select></div>`}).join('');

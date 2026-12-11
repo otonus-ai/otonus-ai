@@ -96,6 +96,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
       <div id="payR"></div><p class="msg" id="payM"></p></div>
     <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
     <div class="card" id="glist"></div>
+    <div class="card" id="rmvd" hidden><h3>Recently removed</h3><p class="muted" style="margin:4px 0 8px">Removed someone by mistake? Tap Put back.</p><div id="rmvdL"></div></div>
     <a class="btn sec" id="csvG">Download guest list (Excel)</a>
   </section>
 
@@ -196,7 +197,7 @@ function rGuests(){const t=gTotals();
   $('gstats').innerHTML=`<div class="stat"><b>${t.people}</b><span>people coming (${t.coming} ${t.coming===1?'reply':'replies'})</span></div><div class="stat"><b>${t.inv}</b><span>invited, no answer yet</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div>`;
   const q=$('q').value.trim().toLowerCase();
   const list=S.guests.filter(g=>(gf==='all'||(['coming','invited','cant'].includes(gf)?g.status===gf:(gf==='paid')===!!g.paid))&&(!q||g.name.toLowerCase().includes(q)||digits(g.phone).includes(digits(q)||'@@')));
-  const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
+  rRemoved();const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
   list.forEach(g=>{const d=document.createElement('div');d.className='g';const due=owed(g);
     d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:g.answered?'<span class="tag com">Coming \u2713 confirmed</span>':'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
     <div class="paidrow"><label class="tick"><input type="checkbox" class="pd" ${g.paid?'checked':''}> Paid</label><input class="am" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${due?'Amount ('+due+')':'Amount'}" value="${g.amount||''}"><select class="me"><option value="">How?</option><option ${g.method==='e-transfer'?'selected':''} value="e-transfer">e-Transfer</option><option ${g.method==='cash'?'selected':''} value="cash">Cash</option><option ${g.method==='other'?'selected':''} value="other">Other</option></select><select class="pa" title="People">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
@@ -210,8 +211,10 @@ function rGuests(){const t=gTotals();
     d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
     d.querySelector('.nt').onchange=e=>set({note:e.target.value});
     d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,tok:g.tok,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
-    twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone,tok:g.tok}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests()}}));
+    twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone,tok:g.tok}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests();load()}}));
     L.append(d)})}
+function rRemoved(){const R=S.removed||[];$('rmvd').hidden=!R.length;$('rmvdL').innerHTML=R.map((g,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><div style="flex:1"><b>${esc(g.name)}</b><div class="muted">${g.paid?'Paid · ':''}${g.party} ${g.party>1?'people':'person'} · removed ${esc((g.at||'').slice(11,16))}</div></div><button class="btn sec" data-i="${i}">Put back</button></div>`).join('');
+  $('rmvdL').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const g=R[+b.dataset.i];const r=await api('guest_restore',{tok:g.tok});if(r.ok)load();else note('Couldn\u2019t put back ('+(r.error||'no answer')+').')})}
 $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
 $('addG').onclick=async()=>{const nm=$('an').value.trim(),ph=$('ap').value.trim();const r=await api('guest_add',{name:nm,phone:ph});$('addGwa').innerHTML=r.ok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa({name:nm,phone:ph,tok:r.tok})}">Send ${esc(nm.split(' ')[0])} the invite on WhatsApp</a>`:'';$('addGm').textContent=r.ok?'Added. Now send the invite:':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};

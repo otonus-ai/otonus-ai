@@ -79,7 +79,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -121,6 +121,18 @@ if ($a === 'guest' && $post) {
   out(['ok' => $ok]);
 }
 
+if ($a === 'guest_restore' && $post) {
+  $tk = (string)($in['tok'] ?? '');
+  $ok = with_db(function (&$db) use ($tk) {
+    foreach ($db['removed'] ?? [] as $i => $g) if (($g['tok'] ?? '') === $tk) {
+      unset($g['removed_at']); array_splice($db['removed'], $i, 1);
+      foreach ($db['guests'] as $x) if (($x['tok'] ?? '') === $tk) return true;
+      $db['guests'][] = $g; wlog('guest restored: ' . $g['name']); return true; }
+    return false;
+  });
+  out(['ok' => $ok]);
+}
+
 if ($a === 'guest_add' && $post) {
   $name = str_in($in, 'name', 80); $phone = str_in($in, 'phone', 30);
   if ($name === '' || strlen(phone_key($phone)) < 10) fail('input');
@@ -137,7 +149,10 @@ if ($a === 'guest_add' && $post) {
 if ($a === 'guest_remove' && $post) {
   $key = phone_key($in['phone'] ?? ''); $tk = $in['tok'] ?? '';
   $ok = with_db(function (&$db) use ($key, $tk) {
-    foreach ($db['guests'] as $i => $g) if (same_guest($g, $key, $tk)) { array_splice($db['guests'], $i, 1); return true; }
+    foreach ($db['guests'] as $i => $g) if (same_guest($g, $key, $tk)) {
+      // Keep the last 30 removed guests so a slip can be undone.
+      $db['removed'] = array_slice(array_merge([$g + ['removed_at' => date('c')]], $db['removed'] ?? []), 0, 30);
+      array_splice($db['guests'], $i, 1); wlog('guest removed: ' . $g['name']); return true; }
     return false;
   });
   out(['ok' => $ok]);

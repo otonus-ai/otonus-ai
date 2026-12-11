@@ -76,21 +76,22 @@ if ($a === 'done' || $a === 'undo') {
 // A short note on a task ("only found 2 packs", "need someone to pick it up"). Notes are added, never edited.
 if ($a === 'note') {
   $id = (string)($in['id'] ?? ''); $text = str_in($in, 'text', 200);
+  $risk = !empty($in['risk']); // "It's a problem" marks the task At risk; a plain note means on track
   if ($text === '') fail('input');
-  $res = with_db(function (&$db) use ($id, $text, $by) {
+  $res = with_db(function (&$db) use ($id, $text, $by, $risk) {
     foreach ($db['tasks'] ?? [] as $i => $t) {
       if ($t['id'] !== $id) continue;
       if (count($t['notes'] ?? []) >= 30) return ['full' => true, 'db' => $db];
       $nn = $t['notes'] ?? []; $last = $nn ? $nn[count($nn) - 1] : null; // same note sent twice (double tap / slow Wi-Fi): keep one
-      if ($last && $last['by'] === $by && $last['text'] === $text) return ['db' => $db, 'ok' => true, 'same' => true];
-      $db['tasks'][$i]['notes'][] = ['by' => $by, 'text' => $text, 'at' => date('c')];
+      if ($last && $last['by'] === $by && $last['text'] === $text && !empty($last['risk']) === $risk) return ['db' => $db, 'ok' => true, 'same' => true];
+      $db['tasks'][$i]['notes'][] = ['by' => $by, 'text' => $text, 'at' => date('c'), 'risk' => $risk];
       $db['tasks'][$i]['upd'] = date('c'); $db['tasks'][$i]['upd_by'] = $by;
-      tlog($db['tasks'][$i], $by, 'note: ' . $text);
+      tlog($db['tasks'][$i], $by, ($risk ? 'problem: ' : 'note: ') . $text);
       return ['db' => $db, 'ok' => true];
     }
     return ['gone' => true, 'db' => $db];
   });
-  if (!empty($res['ok']) && empty($res['same'])) wlog("to-do: $by noted on '$id': $text");
+  if (!empty($res['ok']) && empty($res['same'])) wlog("to-do: $by " . ($risk ? 'flagged a problem' : 'noted') . " on '$id': $text");
   $v = view($res['db'], $admin);
   if (empty($res['ok'])) { $v['ok'] = false; $v['error'] = !empty($res['full']) ? 'full' : 'gone'; }
   out($v);

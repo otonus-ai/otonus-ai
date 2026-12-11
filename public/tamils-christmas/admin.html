@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Tamils in Railway Christmas 2026</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tamils in Railway Christmas 2026 · Admin">
+<meta property="og:title" content="Party Admin · Tamils in Railway Christmas Celebration 2026">
 <meta property="og:description" content="For organisers only. Please don’t forward this link.">
-<meta property="og:image" content="https://otonus.ai/tamils-christmas/og-admin.jpg">
+<meta property="og:image" content="https://otonus.ai/tamils-christmas/og-admin-label.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -392,8 +392,8 @@ function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="ma
   S.admins.forEach(a=>{const d=document.createElement('div');d.className='row2';d.innerHTML=`<div><b>${esc(a.name)}</b><div class="muted">${esc(a.email)}</div></div><button class="btn del">Remove</button>`;
     twoTap(d.querySelector('.del'),'Remove',()=>api('admin_remove',{id:a.id}).then(r=>{if(r.ok){S.admins=S.admins.filter(x=>x!==a);rAdmins()}}));L.append(d)})}
 $('addA').onclick=async()=>{const n=$('adn').value.trim();if(!n)return;const r=await api('admin_add',{name:n,email:$('ade').value});if(!r.ok)return;
-  const link=location.origin+location.pathname+'?p=2#org='+r.code;$('newLinkTx').textContent=link;$('newLink').classList.remove('hide');
-  $('waL').href='https://wa.me/?text='+encodeURIComponent('Hi '+n.split(' ')[0]+', here is your admin link for the Tamils in Railway Christmas Celebration. Please keep it private: '+link);
+  const link=location.origin+location.pathname+'?p=3#org='+r.code;$('newLinkTx').textContent=link;$('newLink').classList.remove('hide');
+  $('waL').href='https://wa.me/?text='+encodeURIComponent('*\ud83d\udd11 Party Admin*\nTamils in Railway Christmas Celebration 2026\nHi '+n.split(' ')[0]+', here is your admin link. Please keep it private:\n'+link);
   $('copyL').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>$('copyL').textContent='Copied');
   $('adn').value='';$('ade').value='';const d=await api('state');S.admins=d.admins;rAdmins()};
 

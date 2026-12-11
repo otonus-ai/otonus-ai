@@ -170,7 +170,7 @@ if ($a === 'rsvp') {
   $g = with_db(function (&$db) use ($t, $st, $party) {
     foreach ($db['guests'] as $i => $g) if (($g['tok'] ?? '') === $t) {
       $db['guests'][$i]['status'] = $st;
-      if ($st === 'coming') $db['guests'][$i]['party'] = $party;
+      if ($st === 'coming') { $db['guests'][$i]['party'] = $party; unset($db['guests'][$i]['hc_amt']); }
       $db['guests'][$i]['answered'] = date('c');
       return $db['guests'][$i];
     }

@@ -30,6 +30,7 @@ function same_guest($g, $key, $tk) {
   return $key !== '' && phone_key($g['phone'] ?? '') === $key;
 }
 function name_key($s) { return trim(preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]/', '', strtolower((string)$s)))); }
+function guests_rev($g) { return substr(md5(json_encode($g)), 0, 16); }
 function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
 
 $me = who();
@@ -83,7 +84,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -112,7 +113,13 @@ if ($a === 'guest' && $post) {
     foreach ($db['guests'] as $i => $g) {
       if (!same_guest($g, $key, $tk)) continue;
       if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
-      if (array_key_exists('amount', $fields)) $db['guests'][$i]['amount'] = money($fields['amount']);
+      if (array_key_exists('amount', $fields)) {
+        $db['guests'][$i]['amount'] = money($fields['amount']);
+        if (!empty($db['guests'][$i]['paid']) && $db['guests'][$i]['amount'] > 0) {
+          $st = settings(); $pr = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
+          $db['guests'][$i]['party'] = max(1, min(20, (int)round($db['guests'][$i]['amount'] / $pr))); $db['guests'][$i]['hc_amt'] = (float)$db['guests'][$i]['amount'];
+        }
+      }
       if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
       if (array_key_exists('note', $fields)) $db['guests'][$i]['note'] = str_in($fields, 'note', 200);
       if (array_key_exists('party', $fields)) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
@@ -190,7 +197,13 @@ if ($a === 'pay_import' && $post) {
   $price = money($in['price'] ?? 0); if ($price <= 0) $price = 70;
   $rows = array_slice(is_array($in['rows'] ?? null) ? $in['rows'] : [], 0, 400);
   $unpay = array_slice(is_array($in['unpay'] ?? null) ? $in['unpay'] : [], 0, 400);
-  $res = with_db(function (&$db) use ($rows, $unpay, $price, $me) {
+  $rev = (string)($in['rev'] ?? ''); $batch = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['batch'] ?? '')));
+  if (strlen($batch) < 12) fail('reload', 409);
+  $res = with_db(function (&$db) use ($rows, $unpay, $price, $me, $rev, $batch) {
+    // Refuse a repeat (double tap, retry after a timeout) and a save made from an out-of-date check (another admin changed guests).
+    if (in_array($batch, $db['pay_batches'] ?? [], true)) return ['dup' => true];
+    if ($rev !== guests_rev($db['guests'])) return ['stale' => true];
+    $db['pay_batches'] = array_slice(array_merge($db['pay_batches'] ?? [], [$batch]), -50);
     $r = ['updated' => 0, 'added' => 0, 'fixed' => 0, 'unchanged' => 0, 'unpaid' => 0, 'skipped' => []]; $used = [];
     $at = []; foreach ($db['guests'] as $i => $g) $at[$g['tok'] ?? ''] = $i;
     foreach ($rows as $row) {
@@ -232,6 +245,8 @@ if ($a === 'pay_import' && $post) {
     $r['paid_guests'] = count($paid);
     return $r;
   });
+  if (!empty($res['dup'])) fail('already saved', 409);
+  if (!empty($res['stale'])) fail('changed', 409);
   $s = settings(); if (empty($s['fee'])) { $s['fee'] = $price; $s['fee_per'] = 'person'; settings_save($s); }
   wlog($me['name'] . ' payments list: ' . $res['added'] . ' added, ' . $res['updated'] . ' paid, ' . $res['fixed'] . ' changed, ' . $res['unchanged'] . ' unchanged, ' . $res['unpaid'] . ' unpaid, ' . count($res['skipped']) . ' skipped -> $' . $res['money'] . ', ' . $res['paid_people'] . ' people' . ($res['skipped'] ? ' (' . implode('; ', $res['skipped']) . ')' : ''));
   out(['ok' => true] + $res);

@@ -72,6 +72,9 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .grid.small .tile.s{height:var(--row-s);border-radius:6px}
 :root{--row-s:92px}
 .size-row{text-align:center;margin:14px 0 0}
+.pbar{height:12px;border-radius:99px;background:var(--sand);overflow:hidden;margin:6px 0 4px}
+.pbar i{display:block;height:100%;width:0;background:var(--navy);border-radius:99px;transition:width .3s ease}
+.pbar.done i{background:var(--accent)}
 .btn.flash{outline:3px solid var(--accent);outline-offset:3px}
 .tile{position:relative;flex-grow:1;height:var(--row);border-radius:10px;overflow:hidden;background:var(--sand);border:0;padding:0}
 .tile img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease}
@@ -714,7 +717,7 @@ function zip(files) {  // stored (photos are already compressed)
 async function downloadShow(show, hint) {
   const ids = show.ids, files = [];
   for (let i = 0; i < ids.length; i++) {
-    hint(`Getting photo ${i + 1} of ${ids.length}…`);
+    hint(`Getting photo ${i + 1} of ${ids.length}…`, i / ids.length);
     const u = src("full", ids[i]);
     const blob = u.startsWith("locked:") ? new Blob([await openBox(AKEY, await getBin(u.slice(7)))], { type: "image/webp" }) : await (await fetch(u)).blob();
     const bm = await createImageBitmap(blob), cv = document.createElement("canvas"); cv.width = bm.width; cv.height = bm.height; cv.getContext("2d").drawImage(bm, 0, 0);
@@ -724,7 +727,14 @@ async function downloadShow(show, hint) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files));
   a.download = `${(show.name || "photos").replace(/[^\w\- ]+/g, "").trim() || "photos"}.zip`; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  hint(`Downloaded ${files.length} photos as one file.`);
+  hint(`✓ Ready: ${files.length} photos saved as one file (check your Downloads).`, 1);
+}
+// a filling bar under a download's message; f = 0..1, none = no bar
+function pbar(el, f) {
+  let b = el.nextElementSibling?.classList.contains("pbar") ? el.nextElementSibling : null;
+  if (f == null) { b?.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.className = "pbar"; b.innerHTML = "<i></i>"; el.after(b); }
+  b.firstChild.style.width = Math.round(Math.min(1, Math.max(0, f)) * 100) + "%"; b.classList.toggle("done", f >= 1);
 }
 // ---------- "Download for USB": the slideshow as it is set up now, its songs, and an offline player ----------
 async function usbPackage(hint) {
@@ -733,7 +743,7 @@ async function usbPackage(hint) {
   let n = 0; const total = items.filter(p => !p.card).length;
   for (const p of items) {
     if (p.card) { list.push({ card: p.card, sub: p.sub || "", ...(p.ms ? { ms: p.ms } : {}) }); continue; }
-    hint(`Getting photo ${++n} of ${total}… (keep this page open)`);
+    hint(`Getting photo ${++n} of ${total}… (keep this page open)`, (n - 1) / (total + songs.length + 1));
     const u = src("full", p.id);
     const blob = u.startsWith("locked:") ? new Blob([await openBox(AKEY, await getBin(u.slice(7)))], { type: "image/webp" }) : await (await fetch(u)).blob();
     const bm = await createImageBitmap(blob), cv = document.createElement("canvas"); cv.width = bm.width; cv.height = bm.height; cv.getContext("2d").drawImage(bm, 0, 0); bm.close?.();
@@ -742,7 +752,7 @@ async function usbPackage(hint) {
   }
   const music = [];
   for (let i = 0; i < songs.length; i++) {
-    const s = songs[i]; hint(`Getting song ${i + 1} of ${songs.length}…`);
+    const s = songs[i]; hint(`Getting song ${i + 1} of ${songs.length}…`, (total + i) / (total + songs.length + 1));
     const u = s.url ? null : src("music", s.id, s.ext);
     const data = s.url ? new Uint8Array(await (await fetch(s.url)).arrayBuffer()) : u.startsWith("locked:") ? new Uint8Array(await openBox(AKEY, await getBin(u.slice(7)))) : new Uint8Array(await (await fetch(u)).arrayBuffer());
     const ext = s.ext || (s.title.match(/\.(\w+)$/)?.[1]) || "mp3", name = `music/${String(i + 1).padStart(2, "0")} ${s.title.replace(/[^\w\- ]+/g, "").trim() || "song"}.${ext}`;
@@ -753,10 +763,10 @@ async function usbPackage(hint) {
     colors: { paper: c("--paper") || "#f7f2e7", navy: c("--navy") || "#1f5a3a", accent: c("--accent") || "#b3262d" } };
   files.push({ name: `${dir}/Play slideshow.html`, data: new TextEncoder().encode(usbPlayer(show)) });
   files.push({ name: `${dir}/README.txt`, data: new TextEncoder().encode(`${A.title}\r\n\r\nOpen "Play slideshow.html" (double-click) in Chrome or Edge. No internet needed.\r\nClick the screen to start. Keys: F = full screen, Space = pause, arrows = back/next, M = music on/off.\r\nIf the music does not play, pick the songs in the music folder with any music player.\r\n${total} photos, ${music.length} songs.\r\n`) });
-  hint("Packing…");
+  hint("Packing…", (total + songs.length) / (total + songs.length + 1));
   const a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = `${dir} (USB).zip`; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 120000);
-  hint(`Done: ${total} photos and ${music.length} song${music.length === 1 ? "" : "s"} in “${dir} (USB).zip”. Unzip it onto the USB stick, then open “Play slideshow.html”.`);
+  hint(`✓ Ready: ${total} photos and ${music.length} song${music.length === 1 ? "" : "s"} in “${dir} (USB).zip”. Unzip it onto the USB stick, then open “Play slideshow.html”.`, 1);
 }
 function usbPlayer(show) {  // one self-contained page; runs from the USB with no internet
   const data = JSON.stringify(show).replace(/</g, "\\u003c");
@@ -874,7 +884,7 @@ async function openSetup() {
   $("#shShows").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; SS.show = c.dataset.s; paintAll(); };
   $("#shOne").onchange = e => { SS.one = e.target.checked; paintAll(); };
   $("#shShowBtns").onclick = async e => { const b = e.target.closest("[data-act]"); if (!b) return; const show = curShow();
-    const hint = t => { $("#shShowHint").hidden = false; $("#shShowHint").textContent = t; };
+    const hint = (t, f) => { $("#shShowHint").hidden = false; $("#shShowHint").textContent = t; pbar($("#shShowHint"), f); };
     if (b.dataset.act === "share") { try { await shareShow(show, hint); } catch (err) { hint(err.message); } }
     else if (b.dataset.act === "dl") { if (b.disabled) return; b.disabled = true; try { await downloadShow(show, hint); } catch { hint("The download stopped. Please try again."); } b.disabled = false; }
     else if (b.dataset.act === "new") picker(null, paintAll);
@@ -896,7 +906,7 @@ async function openSetup() {
   $("#shTvBtn").onclick = () => { $("#shTv").hidden = !$("#shTv").hidden; };
   $("#shClose").onclick = () => { $("#sheet").hidden = true; };
   $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").hidden = true; };
-  $("#shUsb").onclick = async e => { const b = e.currentTarget, h = t => { $("#shUsbHint").textContent = t; }; if (b.disabled) return;
+  $("#shUsb").onclick = async e => { const b = e.currentTarget, h = (t, f) => { $("#shUsbHint").textContent = t; pbar($("#shUsbHint"), f); }; if (b.disabled) return;
     saveSS(); b.disabled = true; try { await usbPackage(h); } catch (err) { h("The download stopped (" + (err?.message || "error") + "). Please try again."); } b.disabled = false; };
   $("#shForm").onsubmit = e => { e.preventDefault(); saveSS(); $("#sheet").hidden = true; slideshow(0, buildDeck()); };
   paintAll(); $("#sheet").hidden = false; $(".sh-go").focus({ preventScroll: true });

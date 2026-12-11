@@ -259,7 +259,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <p class="sh-hint" id="shCount"></p>
     <h3>Speed <span id="shSpeedLbl"></span></h3><input type="range" id="shSpeed" min="2" max="12" step="1" aria-label="Seconds per photo">
     <h3>Effect</h3><div class="sh-chips" id="shFx"><button type="button" class="chip" data-fx="fade">Fade</button><button type="button" class="chip" data-fx="zoom">Gentle zoom</button><button type="button" class="chip" data-fx="slide">Slide</button></div>
-    <h3>Music</h3><div id="shMusic"></div>
+    <h3>Music</h3><p class="sh-hint" id="shMusicFor" style="margin:-4px 0 8px"></p><div id="shMusic"></div>
     <label class="btn soft" style="width:100%;justify-content:center" for="shFile">♪ Add songs from this device</label><input type="file" id="shFile" accept="audio/*,.mp3,.m4a" multiple hidden>
     <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
     <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
@@ -283,7 +283,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
-<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/"};</script>
+<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"]};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -415,6 +415,9 @@ function gate(title, check, password) {
 
 // ---------- album page ----------
 function show(a, url) {
+  // scene labels an album hides (window.GALLERY.hideTags, e.g. "Kids" when an album has no children)
+  const hide = CFG.hideTags || [];
+  if (hide.length) { a.tags = (a.tags || []).filter(t => !hide.includes(t)); a.photos.forEach(p => { if (p.tags) p.tags = p.tags.filter(t => !hide.includes(t)); }); }
   A = a; src = url; shown = a.photos;
   const th = a.theme || {}, root = document.documentElement.style;
   for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
@@ -678,7 +681,7 @@ function orderedSongs() {
   const all = [...(A.music || []), ...localSongs], ord = SS.order || [], at = s => { const i = ord.indexOf(songKey(s)); return i < 0 ? 1e6 + all.indexOf(s) : i; };
   return all.slice().sort((x, y) => at(x) - at(y));
 }
-const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, order: (SS.order || []).filter(k => k[0] === "a"), fit: SS.fit, cards: SS.cards, seen: SS.seen, one: SS.one, show: SS.show }));
+const saveSS = () => localStorage.setItem("g-ss", JSON.stringify({ groups: SS.groups, speed: SS.speed, fx: SS.fx, songs: SS.songs, order: (SS.order || []).filter(k => k[0] === "a"), showMusic: SS.showMusic, fit: SS.fit, cards: SS.cards, seen: SS.seen, one: SS.one, show: SS.show }));
 
 // ---------- saved slideshows: named photo sets. Organisers share them with everyone (shows.php);
 // anyone else can keep their own on this device. Repeat shots are found when the album is built,
@@ -877,6 +880,7 @@ async function openSetup() {
   // album songs added since this device last looked are switched on
   const seen = SS.seen || []; albumSongs.forEach(s => { if (!seen.includes(s.id) && !SS.songs.includes(s.id)) SS.songs.push(s.id); });
   SS.seen = albumSongs.map(s => s.id);
+  { const m = (SS.showMusic || {})[SS.show || ""]; if (m) { SS.songs = m.songs.filter(id => albumSongs.some(s => s.id === id)); SS.order = [...m.order]; } }
   const paintAll = () => {
     const show = curShow(), list = allShows();
     $("#shShows").innerHTML = `<button type="button" class="chip" data-s="" aria-pressed="${!show}">Whole album</button>` +
@@ -903,10 +907,15 @@ async function openSetup() {
     $("#shMusic").innerHTML = songs.length ? songs.map((s, i) => `<label class="sh-song"><input type="checkbox" data-k="${s.key}" ${s.on ? "checked" : ""}>${many ? `<b>${s.on ? ++nth + "." : ""}</b>` : ""}${esc(s.title)}<small>${s.tag}</small>${many ? `<button type="button" class="mv" data-mv="-1" data-i="${i}" aria-label="Play earlier" ${i ? "" : "disabled"}>▲</button><button type="button" class="mv" data-mv="1" data-i="${i}" aria-label="Play later" ${i < songs.length - 1 ? "" : "disabled"}>▼</button>` : ""}</label>`).join("")
       : `<p class="sh-hint" style="margin:0 0 10px">No songs yet. Add one from this device, or play without music.</p>`;
     $("#shFit").checked = SS.fit; $("#shCards").checked = SS.cards;
+    const csm = curShow();
+    $("#shMusicFor").textContent = csm?.items ? "This slideshow plays its own song, timed to the beat." : csm ? `Songs for “${csm.name}”, in this order. Each slideshow remembers its own songs on this device.` : "Songs for the whole album. Pick a slideshow above to give it its own songs.";
+    (SS.showMusic ||= {})[SS.show || ""] = { songs: [...SS.songs], order: (SS.order || []).filter(k => k[0] === "a") }; saveSS();
   };
   $("#shGroups").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; const g = c.dataset.g;
     SS.groups = !g ? [] : SS.groups.includes(g) ? SS.groups.filter(x => x !== g) : [...SS.groups, g]; paintAll(); };
-  $("#shShows").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; SS.show = c.dataset.s; paintAll(); };
+  // each slideshow remembers its own songs and their order (on this device)
+  $("#shShows").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; SS.show = c.dataset.s;
+    const m = (SS.showMusic || {})[SS.show || ""]; if (m) { SS.songs = [...m.songs]; SS.order = [...m.order]; } paintAll(); };
   $("#shOne").onchange = e => { SS.one = e.target.checked; paintAll(); };
   $("#shShowBtns").onclick = async e => { const b = e.target.closest("[data-act]"); if (!b) return; const show = curShow();
     const hint = (t, f) => { $("#shShowHint").hidden = false; $("#shShowHint").textContent = t; pbar($("#shShowHint"), f); };

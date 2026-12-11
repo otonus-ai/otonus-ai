@@ -49,17 +49,17 @@ function tlog(&$t, $by, $what) { $t['log'] = array_slice(array_merge($t['log'] ?
 function due_in($in) { $v = (string)($in['due_at'] ?? ''); return preg_match('/^20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d$/', $v) ? $v : ''; }
 if ($a === 'list') out(view($db0, $admin));
 
-if (in_array($a, ['done', 'undo', 'note', 'add'], true) && $by === '') fail('name');
+if (in_array($a, ['done', 'undo', 'cancel', 'note', 'add'], true) && $by === '') fail('name');
 
 // Tick Done or put it back to not done. Refused if the task changed since the phone loaded it.
-if ($a === 'done' || $a === 'undo') {
+if ($a === 'done' || $a === 'undo' || $a === 'cancel') {
   $id = (string)($in['id'] ?? ''); $was = (string)($in['was'] ?? '');
   $res = with_db(function (&$db) use ($id, $was, $a, $by) {
     foreach ($db['tasks'] ?? [] as $i => $t) {
       if ($t['id'] !== $id) continue;
       $now = $t['status'] ?? 'todo';
       if ($was !== $now) return ['stale' => true, 'db' => $db];
-      $new = $a === 'done' ? 'done' : 'todo';
+      $new = $a === 'done' ? 'done' : ($a === 'cancel' ? 'cancelled' : 'todo');
       if ($now === $new) return ['db' => $db];
       $db['tasks'][$i]['status'] = $new; $db['tasks'][$i]['done_by'] = $a === 'done' ? $by : ''; $db['tasks'][$i]['done_at'] = $a === 'done' ? date('c') : '';
       $db['tasks'][$i]['upd'] = date('c'); $db['tasks'][$i]['upd_by'] = $by;

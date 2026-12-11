@@ -192,7 +192,14 @@ if ($a === 'pay_import' && $post) {
       foreach ($db['guests'] as $i => $g) if (tok_ok($tk) ? ($g['tok'] ?? '') === $tk : name_key($g['name']) === name_key($name)) { $idx = $i; break; }
       if ($idx === null && tok_ok($tk)) { $r['skipped'][] = "$name (guest not found)"; continue; }
       if ($idx !== null) {
-        if (!empty($db['guests'][$idx]['paid'])) { $r['skipped'][] = $db['guests'][$idx]['name'] . ' (already marked paid)'; continue; }
+        if (!empty($db['guests'][$idx]['paid'])) {
+          // Already paid: only change the amount when the admin ticked "correct it" for a different amount.
+          if (!empty($row['fix']) && (float)($db['guests'][$idx]['amount'] ?? 0) != $amt) {
+            $db['guests'][$idx]['amount'] = $amt; $db['guests'][$idx]['party'] = max((int)($db['guests'][$idx]['party'] ?? 1), $people);
+            $r['fixed'] = ($r['fixed'] ?? 0) + 1; wlog('payment amount corrected: ' . $db['guests'][$idx]['name'] . ' -> $' . $amt); continue;
+          }
+          $r['skipped'][] = $db['guests'][$idx]['name'] . ' (already marked paid)'; continue;
+        }
         $db['guests'][$idx]['paid'] = true; $db['guests'][$idx]['amount'] = $amt;
         $db['guests'][$idx]['paid_by'] = $me['name']; $db['guests'][$idx]['paid_at'] = date('c');
         if (empty($db['guests'][$idx]['method'])) $db['guests'][$idx]['method'] = 'e-transfer';

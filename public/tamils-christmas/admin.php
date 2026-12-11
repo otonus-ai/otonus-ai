@@ -99,7 +99,7 @@ if ($a === 'diag') {
   out(['ok' => true, 'server' => gethostname() . ' / ' . ($_SERVER['SERVER_ADDR'] ?? '?'), 'pid' => getmypid(),
     'folder' => (strpos($dir, '/otonus-events-data/') !== false ? 'outside the website (good): ' : 'INSIDE the website folder (fallback): ') . implode('/', array_slice(explode('/', $dir), -2)),
     'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
-    'version' => '2026-12-11 payments v3', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
+    'version' => '2026-12-11 payments v3 + undo', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
     'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
     'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir),
     'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12),
@@ -190,15 +190,88 @@ if ($a === 'budget_remove' && $post) {
 
 // A pasted payments list (name + amount). The page matched each line to a guest (by tok) or chose "new".
 // Never changes a guest already marked paid; never adds the same name twice.
+// Undo the last payments save (owner only). Preview first (apply=0), then apply=1.
+// Saves from 11 Dec 02:40 UTC keep an exact snapshot in $db['pay_undo']. For the save made before that,
+// the batch is rebuilt from the guest records: everything one save touches carries the same paid_at/at second.
+if (!defined('LEGACY_PAY_BATCH')) define('LEGACY_PAY_BATCH', '2026-12-11T02:30:39+00:00');
+function pay_undo_plan($db) {
+  $at = []; foreach ($db['guests'] as $i => $g) $at[$g['tok'] ?? ''] = $i;
+  $plan = ['exact' => false, 'when' => '', 'restore' => [], 'remove' => [], 'unknown' => []];
+  if (!empty($db['pay_undo']['before']) || !empty($db['pay_undo']['added'])) {
+    $u = $db['pay_undo']; $plan['exact'] = true; $plan['when'] = $u['at'] ?? '';
+    foreach ($u['before'] ?? [] as $tk => $old) if (isset($at[$tk])) $plan['restore'][] = ['tok' => $tk, 'now' => $db['guests'][$at[$tk]], 'old' => $old];
+    foreach ($u['added'] ?? [] as $tk) if (isset($at[$tk])) $plan['remove'][] = $db['guests'][$at[$tk]];
+    return $plan;
+  }
+  // Rebuild only the one save made before snapshots existed: 11 Dec 02:30:39 UTC (logged "9 added ... 47 unpaid").
+  // Anchored to that logged second, so a guest ticked or unticked by hand at any other time is never touched.
+  if (!empty($db['legacy_undo_done'])) return $plan;
+  $t = strtotime(LEGACY_PAY_BATCH); $plan['legacy'] = true; $hit = false;
+  foreach ($db['guests'] as $g) {
+    $pa = strtotime($g['paid_at'] ?? '') ?: 0; if ($pa < $t || $pa > $t + 2) continue; $hit = true;
+    if (!empty($g['from_payments']) && ($g['at'] ?? '') === ($g['paid_at'] ?? '')) { $plan['remove'][] = $g; continue; }
+    if (empty($g['paid']) && (float)($g['amount'] ?? 0) > 0) { $old = $g; $old['paid'] = true; $plan['restore'][] = ['tok' => $g['tok'], 'now' => $g, 'old' => $old]; continue; }
+    if (!empty($g['paid'])) $plan['unknown'][] = $g['name'] . ' (marked paid in that save; left as is)';
+  }
+  if ($hit) $plan['when'] = date('c', $t);
+  return $plan;
+}
+if ($a === 'pay_undo' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $apply = !empty($in['apply']); $applySig = (string)($in['sig'] ?? '');
+  $res = with_db(function (&$db) use ($apply, $applySig, $me) {
+    $p = pay_undo_plan($db);
+    $show = function ($g) { return ['name' => $g['name'], 'paid' => !empty($g['paid']), 'amount' => (float)($g['amount'] ?? 0), 'party' => (int)($g['party'] ?? 1)]; };
+    $out = ['when' => $p['when'], 'exact' => $p['exact'], 'unknown' => $p['unknown'],
+      'restore' => array_map(function ($r) use ($show) { return ['now' => $show($r['now']), 'old' => $show($r['old'])]; }, $p['restore']),
+      'remove' => array_map($show, $p['remove'])];
+    $sig = $p['when'] . '|' . count($p['restore']) . '|' . count($p['remove']);
+    $out['sig'] = $sig;
+    // What the result will be, for the preview.
+    $sim = $db['guests']; $ix = []; foreach ($sim as $i => $g) $ix[$g['tok'] ?? ''] = $i;
+    foreach ($p['restore'] as $r) $sim[$ix[$r['tok']]] = $r['old'];
+    $rm = array_flip(array_map(function ($g) { return $g['tok']; }, $p['remove']));
+    $sp = array_values(array_filter($sim, function ($x) use ($rm) { return !empty($x['paid']) && !isset($rm[$x['tok'] ?? '']); }));
+    $out['after'] = ['money' => array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $sp)), 'paid_people' => array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $sp)), 'paid_guests' => count($sp)];
+    if ($apply && $sig !== $applySig) return ['changed' => true];
+    if ($apply && ($p['restore'] || $p['remove'])) {
+      $at = []; foreach ($db['guests'] as $i => $g) $at[$g['tok'] ?? ''] = $i;
+      foreach ($p['restore'] as $r) $db['guests'][$at[$r['tok']]] = $r['old'];
+      $gone = array_flip(array_map(function ($g) { return $g['tok']; }, $p['remove']));
+      $keep = []; foreach ($db['guests'] as $g) { if (isset($gone[$g['tok'] ?? ''])) $db['undone'] = array_slice(array_merge([$g + ['removed_at' => date('c')]], $db['undone'] ?? []), 0, 100); else $keep[] = $g; }
+      $db['guests'] = $keep; if (!empty($p['legacy'])) $db['legacy_undo_done'] = date('c'); else unset($db['pay_undo']);
+      wlog($me['name'] . ' UNDO payments save of ' . $p['when'] . ': ' . count($p['restore']) . ' guests put back, ' . count($p['remove']) . ' added guests removed (' . implode('; ', array_map(function ($g) { return $g['name']; }, $p['remove'])) . ')');
+      $out['done'] = true;
+    }
+    $paid = array_values(array_filter($db['guests'], function ($x) { return !empty($x['paid']); }));
+    $out['money'] = array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $paid));
+    $out['paid_people'] = array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $paid));
+    $out['paid_guests'] = count($paid);
+    return $out;
+  });
+  if (!empty($res['changed'])) fail('changed', 409);
+  out(['ok' => true] + $res);
+}
+
 if ($a === 'pay_import' && $post) {
   // v3 (11 Dec): the page sends a plan it showed the admin; this does exactly that plan and nothing else.
   // act 'new' always adds a guest (never merges by name). act 'guest' changes only the guest with that tok.
   if ((int)($in['v'] ?? 0) < 3) fail('reload', 409);
+  // Switched off until after the party (11 Dec): the check stays as a read-only comparison.
+  if (!defined('PAY_SAVE_ON')) { wlog($me['name'] . ' payments list save REFUSED (switched off)'); fail('off', 403); }
   $price = money($in['price'] ?? 0); if ($price <= 0) $price = 70;
   $rows = array_slice(is_array($in['rows'] ?? null) ? $in['rows'] : [], 0, 400);
   $unpay = array_slice(is_array($in['unpay'] ?? null) ? $in['unpay'] : [], 0, 400);
   $rev = (string)($in['rev'] ?? ''); $batch = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['batch'] ?? '')));
   if (strlen($batch) < 12) fail('reload', 409);
+  // Refuse impossible saves outright (11 Dec: a Server check text pasted as a list added $1,000,000 and 9 fake guests).
+  $badrows = [];
+  foreach ($rows as $row) {
+    if (!is_array($row)) continue; $n = (string)($row['name'] ?? ''); $m = (float)($row['amount'] ?? 0);
+    if ($m > $price * 10 || fmod($m, $price) != 0 || strpos($n, ':') !== false || preg_match('/^(mon|tue|wed|thu|fri|sat|sun)\b|server|version|free space|address|data|same answer|guests|people/i', $n)) $badrows[] = $n . ' $' . $m;
+  }
+  if ($badrows) { wlog($me['name'] . ' payments list REFUSED (impossible lines): ' . implode('; ', array_slice($badrows, 0, 10))); fail('impossible: ' . implode('; ', array_slice($badrows, 0, 5)), 422); }
+  if (count($unpay) > 3) { wlog($me['name'] . ' payments list REFUSED: ' . count($unpay) . ' guests to mark not paid'); fail('too many not paid', 422); }
   $res = with_db(function (&$db) use ($rows, $unpay, $price, $me, $rev, $batch) {
     // Refuse a repeat (double tap, retry after a timeout) and a save made from an out-of-date check (another admin changed guests).
     if (in_array($batch, $db['pay_batches'] ?? [], true)) return ['dup' => true];
@@ -206,6 +279,7 @@ if ($a === 'pay_import' && $post) {
     $db['pay_batches'] = array_slice(array_merge($db['pay_batches'] ?? [], [$batch]), -50);
     $r = ['updated' => 0, 'added' => 0, 'fixed' => 0, 'unchanged' => 0, 'unpaid' => 0, 'skipped' => []]; $used = [];
     $at = []; foreach ($db['guests'] as $i => $g) $at[$g['tok'] ?? ''] = $i;
+    $orig = $db['guests']; $nBefore = count($db['guests']);
     foreach ($rows as $row) {
       if (!is_array($row)) continue;
       $name = str_in($row, 'name', 80); $amt = money($row['amount'] ?? 0); $tk = (string)($row['tok'] ?? '');
@@ -239,6 +313,10 @@ if ($a === 'pay_import' && $post) {
       $db['guests'][$i]['paid'] = false; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); $r['unpaid']++;
       wlog('payments list: marked NOT paid ' . $db['guests'][$i]['name'] . ' (was $' . ($db['guests'][$i]['amount'] ?? 0) . ')');
     }
+    // Keep the guests exactly as they were, so the owner can undo this save in one tap.
+    $before = []; foreach ($orig as $i => $g) if (json_encode($g) !== json_encode($db['guests'][$i] ?? null)) $before[$g['tok']] = $g;
+    $added = array_map(function ($g) { return $g['tok']; }, array_slice($db['guests'], $nBefore));
+    if ($before || $added) $db['pay_undo'] = ['at' => date('c'), 'by' => $me['name'], 'before' => $before, 'added' => $added];
     $paid = array_values(array_filter($db['guests'], function ($x) { return !empty($x['paid']); }));
     $r['money'] = array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $paid));
     $r['paid_people'] = array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $paid));

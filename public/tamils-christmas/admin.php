@@ -104,7 +104,7 @@ if ($a === 'diag') {
     'folder' => (strpos($dir, '/otonus-events-data/') !== false ? 'outside the website (good): ' : 'INSIDE the website folder (fallback): ') . implode('/', array_slice(explode('/', $dir), -2)),
     'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
     'version' => '2026-12-11 payments v4 guarded', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
-    'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
+    'guests_saved' => $t('db.json'), 'archived' => count($db['archive'] ?? []), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
     'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir),
     'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12),
     'pay_log' => array_slice(array_values(array_filter(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], function ($l) { return stripos($l, 'payment') !== false || stripos($l, 'amount') !== false || stripos($l, 'removed') !== false; })), -25)]);
@@ -145,14 +145,18 @@ if ($a === 'guest' && $post) {
 if ($a === 'removed_clear' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);
   $toks = array_flip(array_filter(is_array($in['toks'] ?? null) ? $in['toks'] : [], 'is_string'));
-  $gone = with_db(function (&$db) use ($toks) {
-    $names = []; $keep = [];
-    foreach ($db['removed'] ?? [] as $g) { if (isset($toks[$g['tok'] ?? ''])) $names[] = $g['name']; else $keep[] = $g; }
-    $db['removed'] = $keep; $n = count($db['undone'] ?? []); unset($db['undone']);
-    return ['names' => $names, 'fakes' => $n];
+  // Not a hard delete (hub rule 6.4): chosen entries move to a hidden archive with who/when; the log keeps their values.
+  $gone = with_db(function (&$db) use ($toks, $me) {
+    $out = []; $keep = [];
+    foreach ($db['removed'] ?? [] as $g) {
+      if (!isset($toks[$g['tok'] ?? ''])) { $keep[] = $g; continue; }
+      $db['archive'][] = $g + ['archived_at' => date('c'), 'archived_by' => $me['name']];
+      $out[] = $g['name'] . ' (' . (!empty($g['paid']) ? 'paid $' . ($g['amount'] ?? 0) : 'not paid') . ', ' . (int)($g['party'] ?? 1) . ' people)';
+    }
+    $db['removed'] = $keep; return $out;
   });
-  wlog($me['name'] . ' deleted for good from Recently removed: ' . (implode('; ', $gone['names']) ?: 'none') . '; ' . $gone['fakes'] . ' fake lines from 11 Dec cleared');
-  out(['ok' => true, 'deleted' => count($gone['names'])]);
+  wlog($me['name'] . ' cleared from Recently removed (kept in archive): ' . (implode('; ', $gone) ?: 'none'));
+  out(['ok' => true, 'cleared' => count($gone)]);
 }
 
 if ($a === 'guest_restore' && $post) {

@@ -150,6 +150,8 @@ if ($a === 'pay_reset' && $post) {
     // Evidence first: the files as they are now, in a dated folder in the private data folder (never the web root or the repo).
     $dir = data_dir(); $ev = $dir . '/evidence-' . date('Y-m-d-His') . '-pre-reset'; @mkdir($ev, 0700);
     foreach (['db.json', 'db.bak', 'changes.log', 'changes.log.old', 'settings.json', 'room.json'] as $f) if (is_file("$dir/$f")) @copy("$dir/$f", "$ev/$f");
+    // No evidence, no reset: the copy of db.json must exist and match the live file byte for byte.
+    if (!is_file("$ev/db.json") || @file_get_contents("$ev/db.json") !== @file_get_contents("$dir/db.json")) return ['error' => 'evidence'];
     $tot = function ($G) { $p = array_filter($G, function ($x) { return !empty($x['paid']); }); return count($G) . ' guests, ' . count($p) . ' paid, $' . array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $p)) . ', ' . array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $p)) . ' people'; };
     $was = $tot($db['guests']);
     $before = []; $m = 0.0; $n = 0; $pp = 0;
@@ -165,6 +167,7 @@ if ($a === 'pay_reset' && $post) {
     foreach ($before as $g) wlog('payments reset: ' . $g['name'] . ' was ' . (!empty($g['paid']) ? 'paid $' . ($g['amount'] ?? 0) : 'not paid $' . ($g['amount'] ?? 0)) . ', ' . (int)($g['party'] ?? 1) . ' people');
     return ['n' => $n, 'money' => $m, 'people' => $pp];
   });
+  if (!empty($res['error'])) { wlog($me['name'] . ' tried to start payments fresh: REFUSED, the evidence copy could not be made; nothing changed'); fail('evidence', 500); }
   wlog($me['name'] . ' started payments fresh: ' . $res['n'] . ' paid guests, $' . $res['money'] . ', ' . $res['people'] . ' people set to not paid (kept in pay_resets; Undo puts them back)');
   out(['ok' => true] + $res);
 }

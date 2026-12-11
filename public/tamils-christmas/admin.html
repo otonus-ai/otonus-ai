@@ -325,7 +325,7 @@ $('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fe
 $('diagB').onclick=async()=>{const o=$('diagO');o.textContent='Checking\u2026';const R=[];for(let i=0;i<3;i++){R.push(await api('diag'));await new Promise(r=>setTimeout(r,700))}
   const d=R[0];if(!d.ok){o.textContent='Check failed: '+(d.error||'no answer');return}
   const same=R.every(x=>x.ok&&x.server===d.server&&x.guests_saved===d.guests_saved&&x.posts_saved===d.posts_saved);
-  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse()].join('\n')};
+  o.textContent=['Server: '+d.server,'Address: '+d.host,'Data: '+d.folder,'Version: '+(d.version||'old'),'Guests: '+d.guests+' (arrived '+d.arrived+'), saved '+d.guests_saved,'People coming: '+d.people+' · paid: '+d.paid_people+' people, $'+d.paid_money,'Room posts: '+d.posts+', saved '+d.posts_saved,'Free space: '+d.free_mb+' MB'+(d.writable?'':' (NOT writable)'),'Server time: '+d.now,'Same answer 3 times: '+(same?'yes':'NO \u2014 '+R.map(x=>x.server+' '+x.guests_saved).join(' | ')),'','Last changes (newest first):',...(d.log||[]).slice().reverse()].join('\n')};
 
 /* admins */
 function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="margin-bottom:6px">Admins</h3>':'<p class="muted">No other admins yet.</p>';

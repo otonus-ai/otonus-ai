@@ -58,7 +58,7 @@ function state($me) {
     foreach ($db['guests'] as $i => $g) {
       if (empty($g['paid'])) continue;
       $need = max(1, min(20, (int)round((float)($g['amount'] ?? 0) / $price)));
-      if ((int)($g['party'] ?? 1) < $need) $db['guests'][$i]['party'] = $need;
+      if ((int)($g['party'] ?? 1) < $need) { $db['guests'][$i]['party'] = $need; wlog('head count from payment: ' . $g['name'] . ' $' . $g['amount'] . ' -> ' . $need . ' people'); }
       if (($g['status'] ?? 'coming') === 'invited') $db['guests'][$i]['status'] = 'coming';
     }
     // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
@@ -94,7 +94,7 @@ if ($a === 'diag') {
   out(['ok' => true, 'server' => gethostname() . ' / ' . ($_SERVER['SERVER_ADDR'] ?? '?'), 'pid' => getmypid(),
     'folder' => (strpos($dir, '/otonus-events-data/') !== false ? 'outside the website (good): ' : 'INSIDE the website folder (fallback): ') . implode('/', array_slice(explode('/', $dir), -2)),
     'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
-    'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
+    'version' => '2026-12-11 head count v2', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
     'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
     'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir),
     'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12)]);

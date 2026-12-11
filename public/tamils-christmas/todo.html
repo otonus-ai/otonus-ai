@@ -7,7 +7,7 @@ header{position:sticky;top:0;z-index:15;background:linear-gradient(135deg,#0f4c3
 main{max-width:640px;margin:0 auto;padding:12px 14px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;margin:10px 0;padding:14px 16px;box-shadow:0 1px 3px #0000000a}
 .view{display:none;animation:in .18s ease-out}.view.on{display:block}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 h2{font:800 18px Montserrat,sans-serif;color:var(--pine);margin:14px 2px 6px;display:flex;align-items:center;gap:8px}h2 .n{margin-left:auto;font:700 14px Inter,sans-serif;color:var(--mut)}
-.prog b{font:800 30px Montserrat,sans-serif;color:var(--pine)}.bar{height:10px;border-radius:9px;background:#efe9dc;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f7a5a,var(--gold));border-radius:9px;transition:width .4s}
+.prog{display:flex;align-items:center;gap:16px}.prog>div>b{font:800 20px Montserrat,sans-serif;color:var(--pine)}.ring{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#1f7a5a,var(--gold) calc(var(--p)*1%),#efe9dc 0);transition:background .4s}.ring b{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 22px Montserrat,sans-serif;color:var(--pine)}.bar{height:10px;border-radius:9px;background:#efe9dc;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f7a5a,var(--gold));border-radius:9px;transition:width .4s}
 .t{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:16px;margin:10px 0;padding:13px 14px;box-shadow:0 1px 3px #0000000a}.t.done{border-left-color:#1f7a5a;background:var(--cream)}
 .tt{font:700 17px Montserrat,sans-serif;color:var(--pine)}.t.done .tt{text-decoration:line-through;text-decoration-color:#1f7a5a88}.meta{font-size:14px;color:var(--mut)}.meta b{color:#1d2b24}
 .nobody{color:#9a5b00;font-weight:600}.notes{margin:8px 0 0;display:grid;gap:6px}.nt{background:#f3efe4;border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px}.nt small{color:var(--mut)}
@@ -73,7 +73,7 @@ function updateMsg(){const open=T.filter(t=>t.status!=='done'),done=T.filter(t=>
   let m='*📋 To-do update*\n'+EVENT+'\n\n';
   if(!T.length)m+='Nothing on the list yet.\n';
   else if(!open.length)m+='*All '+T.length+' done ✅* Thank you everyone!\n';
-  else{m+='*Still to do ('+open.length+' of '+T.length+'):*\n';open.forEach(t=>{const n=(t.notes||[]).slice(-1)[0];m+='• '+t.title+' · '+(t.who?t.who:'*nobody yet* ❗')+'\n'+(n?'   💬 '+first(n.by)+': '+n.text+'\n':'')});
+  else{m+='*'+Math.round(done.length*100/T.length)+'% done* ('+done.length+' of '+T.length+')\n\n*Still to do ('+open.length+'):*\n';open.forEach(t=>{const n=(t.notes||[]).slice(-1)[0];m+='• '+t.title+' · '+(t.who?t.who:'*nobody yet* ❗')+'\n'+(n?'   💬 '+first(n.by)+': '+n.text+'\n':'')});
     if(done.length)m+='\n*Done ('+done.length+'):* '+done.map(t=>t.title).join(', ')+' ✅\n'}
   return m+'\nTap Done on yours, or say what’s missing:\n'+link()}
 function renderAdmin(){if(!ADMIN){$('A').innerHTML='';return}
@@ -87,7 +87,8 @@ function renderAdmin(){if(!ADMIN){$('A').innerHTML='';return}
   let sure=0;$('nl').onclick=async()=>{if(!sure++){$('nl').textContent='Tap again to make a new link. Anyone with the old one will need the new message.';return}const r=await api('link',{new:1});r.ok?(take(r),toast('New link made. Send the update again.')):failMsg(r)}}
 function render(){const open=T.filter(t=>t.status!=='done'),done=T.filter(t=>t.status==='done');
   renderAdmin();
-  $('P').innerHTML=T.length?`<b>${done.length} of ${T.length}</b> <span class="muted">done${open.filter(t=>!t.who).length?' · '+open.filter(t=>!t.who).length+' with nobody yet':''}</span><div class="bar"><i style="width:${Math.round(done.length*100/T.length)}%"></i></div>`:'<span class="muted">Nothing on the list yet.</span>';
+  const pc=T.length?Math.round(done.length*100/T.length):0,nob=open.filter(t=>!t.who).length;
+  $('P').innerHTML=T.length?`<div class="ring" style="--p:${pc}"><b>${pc}%</b></div><div><b>${done.length} of ${T.length} done</b><div class="muted">${open.length?open.length+' still to do':'All done 🎉'}${nob?' · '+nob+' with nobody yet':''}</div></div>`:'<span class="muted">Nothing on the list yet.</span>';
   $('openN').textContent=open.length||'';$('doneN').textContent=done.length;$('navU').hidden=!ADMIN;
   const mine=t=>ME&&(t.who||'').toLowerCase().includes(first(ME).toLowerCase())?0:1;
   $('openL').innerHTML=open.length?'':'<div class="card muted" style="text-align:center">Nothing missing. Thank you everyone! 🎉</div>';open.sort((a,b)=>mine(a)-mine(b)||(a.who?0:1)-(b.who?0:1)).forEach(t=>$('openL').append(card(t)));

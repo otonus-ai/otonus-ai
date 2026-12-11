@@ -118,7 +118,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 
   <!-- TASKS -->
   <section id="t-tasks" class="tab hide">
-    <a class="card" id="todoLk" style="display:flex;align-items:center;gap:12px;text-decoration:none;border:2px solid #c9a24a;background:#fffaf0"><span style="font-size:26px">📣</span><span><b style="font:800 16px Montserrat,sans-serif;color:#0f4c3a">To-do list for the organisers</b><br><span class="muted">One link: they tick Done or say what's missing. Send an update to the admin group.</span></span></a>
+    <a class="card" id="todoLk" style="display:flex;align-items:center;gap:12px;text-decoration:none;border:2px solid #c9a24a;background:#fffaf0"><span style="font-size:26px">📣</span><span><b style="font:800 16px Montserrat,sans-serif;color:#0f4c3a">To-do list for the organisers</b> <b id="todoPc" style="font:800 14px Montserrat,sans-serif;color:#9a7a2a"></b><br><span class="muted">One link: they tick Done or say what's missing. Send an update to the admin group.</span></span></a>
     <div class="card"><h3 style="margin-bottom:10px">Give someone a job</h3>
       <div><label for="tt">What needs doing</label><input id="tt" maxlength="120" placeholder="e.g. Pick up the cake"></div>
       <div class="grid2" style="margin-top:10px"><div><label for="tw">Who</label><input id="tw" list="people" maxlength="60" placeholder="Pick or type a name"><datalist id="people"></datalist></div><div><label for="td">By when</label><input id="td" maxlength="40" placeholder="e.g. Sat 4 PM"></div></div>
@@ -271,7 +271,7 @@ function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests
 function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
   $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
   $('tsum').textContent=T.length?`${done} of ${T.length} done, ${doing} in progress, ${T.length-done-doing} not started`:'No tasks yet.';
-  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';
+  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';$('todoPc').textContent=T.length?Math.round(done*100/T.length)+'% done':'';
   const by={};T.forEach(t=>{const w=t.who||'Nobody yet';(by[w]=by[w]||{n:0,d:0}).n++;if(t.status==='done')by[w].d++});
   $('tppl').innerHTML=Object.keys(by).sort().map(w=>`<div class="p ${tp===w?'on':''}" data-w="${esc(w)}"><b>${esc(w)}</b><div class="muted">${by[w].d} of ${by[w].n} done</div><div class="bar"><i style="width:${Math.round(by[w].d*100/by[w].n)}%"></i></div></div>`).join('');
   $('tppl').querySelectorAll('.p').forEach(e=>e.onclick=()=>{tp=tp===e.dataset.w?'':e.dataset.w;rTasks()});

@@ -12,7 +12,7 @@ h2{font:800 18px Montserrat,sans-serif;color:var(--pine);margin:14px 2px 6px;dis
 .tt{font:700 17px Montserrat,sans-serif;color:var(--pine)}.flag{display:inline-block;vertical-align:2px;margin-right:8px;padding:1px 9px;border-radius:99px;color:#fff;font:800 11px Montserrat,sans-serif;letter-spacing:.3px;text-decoration:none}.t.done .tt .txt{text-decoration:line-through;text-decoration-color:#1f7a5a88}.meta{font-size:14px;color:var(--mut)}.meta b{color:#1d2b24}
 .nobody{color:#9a5b00;font-weight:600}.notes{margin:8px 0 0;display:grid;gap:6px}.nt{background:#f3efe4;border-radius:12px 12px 12px 4px;padding:6px 10px;font-size:14px}.nt small{color:var(--mut)}
 .acts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:10px}.acts .btn{padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 15px Montserrat,sans-serif;color:var(--pine);cursor:pointer;user-select:none;transition:transform .08s}.btn:active{transform:scale(.96)}.btn.ok{background:var(--pine);border-color:var(--pine);color:#fff}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d2b24}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}.btn[disabled]{opacity:.5}
-.addn{display:none;gap:8px;margin-top:8px}.addn.on{display:flex}input,textarea{font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:#1d2b24}textarea{min-height:220px;font-size:14px}
+.addn{display:none;margin-top:8px}.addn.on{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.btn.pb{border-color:#d66c18;color:#a8520f}.nt.risk{background:#fdebd9}input,textarea{font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;background:#fff;color:#1d2b24}textarea{min-height:220px;font-size:14px}
 .muted{color:var(--mut);font-size:14px}.empty{text-align:center;padding:26px 16px;color:var(--mut)}
 .adm{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}.adm h3{margin:0 0 4px;font:800 17px Montserrat,sans-serif;color:var(--pine)}.lnk{background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;font:13px Inter,sans-serif;cursor:pointer}
 .inst{display:none;align-items:center;gap:10px;background:#fffaf0;border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin:10px 0}.inst.on{display:flex}.inst img{width:36px;height:36px;border-radius:10px}.inst div{flex:1;font-size:14px}.inst b{color:var(--pine)}.inst .x{background:none;border:0;font-size:20px;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px}
@@ -55,24 +55,24 @@ $('who').onclick=e=>{if(e.target===$('who'))$('who').classList.remove('on')};
 const ago=iso=>{if(!iso)return'';const m=Math.round((Date.now()-new Date(iso))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(iso).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
 function card(t){const d=document.createElement('div');d.className='t'+(t.status==='done'?' done':'');
   const notes=(t.notes||[]).slice(-3);
-  const fl=t.status==='done'?['DONE','#1f7a5a']:!t.who?['NOT TAKEN','#b22828']:(t.notes||[]).length?['AT RISK','#d66c18']:['PENDING','#b08a35'];
+  const ln=(t.notes||[]).slice(-1)[0],fl=t.status==='done'?['DONE','#1f7a5a']:!t.who?['NOT TAKEN','#b22828']:ln&&ln.risk?['AT RISK','#d66c18']:ln?['ON TRACK','#2f6f9a']:['PENDING','#b08a35'];
   d.innerHTML=`<div class="tt"><span class="flag" style="background:${fl[1]}">⚑ ${fl[0]}</span><span class="txt">${esc(t.title)}</span></div><div class="meta">${t.who?'<b>'+esc(t.who)+'</b>':'<span class="nobody">Nobody has this yet</span>'}${t.due&&!/^sat(urday)? dec(ember)? 12$/i.test(t.due.trim())?' · by '+esc(t.due):''}${t.status==='done'&&t.done_by?' · done by '+esc(t.done_by)+' '+ago(t.upd):''}</div>${t.note?`<div class="meta">${esc(t.note)}</div>`:''}
-  ${notes.length?`<div class="notes">${(t.notes.length>3?`<small class="muted">${t.notes.length-3} earlier note${t.notes.length>4?'s':''}</small>`:'')+notes.map(n=>`<div class="nt">💬 ${esc(n.text)} <small>· ${esc(first(n.by))}, ${ago(n.at)}</small></div>`).join('')}</div>`:''}
-  <div class="acts">${t.status==='done'?'<button class="btn sm u">Undo</button>':'<button class="btn ok d">✓ Done</button>'}<button class="btn ${t.status==='done'?'sm ':''}c">💬 ${t.status==='done'?'Note':'Something missing?'}</button></div>
-  <div class="addn"><input maxlength="200" placeholder="e.g. Only found 2 packs, need 1 more"><button class="btn gold">Send</button></div>`;
+  ${notes.length?`<div class="notes">${(t.notes.length>3?`<small class="muted">${t.notes.length-3} earlier note${t.notes.length>4?'s':''}</small>`:'')+notes.map(n=>`<div class="nt${n.risk?' risk':''}">${n.risk?'⚠️':'💬'} ${esc(n.text)} <small>· ${esc(first(n.by))}, ${ago(n.at)}</small></div>`).join('')}</div>`:''}
+  <div class="acts">${t.status==='done'?'<button class="btn sm u">Undo</button>':'<button class="btn ok d">✓ Done</button>'}<button class="btn ${t.status==='done'?'sm ':''}c">💬 ${t.status==='done'?'Note':'Add a note'}</button></div>
+  <div class="addn"><input maxlength="200" placeholder="e.g. Piraba Anna is taking care of it"><div class="two"><button class="btn gold sn">💬 Send note</button><button class="btn pb">⚠️ Problem</button></div></div>`;
   const busy=b=>{d.querySelectorAll('button').forEach(x=>x.disabled=b)};
   const tick=a=>needName(async()=>{busy(true);const r=await api(a,{id:t.id,was:t.status});busy(false);if(r.ok){take(r);toast(a==='done'?'Ticked ✓ Thank you, '+first(ME)+'!':'Put back on the list.')}else failMsg(r)});
   const db=d.querySelector('.d'),ub=d.querySelector('.u');if(db)db.onclick=()=>tick('done');if(ub)ub.onclick=()=>tick('undo');
   const box=d.querySelector('.addn'),inp=box.querySelector('input');d.querySelector('.c').onclick=()=>{box.classList.toggle('on');if(box.classList.contains('on'))inp.focus()};
-  const send=()=>{const v=inp.value.trim();if(!v)return inp.focus();needName(async()=>{busy(true);const r=await api('note',{id:t.id,text:v});busy(false);if(r.ok){take(r);toast('Note added. The organisers will see it.')}else failMsg(r)})};
-  box.querySelector('button').onclick=send;inp.onkeydown=e=>{if(e.key==='Enter')send()};
+  const send=risk=>{const v=inp.value.trim();if(!v)return inp.focus();needName(async()=>{busy(true);const r=await api('note',{id:t.id,text:v,risk:risk?1:0});busy(false);if(r.ok){take(r);toast(risk?'Flagged as a problem. The organisers will see it.':'Note added. Marked on track.')}else failMsg(r)})};
+  box.querySelector('.sn').onclick=()=>send(false);box.querySelector('.pb').onclick=()=>send(true);inp.onkeydown=e=>{if(e.key==='Enter')send(false)};
   return d}
 function link(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'todo.html?v=3#s='+GS}
 // The update for the organisers' WhatsApp group: what is still missing and who has it, latest note, then the link.
 let FULL=false;try{FULL=localStorage.getItem('todo_full')==='1'}catch(e){}
 function updateMsg(){const open=T.filter(t=>t.status!=='done'),done=T.filter(t=>t.status==='done');
   let m='*📋 To-do update*\n\n';
-  const risk=open.filter(t=>t.who&&(t.notes||[]).length).length,nt=open.filter(t=>!t.who).length,fl=[risk?'⚑ '+risk+' at risk':'',nt?'⚑ '+nt+' not taken':''].filter(Boolean).join(' · ');
+  const risk=open.filter(t=>t.who&&((t.notes||[]).slice(-1)[0]||{}).risk).length,nt=open.filter(t=>!t.who).length,fl=[risk?'⚑ '+risk+' at risk':'',nt?'⚑ '+nt+' not taken':''].filter(Boolean).join(' · ');
   if(!FULL)return m+(T.length?(open.length?Math.round(done.length*100/T.length)+'% done · '+open.length+' still to do'+(fl?'\n'+fl:''):'All '+T.length+' done ✅')+'\n':'')+'Tap to see what\u2019s missing and tick yours:\n'+link();
   if(!T.length)m+='Nothing on the list yet.\n';
   else if(!open.length)m+='*All '+T.length+' done ✅* Thank you everyone!\n';

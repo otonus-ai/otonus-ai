@@ -35,7 +35,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;font:700 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
 .pri{background:var(--pine);color:#fff}.sec{background:#fff;color:var(--pine);border:2px solid var(--line)}
-.del{background:#fff;color:var(--red);border:1.5px solid var(--line);min-height:34px;padding:0 12px;font-size:13px}.del.y{background:var(--red);color:#fff;border-color:var(--red)}
+.del{background:#fff;color:var(--pine);border:1.5px solid var(--line);min-height:34px;padding:0 12px;font-size:13px}.del.y{background:var(--pine);color:#fff;border-color:var(--pine)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .tools input{flex:1 1 200px;width:auto}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -104,7 +104,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <!-- INVITES: guests, invite links, party reminders (no money here) -->
   <section id="t-invites" class="tab hide">
     <p class="muted" style="margin:0 0 10px">Invite people and send party reminders. Payments are on the Guests tab only.</p>
-    <div class="card"><h3>Invite a guest</h3><p class="muted" style="margin:4px 0 10px">Add their name and mobile, then send their personal link on WhatsApp. They tap Yes or No, and say how many are coming. No form to fill.</p>
+    <div class="card"><h3>Invite a guest</h3><p class="muted" style="margin:4px 0 10px">For inviting only, not for payments: to record a payment, open the person below and tap Add payment, or use the Guests tab. Add their name and mobile, then send their personal link on WhatsApp. They tap Yes or No, and say how many are coming. No form to fill.</p>
       <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
       <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
     </div>
@@ -237,14 +237,22 @@ function rGuests(){const t=gTotals();
     <div style="margin-top:10px"><select class="pa" title="${g.paid?'Set on the payments list':'How many people'}" ${g.paid?'disabled':''} style="width:auto">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
     <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
     ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
-    ${g.tok&&digits(g.phone).length>=10&&g.status!=='cant'?`<a class="wa" target="_blank" rel="noopener" href="${remindWa(g)}">Party reminder</a>`:''}<button class="btn del">Remove</button></div></div>`;
+    ${g.tok&&digits(g.phone).length>=10&&g.status!=='cant'?`<a class="wa" target="_blank" rel="noopener" href="${remindWa(g)}">Party reminder</a>`:''}<button class="btn del">Remove</button></div>${plInfo(g)}</div>`;
     d.querySelector('.row1').onclick=()=>{d.classList.toggle('open');d.classList.contains('open')?gOpen.add(g.tok):gOpen.delete(g.tok)};
     const set=f=>{const was={};if(['paid','amount','party'].some(k=>k in f)){was.paid=!!g.paid;was.amount=+g.amount||0;was.party=g.party||1}return api('guest',{phone:g.phone,tok:g.tok,set:f,was}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f){rGuests();load()}}else if(r.error==='changed'){note('Someone else changed '+g.name+' a moment ago, so your change was not saved. The list is refreshed: check it and try again.');load()}else if(r.error==='reload'){note('This page is out of date. Close the admin and open it again.');load()}else{note('Not saved for '+g.name+': '+(r.error||'no answer')+'.');load()}})};
     d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
     d.querySelector('.nt').onchange=e=>set({note:e.target.value});
     d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,tok:g.tok,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
+    const pb=d.querySelector('.plAddG');if(pb)d.querySelector('.plPpl').onchange=()=>{pb.classList.remove('y');pb.textContent='Add payment'};if(pb)pb.onclick=async()=>{const k=+d.querySelector('.plPpl').value;if(!pb.classList.contains('y')){pb.classList.add('y');pb.textContent='Tap again: add $'+(70*k)+' for '+k;setTimeout(()=>{pb.classList.remove('y');pb.textContent='Add payment'},5000);return}pb.disabled=true;const x=await api('paylist_add',{name:g.name,people:k,rev:S.pl_rev,cid:pb.dataset.cid});pb.disabled=false;if(x.ok){note2(x.dup?'Already added.':'Added to the payments list: '+g.name+' \u00b7 '+k+(k>1?' people':' person')+' \u00b7 $'+(70*k)+'.');load()}else{note(x.error||'Not added.');load()}};
     twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone,tok:g.tok}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests();load()}}));
     L.append(d)})}
+const nk=n=>(n||'').toLowerCase().replace(/\s+/g,' ').trim();
+function note2(t){note(t);const n=$('note');if(n)n.style.background='#0f4c3a'}
+// Invites row: is this person on the payments list? If not, an Add payment button (same guarded add as the Guests tab).
+function plInfo(g){const R=plRows();if(!R.length)return '';const on=R.find(r=>nk(r.name)===nk(g.name));
+  if(on)return `<div style="margin-top:10px;padding:8px 10px;background:#e3f1e8;border-radius:10px;font-size:14px">\u2713 On the payments list \u00b7 ${on.people} ${on.people>1?'people':'person'}</div>`;
+  const f=nk(g.name).split(' ')[0],sim=R.filter(r=>{const a=nk(r.name).split(' ')[0];return f.length>2&&a.length>2&&(a===f||(Math.min(a.length,f.length)>=4&&(a.startsWith(f)||f.startsWith(a))))});
+  return `<div style="margin-top:10px;padding:8px 10px;background:#fff7e0;border-radius:10px;font-size:14px">Not on the payments list.${sim.length?' Similar name there: <b>'+sim.map(r=>esc(r.name)).join(', ')+'</b>. If that is the same person, don\u2019t add again.':''}<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><select class="plPpl" style="width:auto">${[1,2,3,4].map(k=>`<option value="${k}" ${Math.min(g.party||1,4)===k?'selected':''}>${k} ${k>1?'people':'person'} \u00b7 $${70*k}</option>`).join('')}</select><button class="btn sec plAddG" type="button" style="min-width:150px" data-cid="${Math.random().toString(36).slice(2,12)}">Add payment</button></div></div>`}
 function rRemoved(){const R=S.removed||[];$('rmvd').hidden=true;$('rmvdL').innerHTML=R.map((g,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><div style="flex:1"><b>${esc(g.name)}</b><div class="muted">${g.paid?'Paid · ':''}${g.party} ${g.party>1?'people':'person'} · removed ${esc((g.at||'').slice(11,16))}</div></div><button class="btn sec" data-i="${i}">Put back</button></div>`).join('');
   $('rmvdX').hidden=!(R.length&&S.me&&S.me.role==='owner');const pd=R.filter(g=>g.paid);const xl=pd.length?`Clear this list (${pd.length} of these paid, kept in the records)`:'Clear this list';$('rmvdX').textContent=xl;twoTap($('rmvdX'),xl,()=>api('removed_clear',{toks:R.map(g=>g.tok)}).then(r=>{if(r.ok)load();else note('Not deleted ('+(r.error||'no answer')+').')}));
   $('rmvdL').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const g=R[+b.dataset.i];const r=await api('guest_restore',{tok:g.tok});if(r.ok)load();else note('Couldn\u2019t put back ('+(r.error||'no answer')+').')})}

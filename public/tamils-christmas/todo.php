@@ -77,7 +77,7 @@ if ($a === 'done' || $a === 'undo' || $a === 'cancel') {
 
 // Set or change a task's due date and time. Refused if it changed since the phone loaded it.
 if ($a === 'due') {
-  if ($by === '') fail('name');
+  if (!$admin) fail('admin', 403); // only organisers with the admin link set dates and times
   $id = (string)($in['id'] ?? ''); $was = (string)($in['was'] ?? ''); $new = due_in($in);
   if ($new === '' && (string)($in['due_at'] ?? '') !== '') fail('input');
   $res = with_db(function (&$db) use ($id, $was, $new, $by) {
@@ -127,7 +127,7 @@ if ($a === 'note') {
 if ($a === 'add') {
   $title = str_in($in, 'title', 120);
   if ($title === '') fail('input');
-  $row = ['id' => bin2hex(random_bytes(6)), 'title' => $title, 'who' => str_in($in, 'who', 60), 'due' => '', 'due_at' => due_in($in), 'note' => '',
+  $row = ['id' => bin2hex(random_bytes(6)), 'title' => $title, 'who' => str_in($in, 'who', 60), 'due' => '', 'due_at' => $admin ? due_in($in) : '', 'note' => '',
     'status' => 'todo', 'by' => $by, 'at' => date('c'), 'upd' => date('c'), 'upd_by' => $by, 'from_group' => !$admin];
   tlog($row, $by, 'added');
   $res = with_db(function (&$db) use ($row) {

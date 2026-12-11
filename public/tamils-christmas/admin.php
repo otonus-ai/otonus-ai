@@ -142,6 +142,19 @@ if ($a === 'guest' && $post) {
   out(['ok' => $ok]);
 }
 
+if ($a === 'removed_clear' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $toks = array_flip(array_filter(is_array($in['toks'] ?? null) ? $in['toks'] : [], 'is_string'));
+  $gone = with_db(function (&$db) use ($toks) {
+    $names = []; $keep = [];
+    foreach ($db['removed'] ?? [] as $g) { if (isset($toks[$g['tok'] ?? ''])) $names[] = $g['name']; else $keep[] = $g; }
+    $db['removed'] = $keep; $n = count($db['undone'] ?? []); unset($db['undone']);
+    return ['names' => $names, 'fakes' => $n];
+  });
+  wlog($me['name'] . ' deleted for good from Recently removed: ' . (implode('; ', $gone['names']) ?: 'none') . '; ' . $gone['fakes'] . ' fake lines from 11 Dec cleared');
+  out(['ok' => true, 'deleted' => count($gone['names'])]);
+}
+
 if ($a === 'guest_restore' && $post) {
   $tk = (string)($in['tok'] ?? '');
   $ok = with_db(function (&$db) use ($tk) {

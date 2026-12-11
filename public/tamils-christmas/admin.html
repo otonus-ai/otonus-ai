@@ -110,6 +110,10 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
     </div>
     <div class="card"><h3>Party reminders</h3><p class="muted" style="margin:4px 0 10px">Pick who gets a reminder. WhatsApp opens for each person in turn with the message ready; you tap Send, then come back for the next. Each message has their own link to tap Yes.</p>
       <button class="btn sec" id="rmOpen">Choose who</button><div id="rmBox" hidden></div></div>
+    <div class="card"><h3>Last-minute reminder for the group</h3><p class="muted" style="margin:4px 0 10px">One message for the whole WhatsApp group, to nudge everyone who hasn't registered yet. Change the words if you like, then send it. The link shows the party poster in WhatsApp.</p>
+      <textarea id="lmT" rows="9" style="width:100%;font:14px/1.45 Inter,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:8px;box-sizing:border-box"></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="lmPic" type="button" style="display:none">Send with the poster</button><a class="btn pri" id="lmWa" target="_blank" rel="noopener">Send in WhatsApp</a><button class="btn sec" id="lmCp" type="button">Copy it</button></div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0"><button id="lmRs" type="button" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Go back to the suggested words</button></p><p class="msg" id="lmM"></p></div>
     <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button></div></div>
     <div class="card" id="glist"></div>
     <div class="card" id="rmvd" hidden><h3>Recently removed</h3><p class="muted" style="margin:4px 0 8px">Removed someone by mistake? Tap Put back.</p><div id="rmvdL"></div><button class="btn del" id="rmvdX" type="button" style="margin-top:10px" hidden>Clear this list</button></div>
@@ -329,6 +333,20 @@ async function rRoom(){const d=await fetch('room.php?a=feed&_='+Date.now(),{cach
     twoTap(e.querySelector('.del'),'Delete',async()=>{const r=await api('room_del',{id:it.id});
       if(r.ok||r.error==='gone'){e.remove();setTimeout(async()=>{const f=await fetch('room.php?a=feed&_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(f&&(f.items||[]).some(x=>x.id===it.id)){note('The server still has that post. Open Settings, tap Run server check, and send SURESH a screenshot.');rRoom()}},1500)}
       else note('Couldn\u2019t delete that post ('+(r.error||'no answer')+'). Send SURESH a screenshot of this.')});L.append(e)})}
+
+/* last-minute group reminder: editable text, saved on this phone only */
+(()=>{const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'?v=2';
+  const def='*\ud83c\udf84 Tamils in Railway Christmas Celebration 2026*\nIt\u2019s not too late to join us! We would love to see all our colleagues and family there.\nIf you haven\u2019t registered yet, please do it now. It only takes a few seconds.\n\n\ud83d\udc49 *REGISTER HERE*\n'+link;
+  const K='hx26_lastmin',T=$('lmT');let v=null;try{v=localStorage.getItem(K)}catch(e){}
+  T.value=v||def;
+  const upd=()=>{$('lmWa').href='https://wa.me/?text='+encodeURIComponent(T.value);try{T.value===def?localStorage.removeItem(K):localStorage.setItem(K,T.value)}catch(e){}};upd();
+  T.oninput=()=>{upd();$('lmM').textContent=T.value.includes('tamils-christmas')?'':'The register link is missing from the message.'};
+  $('lmRs').onclick=()=>{T.value=def;upd();$('lmM').textContent=''};
+  $('lmCp').onclick=()=>navigator.clipboard.writeText(T.value).then(()=>{$('lmCp').textContent='Copied'},()=>{T.select()});
+  let file=null;
+  if(navigator.canShare)fetch('img/top-poster.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const f=new File([b],'christmas-poster.jpg',{type:'image/jpeg'});if(navigator.canShare({files:[f]})){file=f;$('lmPic').style.display=''}}).catch(()=>{});
+  $('lmPic').onclick=()=>{if(!file)return;navigator.share({files:[file],text:T.value}).catch(()=>{})};
+})();
 
 /* party reminders: pick guests, then open WhatsApp for each in turn */
 let rmQ=[],rmI=0;

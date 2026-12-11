@@ -1,9 +1,9 @@
 {
  "originals": "tamils-in-railway/2024/",
  "passwordSecret": "GALLERY_PW_2024",
- "title": "Tamils in Railway Christmas 2024",
- "eyebrow": "Christmas party · Tamils in Railway",
- "lockTitle": "Tamils in Railway · Christmas 2024",
+ "title": "Tamils in Railway Holidays 2024",
+ "eyebrow": "Holiday party · Tamils in Railway",
+ "lockTitle": "Tamils in Railway · Holidays 2024",
  "theme": {
   "snow": false,
   "garland": "theme-garland",
@@ -28,9 +28,9 @@
  "closing": "Different tracks. One journey.",
  "org": "tamils-christmas",
  "share": {
-  "image": "../../../public/tamils-christmas/og.jpg",
+  "image": "share-holidays.jpg",
   "url": "https://otonus.ai/gallery/tamils-in-railway-2024/",
-  "title": "Tamils in Railway · Christmas 2024 photos",
+  "title": "Tamils in Railway · Holidays 2024 photos",
   "text": "Our private photo album."
  },
  "labels": {
@@ -70,6 +70,12 @@
    "party decorations in an empty hall",
    "a decorated stage backdrop with no people",
    "a christmas tree and decorations"
+  ]
+ },
+ "leaveOut": {
+  "repeats": true,
+  "labels": [
+   "Decorations"
   ]
  }
 }

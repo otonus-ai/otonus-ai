@@ -81,7 +81,8 @@ jobs:
             GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py prepare "$dir" "$src" "$work"
             out="public/gallery/$slug"
             GALLERY_PASSWORD="$pw" python3 gallery/tools/build_locked.py --src "$src" --album "$work/album.json" --key "$work/album.key" \
-              --out "$out" --files "$FILES_URL/gallery/$slug/"
+              --out "$out" --files "$FILES_URL/gallery/$slug/" --left-out "$work/left-out.json"
+            python3 gallery/tools/r2_album.py backup "$dir" "$src" "$work/left-out.json"
             rclone copy "$out/e" "r2:otonus-gallery/gallery/$slug/e" --header-upload "Cache-Control: public, max-age=604800" --transfers 16 --checksum
             # keep only the small page files in git; the photos are served from R2
             find "$out/e" -name '*.bin' ! -name album.bin -delete

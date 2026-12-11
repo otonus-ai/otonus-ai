@@ -1,8 +1,8 @@
 {
  "passwordSecret": "GALLERY_PW_2024",
- "title": "Tamils in Railway · Our Christmas memories",
- "eyebrow": "Christmas parties · Tamils in Railway",
- "lockTitle": "Tamils in Railway · Christmas memories",
+ "title": "Tamils in Railway · Our holiday memories",
+ "eyebrow": "Holiday parties · Tamils in Railway",
+ "lockTitle": "Tamils in Railway · Holiday memories",
  "theme": {
   "snow": false,
   "garland": "theme-garland",
@@ -27,9 +27,9 @@
  "closing": "Different tracks. One journey.",
  "org": "tamils-christmas",
  "share": {
-  "image": "../../../public/tamils-christmas/og.jpg",
+  "image": "share-holidays.jpg",
   "url": "https://otonus.ai/gallery/tamils-in-railway-memories/",
-  "title": "Tamils in Railway · Christmas memories",
+  "title": "Tamils in Railway · Holiday memories",
   "text": "Our private photo album."
  },
  "labels": {
@@ -72,8 +72,14 @@
   ]
  },
  "years": "tamils-in-railway/",
- "sectionTitle": "Christmas {year}",
+ "sectionTitle": "Holidays {year}",
  "musicFrom": "tamils-in-railway/music/",
  "live": "../../tamils-christmas/room.php",
- "liveUntil": "2026-12-13T06:00:00-05:00"
+ "liveUntil": "2026-12-13T06:00:00-05:00",
+ "leaveOut": {
+  "repeats": true,
+  "labels": [
+   "Decorations"
+  ]
+ }
 }

@@ -40,6 +40,14 @@ if (($_GET['a'] ?? '') === 'paylist_key' && ($_SERVER['REQUEST_METHOD'] ?? '') =
   out(['ok' => true, 'already' => $res['done'], 'n' => PAYLIST_N, 'people' => PAYLIST_PEOPLE, 'money' => PAYLIST_MONEY]);
 }
 
+if (($_GET['a'] ?? '') === 'public_list' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+  $in = json_decode(file_get_contents('php://input'), true); $t = strtolower(preg_replace('/[^a-f0-9]/i', '', (string)($in['s'] ?? '')));
+  $db = with_db(function (&$db) { return $db; });
+  if (strlen($t) !== 24 || empty($db['share_tok']) || !hash_equals($db['share_tok'], $t)) fail('This link does not work.', 403);
+  $rows = array_map(function ($r) { return ['name' => $r['name'], 'people' => (int)$r['people'], 'amount' => (float)$r['amount']]; }, $db['paylist']['rows'] ?? []);
+  out(['ok' => true, 'rows' => $rows]);
+}
+
 // Who is signing in?
 function who() {
   $in = json_decode(file_get_contents('php://input'), true);
@@ -82,7 +90,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'paylist' => $db['paylist'] ?? null, 'paylist_names' => $db['paylist_names'] ?? (object)[], 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'pl_rev' => pl_rev($db), 'paylist_removed' => array_slice($db['paylist_removed'] ?? [], -10), 'paylist' => $db['paylist'] ?? null, 'paylist_names' => $db['paylist_names'] ?? (object)[], 'final_list_done' => !empty($db['final_list_done']), 'final_list_result' => !empty($db['final_list_result']['open']) ? $db['final_list_result'] : null, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, array_values(array_filter($db['removed'] ?? [], function ($g) { return !bad_paid($g); }))), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -385,6 +393,45 @@ if ($a === 'bill') {
 }
 
 // The people under one payment: a couple paying $140 can name who comes with the payer. Names only; money is untouched.
+// Remove one payment line (owner). Never deleted: it moves to paylist_removed and can be put back. Refused if the
+// list changed since the page loaded (stale page rule). Totals before and after are logged.
+function pl_rev($db) { return substr(hash('sha256', json_encode($db['paylist']['rows'] ?? [])), 0, 16); }
+function pl_sum($R) { return count($R) . ' payments, ' . array_sum(array_column($R, 'people')) . ' people, $' . array_sum(array_column($R, 'amount')); }
+if ($a === 'paylist_remove' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $key = (string)($in['key'] ?? ''); $rev = (string)($in['rev'] ?? '');
+  $res = with_db(function (&$db) use ($key, $rev, $me) {
+    if ($rev !== pl_rev($db)) return 'changed';
+    foreach ($db['paylist']['rows'] ?? [] as $i => $r) if ($r['name'] . '|' . $r['amount'] === $key) {
+      $before = pl_sum($db['paylist']['rows']); array_splice($db['paylist']['rows'], $i, 1);
+      $db['paylist_removed'][] = $r + ['removed_at' => date('c'), 'removed_by' => $me['name']];
+      wlog($me['name'] . ' payment removed (kept hidden, can be put back): ' . $r['name'] . ' $' . $r['amount'] . ' (' . $r['people'] . '); before ' . $before . '; now ' . pl_sum($db['paylist']['rows']));
+      return true; }
+    return false;
+  });
+  if ($res === 'changed') fail('The list changed since this page opened. It has been refreshed; try again.', 409);
+  out(['ok' => (bool)$res]);
+}
+if ($a === 'paylist_restore' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $at = (string)($in['at'] ?? ''); $key = (string)($in['key'] ?? '');
+  $ok = with_db(function (&$db) use ($at, $key, $me) {
+    foreach ($db['paylist_removed'] ?? [] as $i => $r) if (($r['removed_at'] ?? '') === $at && $r['name'] . '|' . $r['amount'] === $key) {
+      array_splice($db['paylist_removed'], $i, 1); $before = pl_sum($db['paylist']['rows']);
+      $db['paylist']['rows'][] = ['name' => $r['name'], 'amount' => $r['amount'], 'people' => $r['people']];
+      wlog($me['name'] . ' payment put back: ' . $r['name'] . ' $' . $r['amount'] . ' (' . $r['people'] . '); before ' . $before . '; now ' . pl_sum($db['paylist']['rows']));
+      return true; }
+    return false;
+  });
+  out(['ok' => $ok]);
+}
+// A read-only link for the group (names, people, amounts, totals). The code is random and only the owner can make it.
+if ($a === 'share_link' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $t = with_db(function (&$db) { if (empty($db['share_tok'])) { $db['share_tok'] = bin2hex(random_bytes(12)); wlog('group share link made'); } return $db['share_tok']; });
+  out(['ok' => true, 'tok' => $t]);
+}
+
 if ($a === 'paylist_names' && $post) {
   $key = str_in($in, 'key', 140); $names = array_values(array_filter(array_map(function ($x) { return trim(mb_substr(preg_replace('/\s+/', ' ', (string)$x), 0, 60)); }, is_array($in['names'] ?? null) ? $in['names'] : [])));
   $ok = with_db(function (&$db) use ($key, $names) {

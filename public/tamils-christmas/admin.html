@@ -77,7 +77,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 <body>
 <header><div class="row"><b>Party admin</b><span id="who"></span></div></header>
 <nav id="tabs" class="hide"><div class="row">
-  <button data-t="guests" class="on">Guests</button><button data-t="tasks">Tasks</button><button data-t="door">Door</button><button data-t="budget">Budget</button><button data-t="room">Party room</button><button data-t="settings">Settings</button><button data-t="admins" id="tabAdmins" class="hide">Admins</button>
+  <button data-t="guests" class="on">Guests</button><button data-t="invites">Invites</button><button data-t="tasks">Tasks</button><button data-t="door">Door</button><button data-t="budget">Budget</button><button data-t="room">Party room</button><button data-t="settings">Settings</button><button data-t="admins" id="tabAdmins" class="hide">Admins</button>
 </div></nav>
 <main>
   <section id="locked" class="card hide"><h2>Admin link needed</h2><p class="muted" style="margin-top:8px">Open this page with your private admin link. Ask SURESH for one.</p></section>
@@ -85,24 +85,32 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <!-- GUESTS -->
   <section id="t-guests" class="tab hide">
     <div class="stats" id="pstats"></div>
-    <div style="margin:0 0 10px"><button class="btn sec" id="plShare" type="button">Copy the list for WhatsApp</button><span class="muted" id="plShM"></span></div>
-    <div class="card" id="plL"></div>
+    <div class="card" id="psum" style="padding:12px 16px"></div>
+    <div style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sec" id="plShare" type="button">Copy the list for WhatsApp</button><button class="btn sec" id="plLink" type="button" hidden>Link for the group</button><span class="muted" id="plShM"></span></div>
+    <div id="plLinkW"></div>
+    <div class="card" id="plL" style="padding:0;overflow:hidden;border:1px solid #d9d4c7"></div>
+    <div class="card" id="plRm" hidden><h3>Recently removed payments</h3><div id="plRmL"></div></div>
     <div id="oldG" style="display:none">
     <div class="card" id="flW" hidden style="border:2px solid #0f4c3a"><h3>Start fresh from your final list</h3><p class="muted" style="margin:4px 0 10px">Paste your WhatsApp message with the 50 payments and tap Check. You'll see who each line goes to; then tap Load. Payments then come only from that list: 50 payments, 76 people, $5,320. Guests, mobiles, replies and links stay. A name on the list that isn't in the admin exactly is added. Only that exact list is accepted, the old payments are kept hidden, and this box goes away after it works.</p><textarea id="flT" rows="5" style="width:100%;font:14px/1.4 Inter,system-ui,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:10px;box-sizing:border-box"></textarea><button class="btn sec" id="flC" type="button" style="margin-top:8px">Check</button> <button class="btn pri" id="flB" type="button" style="margin-top:8px" hidden>Load my final list</button><div id="flR"></div></div>
-    <div id="flDone"></div>
+    <div id="flDone"></div><div id="samePW"></div>
     <div class="stats" id="gstats"></div>
     <div style="margin:0 0 10px"><button class="btn sec" id="shareB" type="button">Show the paid list to share</button><p class="muted" style="font-size:13px;margin:6px 0 0">Tip: one line per payer, first and last name, amount at the end. $70 is that one person; $140 is that person paying for 2 (they bring their partner), still under one name.</p><div id="shareW" hidden><pre id="shareP" style="white-space:pre-wrap;background:#f7f7f2;border-radius:10px;padding:10px;font:14px/1.5 system-ui,sans-serif;margin:8px 0"></pre><button class="btn" id="shareC" type="button">Copy it</button> <a class="btn sec" id="shareWa" target="_blank" rel="noopener">Send in WhatsApp</a><span class="muted" id="shareM"></span></div></div>
+    </div>
+  </section>
+
+  <!-- INVITES: guests, invite links, party reminders (no money here) -->
+  <section id="t-invites" class="tab hide">
+    <p class="muted" style="margin:0 0 10px">Invite people and send party reminders. Payments are on the Guests tab only.</p>
     <div class="card"><h3>Invite a guest</h3><p class="muted" style="margin:4px 0 10px">Add their name and mobile, then send their personal link on WhatsApp. They tap Yes or No, and say how many are coming. No form to fill.</p>
       <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
       <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
     </div>
     <div class="card"><h3>Party reminders</h3><p class="muted" style="margin:4px 0 10px">Pick who gets a reminder. WhatsApp opens for each person in turn with the message ready; you tap Send, then come back for the next. Each message has their own link to tap Yes.</p>
       <button class="btn sec" id="rmOpen">Choose who</button><div id="rmBox" hidden></div></div>
-    <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
-    <div id="samePW"></div><div class="card" id="glist"></div>
+    <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button></div></div>
+    <div class="card" id="glist"></div>
     <div class="card" id="rmvd" hidden><h3>Recently removed</h3><p class="muted" style="margin:4px 0 8px">Removed someone by mistake? Tap Put back.</p><div id="rmvdL"></div><button class="btn del" id="rmvdX" type="button" style="margin-top:10px" hidden>Clear this list</button></div>
     <a class="btn sec" id="csvG">Download guest list (Excel)</a>
-    </div>
   </section>
 
   <!-- TASKS -->
@@ -190,7 +198,7 @@ async function load(){const d=await api('state');if(!d.ok){$('locked').classList
   $('fee').value=d.settings.fee||0;$('per').value=d.settings.fee_per;$('ann').value=d.settings.announce||'';
   render()}
 function render(){if(!S)return;document.querySelectorAll('.tab').forEach(t=>t.classList.add('hide'));$('t-'+tab).classList.remove('hide');
-  ({guests:rGuests,tasks:rTasks,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
+  ({guests:rPay,invites:rGuests,tasks:rTasks,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;render()});
 
 /* guests */
@@ -201,14 +209,19 @@ function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURICo
 const gOpen=new Set();
 function plRows(){return (S.paylist&&S.paylist.rows)||[]}
 function rPay(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R.reduce((a,r)=>a+(+r.amount),0),c1=R.filter(r=>r.people===1).length,c2=R.filter(r=>r.people===2).length,cx=n-c1-c2;
+  $('psum').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px"><span><b>${c2}</b> couples (${c2*2} people)</span><span><b>${c1}</b> singles</span>${cx?`<span><b>${cx}</b> bigger groups</span>`:''}<span><b>${pp}</b> people · <b>${$$(m)}</b></span></div>`;
+  const own=S.me&&S.me.role==='owner';$('plLink').hidden=!own;const RM=(S.paylist_removed||[]).slice().reverse();$('plRm').hidden=!(own&&RM.length);
+  $('plRmL').innerHTML=RM.map((r,i)=>`<div class="row2" style="padding:6px 0"><span>${esc(r.name)} · ${r.people} ${r.people>1?'people':'person'} · $${(+r.amount).toLocaleString()}</span><button class="btn sec" data-i="${i}" type="button">Put back</button></div>`).join('');
+  $('plRmL').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const r=RM[+b.dataset.i];const x=await api('paylist_restore',{at:r.removed_at,key:r.name+'|'+r.amount});if(x.ok)load();else note('Not put back ('+(x.error||'no answer')+').')});
   $('pstats').innerHTML=`<div class="stat"><b>${n}</b><span>payments</span></div><div class="stat"><b>${pp}</b><span>people</span></div><div class="stat"><b>${$$(m)}</b><span>collected</span></div><div class="stat"><b>${c1} · ${c2}</b><span>singles · couples${cx?' · '+cx+' bigger':''}</span></div>`;
   const L=$('plL');L.innerHTML=n?'':'<p class="muted">The payments list isn\u2019t in yet.</p>';
-  R.forEach(r=>{const key=r.name+'|'+r.amount,nm=((S.paylist_names||{})[key]||[]);const d=document.createElement('div');d.className='g';d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(r.name)}${nm.length?`<div class="muted" style="font:400 13px Inter,sans-serif">with ${nm.map(esc).join(', ')}</div>`:''}</div><span class="sumr">${r.people} ${r.people>1?'people':'person'} · $${(+r.amount).toLocaleString()}</span></div><div class="det"><div class="muted" style="margin:6px 0">Paid $${(+r.amount).toLocaleString()} for ${r.people} ${r.people>1?'people':'person'}.</div></div>`;
+  R.forEach(r=>{const key=r.name+'|'+r.amount,nm=((S.paylist_names||{})[key]||[]);const d=document.createElement('div');d.className='g';d.style.cssText='padding:12px 16px;border-bottom:1px solid #e6e0d2';d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(r.name)}${nm.length?`<div class="muted" style="font:400 13px Inter,sans-serif">with ${nm.map(esc).join(', ')}</div>`:''}</div><span class="sumr">${r.people} ${r.people>1?'people':'person'} · $${(+r.amount).toLocaleString()}</span></div><div class="det"><div class="muted" style="margin:6px 0">Paid $${(+r.amount).toLocaleString()} for ${r.people} ${r.people>1?'people':'person'}.</div>${S.me&&S.me.role==='owner'?'<button class="btn del" type="button">Remove this payment</button>':''}</div>`;
+  const rb=d.querySelector('.det .del');if(rb)twoTap(rb,'Remove this payment',async()=>{const x=await api('paylist_remove',{key,rev:S.pl_rev});if(x.ok)load();else{note(x.error||'Not removed.');load()}});
   if(gOpenP.has(key))d.classList.add('open');d.querySelector('.row1').onclick=()=>{d.classList.toggle('open');d.classList.contains('open')?gOpenP.add(key):gOpenP.delete(key)};
   L.append(d)})}
 const gOpenP=new Set();
 function plText(){const R=plRows(),n=R.length,pp=R.reduce((a,r)=>a+r.people,0),m=R.reduce((a,r)=>a+(+r.amount),0);return ['*Tamils in Railway Christmas Celebration 2026*','*Paid list*',''].concat(R.map((r,i)=>{const nm=((S.paylist_names||{})[r.name+'|'+r.amount]||[]);return (i+1)+'. '+nice(r.name)+(nm.length?' (with '+nm.join(', ')+')':'')+' · '+r.people+(r.people>1?' people':' person')+' · $'+(+r.amount).toLocaleString()}),['','*Total: '+n+' payments · '+pp+' people · $'+m.toLocaleString()+'*']).join('\n')}
-function rGuests(){rPay();const t=gTotals();
+function rGuests(){const t=gTotals();
   {const fn=n=>(n||'').trim().split(/\s+/)[0].toLowerCase();const ln=n=>((n||'').trim().split(/\s+/)[1]||'').toLowerCase();const P=S.guests.filter(g=>g.paid);const D=S.guests.filter(g=>!g.paid&&g.status==='coming').map(g=>[g,P.filter(x=>{const a=fn(x.name),b=fn(g.name);if(!(a.length>2&&b.length>2&&(a===b||(Math.min(a.length,b.length)>=4&&(a.startsWith(b)||b.startsWith(a))))))return false;const la=ln(x.name),lb=ln(g.name);return !la||!lb||la.startsWith(lb)||lb.startsWith(la)})]).filter(x=>x[1].length);
   $('samePW').innerHTML=D.length?`<div style="background:#fff7e0;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px"><b>Same person? (${D.length})</b> These say coming but are not paid, and look like a paid guest's name (same first name, or a short form, and no different last name). Please check: if it is the same person, remove the unpaid one so the head count is right. If they are different people, leave both.<br>`+D.map(([g,m])=>`${esc(g.name)} (${g.party||1}) \u2194 paid: ${m.map(x=>esc(x.name)+' ('+(x.party||1)+')').join(', ')}`).join('<br>')+`</div>`:''}
   $('gstats').innerHTML=`<div class="stat"><b>${t.people}</b><span>people coming (${t.coming} ${t.coming===1?'reply':'replies'})</span></div><div class="stat"><b>${t.inv}</b><span>invited, no answer yet</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div><div class="stat"><b>${t.paidPeople}</b><span>${t.mix}</span></div>`;
@@ -217,16 +230,13 @@ function rGuests(){rPay();const t=gTotals();
   rRemoved();const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
   list.forEach(g=>{const d=document.createElement('div');d.className='g';const due=owed(g);
     if(gOpen.has(g.tok))d.classList.add('open');
-    d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(g.name)}</div><span class="sumr ${g.paid?'':'np'}">${g.party||1} ${(g.party||1)>1?'people':'person'} · ${g.paid?'$'+(+g.amount||0):'not paid'}</span></div><div class="det"><div class="top"><div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:g.answered?'<span class="tag com">Coming \u2713 confirmed</span>':'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
-    <div class="paidrow"><label class="tick"><input type="checkbox" class="pd" ${g.paid?'checked':''}> Paid</label><input class="am" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${due?'Amount ('+due+')':'Amount'}" value="${g.amount||''}"><select class="me"><option value="">How?</option><option ${g.method==='e-transfer'?'selected':''} value="e-transfer">e-Transfer</option><option ${g.method==='cash'?'selected':''} value="cash">Cash</option><option ${g.method==='other'?'selected':''} value="other">Other</option></select><select class="pa" title="${g.paid?'Set by the amount':'People'}" ${g.paid?'disabled':''}>${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
+    d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(g.name)}</div><span class="sumr">${g.party||1} ${(g.party||1)>1?'people':'person'} · ${{coming:'coming',invited:'no answer',cant:'can\u2019t come'}[g.status]||''}</span></div><div class="det"><div class="top"><div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:g.answered?'<span class="tag com">Coming \u2713 confirmed</span>':'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}</div></div>
+    <div style="margin-top:10px"><select class="pa" title="${g.paid?'Set on the payments list':'How many people'}" ${g.paid?'disabled':''} style="width:auto">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
     <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
     ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
     ${g.tok&&digits(g.phone).length>=10&&g.status!=='cant'?`<a class="wa" target="_blank" rel="noopener" href="${remindWa(g)}">Party reminder</a>`:''}<button class="btn del">Remove</button></div></div>`;
     d.querySelector('.row1').onclick=()=>{d.classList.toggle('open');d.classList.contains('open')?gOpen.add(g.tok):gOpen.delete(g.tok)};
     const set=f=>{const was={};if(['paid','amount','party'].some(k=>k in f)){was.paid=!!g.paid;was.amount=+g.amount||0;was.party=g.party||1}return api('guest',{phone:g.phone,tok:g.tok,set:f,was}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f){rGuests();load()}}else if(r.error==='changed'){note('Someone else changed '+g.name+' a moment ago, so your change was not saved. The list is refreshed: check it and try again.');load()}else if(r.error==='reload'){note('This page is out of date. Close the admin and open it again.');load()}else{note('Not saved for '+g.name+': '+(r.error||'no answer')+'.');load()}})};
-    d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
-    d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
-    d.querySelector('.me').onchange=e=>set({method:e.target.value});
     d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
     d.querySelector('.nt').onchange=e=>set({note:e.target.value});
     d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,tok:g.tok,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
@@ -341,6 +351,8 @@ function flDraw(){const P=flPlan,c={exact:0,likely:0,new:0};P.forEach(p=>c[p.kin
   const rows=P.map((p,i)=>p.kind==='exact'?'':`<div style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(p.name)}</b> $${p.amount}<br><select id="flS${i}" style="width:100%;margin-top:4px">${p.cands.map(x=>`<option value="${x.tok}" ${x.tok===p.tok?'selected':''}>Same person as: ${esc(x.name)}${x.paid?' (now paid $'+x.amount+')':''}</option>`).join('')}<option value="new" ${p.tok==='new'?'selected':''}>Add as a new guest</option></select></div>`).join('');
   $('flR').innerHTML=`<div style="background:#eef5ef;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px;line-height:1.5"><b>Your list: 50 payments, 76 people, $5,320.</b><br>${c.exact} names are already in the admin exactly. ${c.likely} look like a guest under a shorter or different spelling (picked for you below; change any that are wrong). ${c.new} have no match and will be added.</div>${rows}<p class="muted" style="margin:8px 0">Then tap Load. Every other guest keeps their mobile and link but has no payment.</p>`;$('flB').hidden=false}
 twoTap($('flB'),'Load my final list',async()=>{const pick=flPlan.map((p,i)=>{const s=document.getElementById('flS'+i);return s?s.value:p.tok});const tk=pick.filter(x=>x!=='new');if(new Set(tk).size!==tk.length){note('One guest is picked for two lines. Change one of them.');return}$('flR').insertAdjacentHTML('beforeend','<p class="muted">Loading…</p>');const r=await api('final_list',{text:$('flT').value,pick});$('flR').innerHTML=r.ok?`<div style="background:#eef5ef;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px"><b>Done: 50 payments, 76 people, $5,320.</b> ${r.matched} matched to guests already in the admin. All are marked e-Transfer.</div>`:`<p class="msg err">${esc(r.error||'No answer. Nothing was changed.')}</p>`;if(r.ok)load()});
+$('plLink').onclick=async()=>{const x=await api('share_link',{});if(!x.ok){note('No link ('+(x.error||'no answer')+').');return}const link=location.origin+location.pathname.replace(/admin\.html$/,'')+'list.html#s='+x.tok;const msg='*\ud83c\udf84 Tamils in Railway Christmas Celebration 2026*\nWho\u2019s coming:\n'+link;
+  $('plLinkW').innerHTML=`<div class="card"><p class="muted" style="margin:0 0 6px">Share this in the group. It shows names, people and amounts, nothing else, and nobody can change anything there.</p><textarea readonly rows="3" style="width:100%;font:14px/1.4 Inter,sans-serif;border:1px solid #d9d4c7;border-radius:10px;padding:8px;box-sizing:border-box">${esc(msg)}</textarea><div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Send in WhatsApp</a><a class="btn sec" target="_blank" rel="noopener" href="${esc(link)}">Open it</a></div></div>`};
 $('plShare').onclick=async()=>{const t=plText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}$('plShM').textContent=ok?' Copied. Paste it into the group.':' Couldn’t copy.'};
 /* budget: pick a usual item from the drop-down, or "Something else" to type your own */
 $('bsel').onchange=()=>{const v=$('bsel').value;$('bi').hidden=v!=='other';$('bi').value=v==='other'?'':v;if(v==='other')$('bi').focus();else if(v)$('ba').focus()};
@@ -366,7 +378,7 @@ $('addA').onclick=async()=>{const n=$('adn').value.trim();if(!n)return;const r=a
   $('adn').value='';$('ade').value='';const d=await api('state');S.admins=d.admins;rAdmins()};
 
 if(!ORG){$('locked').classList.remove('hide')}else load();
-setInterval(()=>{if(S&&(tab==='door'||tab==='guests'||tab==='tasks')&&!document.activeElement.matches('input,select,textarea'))api('state').then(d=>{if(d.ok){S=d;render()}})},20000);
+setInterval(()=>{if(S&&(tab==='door'||tab==='guests'||tab==='invites'||tab==='tasks')&&!document.activeElement.matches('input,select,textarea'))api('state').then(d=>{if(d.ok){S=d;render()}})},20000);
 })();
 </script>
 </body>

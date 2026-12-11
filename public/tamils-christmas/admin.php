@@ -30,6 +30,7 @@ function same_guest($g, $key, $tk) {
   return $key !== '' && phone_key($g['phone'] ?? '') === $key;
 }
 function name_key($s) { return trim(preg_replace('/\s+/', ' ', preg_replace('/[^a-z ]/', '', strtolower((string)$s)))); }
+function guests_rev($g) { return substr(md5(json_encode($g)), 0, 16); }
 function money($v) { return round(max(0, min(1000000, (float)$v)), 2); }
 
 $me = who();
@@ -57,8 +58,12 @@ function state($me) {
     $st = settings(); $price = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
     foreach ($db['guests'] as $i => $g) {
       if (empty($g['paid'])) continue;
-      $need = max(1, min(20, (int)round((float)($g['amount'] ?? 0) / $price)));
-      if ((int)($g['party'] ?? 1) < $need) { $db['guests'][$i]['party'] = $need; wlog('head count from payment: ' . $g['name'] . ' $' . $g['amount'] . ' -> ' . $need . ' people'); }
+      // Only once per amount: a later price change or a hand-set head count is never overridden again.
+      if ((string)($g['hc_amt'] ?? '') !== (string)(float)($g['amount'] ?? 0)) {
+        $need = max(1, min(20, (int)round((float)($g['amount'] ?? 0) / $price)));
+        if ((int)($g['party'] ?? 1) < $need) { $db['guests'][$i]['party'] = $need; wlog('head count from payment: ' . $g['name'] . ' $' . $g['amount'] . ' -> ' . $need . ' people'); }
+        $db['guests'][$i]['hc_amt'] = (float)($g['amount'] ?? 0);
+      }
       if (($g['status'] ?? 'coming') === 'invited') $db['guests'][$i]['status'] = 'coming';
     }
     // 10 Dec update of the lists: add new jobs, decorations now Prapah only. Keeps every status already ticked.
@@ -79,7 +84,7 @@ function state($me) {
   $budget = $db['budget'] ?? [];
   $tasks = $db['tasks'] ?? [];
   $admins = $me['role'] === 'owner' ? array_map(function ($x) { return ['id' => $x['id'], 'name' => $x['name'], 'email' => $x['email'], 'at' => $x['at']]; }, admins()) : [];
-  return ['ok' => true, 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
+  return ['ok' => true, 'rev' => guests_rev($db['guests']), 'me' => ['name' => $me['name'], 'role' => $me['role']], 'guests' => $guests, 'budget' => $budget, 'tasks' => $tasks, 'phones' => $db['phones'] ?? (object)[], 'removed' => array_map(function ($g) { return ['name' => $g['name'], 'tok' => $g['tok'] ?? '', 'at' => $g['removed_at'] ?? '', 'paid' => !empty($g['paid']), 'party' => (int)($g['party'] ?? 1)]; }, $db['removed'] ?? []), 'team' => array_merge(['SURESH'], array_map(function ($x) { return $x['name']; }, admins())), 'settings' => settings(), 'admins' => $admins];
 }
 
 if ($a === 'state') out(state($me));
@@ -94,10 +99,11 @@ if ($a === 'diag') {
   out(['ok' => true, 'server' => gethostname() . ' / ' . ($_SERVER['SERVER_ADDR'] ?? '?'), 'pid' => getmypid(),
     'folder' => (strpos($dir, '/otonus-events-data/') !== false ? 'outside the website (good): ' : 'INSIDE the website folder (fallback): ') . implode('/', array_slice(explode('/', $dir), -2)),
     'host' => $_SERVER['HTTP_HOST'] ?? '', 'now' => date('D H:i:s'),
-    'version' => '2026-12-11 head count v2', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
+    'version' => '2026-12-11 payments v3', 'people' => array_sum(array_map(function ($x) { return guest_status($x) === 'coming' ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_people' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? max(1, (int)($x['party'] ?? 1)) : 0; }, $g)), 'paid_money' => array_sum(array_map(function ($x) { return !empty($x['paid']) ? (float)($x['amount'] ?? 0) : 0; }, $g)), 'guests' => count($g), 'arrived' => count(array_filter($g, function ($x) { return !empty($x['arrived']); })),
     'guests_saved' => $t('db.json'), 'posts' => count($rm['items'] ?? []), 'posts_saved' => $t('room.json'),
     'free_mb' => (int)(@disk_free_space($dir) / 1048576), 'writable' => is_writable($dir),
-    'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12)]);
+    'log' => array_slice(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], -12),
+    'pay_log' => array_slice(array_values(array_filter(@file("$dir/changes.log", FILE_IGNORE_NEW_LINES) ?: [], function ($l) { return stripos($l, 'payment') !== false || stripos($l, 'amount') !== false || stripos($l, 'removed') !== false; })), -25)]);
 }
 
 if ($a === 'guest' && $post) {
@@ -107,7 +113,13 @@ if ($a === 'guest' && $post) {
     foreach ($db['guests'] as $i => $g) {
       if (!same_guest($g, $key, $tk)) continue;
       if (array_key_exists('paid', $fields)) { $db['guests'][$i]['paid'] = (bool)$fields['paid']; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); }
-      if (array_key_exists('amount', $fields)) $db['guests'][$i]['amount'] = money($fields['amount']);
+      if (array_key_exists('amount', $fields)) {
+        $db['guests'][$i]['amount'] = money($fields['amount']);
+        if (!empty($db['guests'][$i]['paid']) && $db['guests'][$i]['amount'] > 0) {
+          $st = settings(); $pr = (float)($st['fee'] ?? 0) > 0 ? (float)$st['fee'] : 70;
+          $db['guests'][$i]['party'] = max(1, min(20, (int)round($db['guests'][$i]['amount'] / $pr))); $db['guests'][$i]['hc_amt'] = (float)$db['guests'][$i]['amount'];
+        }
+      }
       if (array_key_exists('method', $fields)) $db['guests'][$i]['method'] = in_array($fields['method'], ['', 'e-transfer', 'cash', 'other'], true) ? $fields['method'] : '';
       if (array_key_exists('note', $fields)) $db['guests'][$i]['note'] = str_in($fields, 'note', 200);
       if (array_key_exists('party', $fields)) $db['guests'][$i]['party'] = max(1, min(20, (int)$fields['party']));
@@ -179,43 +191,64 @@ if ($a === 'budget_remove' && $post) {
 // A pasted payments list (name + amount). The page matched each line to a guest (by tok) or chose "new".
 // Never changes a guest already marked paid; never adds the same name twice.
 if ($a === 'pay_import' && $post) {
-  $price = money($in['price'] ?? 0);
+  // v3 (11 Dec): the page sends a plan it showed the admin; this does exactly that plan and nothing else.
+  // act 'new' always adds a guest (never merges by name). act 'guest' changes only the guest with that tok.
+  if ((int)($in['v'] ?? 0) < 3) fail('reload', 409);
+  $price = money($in['price'] ?? 0); if ($price <= 0) $price = 70;
   $rows = array_slice(is_array($in['rows'] ?? null) ? $in['rows'] : [], 0, 400);
-  $res = with_db(function (&$db) use ($rows, $price, $me) {
-    $r = ['updated' => 0, 'added' => 0, 'skipped' => []];
+  $unpay = array_slice(is_array($in['unpay'] ?? null) ? $in['unpay'] : [], 0, 400);
+  $rev = (string)($in['rev'] ?? ''); $batch = preg_replace('/[^a-z0-9]/', '', strtolower((string)($in['batch'] ?? '')));
+  if (strlen($batch) < 12) fail('reload', 409);
+  $res = with_db(function (&$db) use ($rows, $unpay, $price, $me, $rev, $batch) {
+    // Refuse a repeat (double tap, retry after a timeout) and a save made from an out-of-date check (another admin changed guests).
+    if (in_array($batch, $db['pay_batches'] ?? [], true)) return ['dup' => true];
+    if ($rev !== guests_rev($db['guests'])) return ['stale' => true];
+    $db['pay_batches'] = array_slice(array_merge($db['pay_batches'] ?? [], [$batch]), -50);
+    $r = ['updated' => 0, 'added' => 0, 'fixed' => 0, 'unchanged' => 0, 'unpaid' => 0, 'skipped' => []]; $used = [];
+    $at = []; foreach ($db['guests'] as $i => $g) $at[$g['tok'] ?? ''] = $i;
     foreach ($rows as $row) {
       if (!is_array($row)) continue;
       $name = str_in($row, 'name', 80); $amt = money($row['amount'] ?? 0); $tk = (string)($row['tok'] ?? '');
-      if ($name === '' || $amt <= 0) continue;
-      $people = max(1, min(20, $price > 0 ? (int)round($amt / $price) : 1));
-      $idx = null;
-      foreach ($db['guests'] as $i => $g) if (tok_ok($tk) ? ($g['tok'] ?? '') === $tk : name_key($g['name']) === name_key($name)) { $idx = $i; break; }
-      if ($idx === null && tok_ok($tk)) { $r['skipped'][] = "$name (guest not found)"; continue; }
-      if ($idx !== null) {
-        if (!empty($db['guests'][$idx]['paid'])) {
-          // Already paid: only change the amount when the admin ticked "correct it" for a different amount.
-          if (!empty($row['fix']) && (float)($db['guests'][$idx]['amount'] ?? 0) != $amt) {
-            $db['guests'][$idx]['amount'] = $amt; $db['guests'][$idx]['party'] = max((int)($db['guests'][$idx]['party'] ?? 1), $people);
-            $r['fixed'] = ($r['fixed'] ?? 0) + 1; wlog('payment amount corrected: ' . $db['guests'][$idx]['name'] . ' -> $' . $amt); continue;
-          }
-          $r['skipped'][] = $db['guests'][$idx]['name'] . ' (already marked paid)'; continue;
-        }
-        $db['guests'][$idx]['paid'] = true; $db['guests'][$idx]['amount'] = $amt;
-        $db['guests'][$idx]['paid_by'] = $me['name']; $db['guests'][$idx]['paid_at'] = date('c');
-        if (empty($db['guests'][$idx]['method'])) $db['guests'][$idx]['method'] = 'e-transfer';
-        $db['guests'][$idx]['party'] = max((int)($db['guests'][$idx]['party'] ?? 1), $people);
-        $db['guests'][$idx]['status'] = 'coming';
-        $r['updated']++;
-      } else {
+      if ($name === '' || $amt <= 0) { $r['skipped'][] = ($name ?: 'a line') . ' (no amount)'; continue; }
+      $people = max(1, min(20, (int)round($amt / $price)));
+      if (($row['act'] ?? '') === 'new') {
         $g = ['name' => $name, 'phone' => '', 'email' => '', 'at' => date('c'), 'added_by_admin' => true, 'from_payments' => true,
-          'status' => 'coming', 'party' => $people, 'paid' => true, 'amount' => $amt, 'method' => 'e-transfer', 'paid_by' => $me['name'], 'paid_at' => date('c')];
-        guest_tok($g); $db['guests'][] = $g; $r['added']++;
+          'status' => 'coming', 'party' => $people, 'paid' => true, 'amount' => $amt, 'hc_amt' => $amt, 'method' => 'e-transfer', 'paid_by' => $me['name'], 'paid_at' => date('c')];
+        guest_tok($g); $db['guests'][] = $g; $r['added']++; wlog('payments list: added ' . $name . ' $' . $amt . ' (' . $people . ')'); continue;
       }
+      if (!tok_ok($tk) || !isset($at[$tk])) { $r['skipped'][] = "$name (guest not found)"; continue; }
+      if (isset($used[$tk])) { $r['skipped'][] = "$name (same guest as another line)"; continue; }
+      $used[$tk] = 1; $i = $at[$tk]; $g = $db['guests'][$i];
+      if (empty($g['paid'])) {
+        $db['guests'][$i]['paid'] = true; $db['guests'][$i]['amount'] = $amt; $db['guests'][$i]['party'] = $people; $db['guests'][$i]['hc_amt'] = $amt;
+        $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c');
+        if (empty($g['method'])) $db['guests'][$i]['method'] = 'e-transfer';
+        $db['guests'][$i]['status'] = 'coming'; $r['updated']++; wlog('payments list: paid ' . $g['name'] . ' $' . $amt . ' (' . $people . ')'); continue;
+      }
+      $same = (float)($g['amount'] ?? 0) == $amt && (int)($g['party'] ?? 1) === $people;
+      if ($same) { $r['unchanged']++; continue; }
+      if (!empty($row['fix'])) {
+        $db['guests'][$i]['amount'] = $amt; $db['guests'][$i]['party'] = $people; $db['guests'][$i]['hc_amt'] = $amt; $r['fixed']++;
+        wlog('payments list: changed ' . $g['name'] . ' $' . ($g['amount'] ?? 0) . ' (' . ($g['party'] ?? 1) . ') -> $' . $amt . ' (' . $people . ')'); continue;
+      }
+      $r['unchanged']++;
     }
+    foreach ($unpay as $tk) {
+      if (!is_string($tk) || !tok_ok($tk) || !isset($at[$tk]) || isset($used[$tk])) continue;
+      $i = $at[$tk]; if (empty($db['guests'][$i]['paid'])) continue;
+      $db['guests'][$i]['paid'] = false; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); $r['unpaid']++;
+      wlog('payments list: marked NOT paid ' . $db['guests'][$i]['name'] . ' (was $' . ($db['guests'][$i]['amount'] ?? 0) . ')');
+    }
+    $paid = array_values(array_filter($db['guests'], function ($x) { return !empty($x['paid']); }));
+    $r['money'] = array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $paid));
+    $r['paid_people'] = array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $paid));
+    $r['paid_guests'] = count($paid);
     return $r;
   });
-  if ($price > 0) { $s = settings(); if (empty($s['fee'])) { $s['fee'] = $price; $s['fee_per'] = 'person'; settings_save($s); } }
-  wlog($me['name'] . ' payments list: ' . $res['updated'] . ' updated, ' . $res['added'] . ' added, ' . count($res['skipped']) . ' skipped' . ($res['skipped'] ? ' (' . implode('; ', $res['skipped']) . ')' : ''));
+  if (!empty($res['dup'])) fail('already saved', 409);
+  if (!empty($res['stale'])) fail('changed', 409);
+  $s = settings(); if (empty($s['fee'])) { $s['fee'] = $price; $s['fee_per'] = 'person'; settings_save($s); }
+  wlog($me['name'] . ' payments list: ' . $res['added'] . ' added, ' . $res['updated'] . ' paid, ' . $res['fixed'] . ' changed, ' . $res['unchanged'] . ' unchanged, ' . $res['unpaid'] . ' unpaid, ' . count($res['skipped']) . ' skipped -> $' . $res['money'] . ', ' . $res['paid_people'] . ' people' . ($res['skipped'] ? ' (' . implode('; ', $res['skipped']) . ')' : ''));
   out(['ok' => true] + $res);
 }
 

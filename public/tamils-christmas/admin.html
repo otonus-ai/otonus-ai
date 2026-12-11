@@ -118,6 +118,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 
   <!-- TASKS -->
   <section id="t-tasks" class="tab hide">
+    <a class="card" id="todoLk" style="display:flex;align-items:center;gap:12px;text-decoration:none;border:2px solid #c9a24a;background:#fffaf0"><span style="font-size:26px">📣</span><span><b style="font:800 16px Montserrat,sans-serif;color:#0f4c3a">To-do list for the organisers</b> <b id="todoPc" style="font:800 14px Montserrat,sans-serif;color:#9a7a2a"></b><br><span class="muted">One link: they tick Done or say what's missing. Send an update to the admin group.</span></span></a>
     <div class="card"><h3 style="margin-bottom:10px">Give someone a job</h3>
       <div><label for="tt">What needs doing</label><input id="tt" maxlength="120" placeholder="e.g. Pick up the cake"></div>
       <div class="grid2" style="margin-top:10px"><div><label for="tw">Who</label><input id="tw" list="people" maxlength="60" placeholder="Pick or type a name"><datalist id="people"></datalist></div><div><label for="td">By when</label><input id="td" maxlength="40" placeholder="e.g. Sat 4 PM"></div></div>
@@ -140,6 +141,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
   <!-- BUDGET -->
   <section id="t-budget" class="tab hide">
     <div class="stats" id="bstats"></div>
+    <div class="card" id="bring" style="display:flex;align-items:center;gap:16px"></div>
     <div class="card"><h3 style="margin-bottom:10px">Add an expense</h3>
       <div class="grid2"><div><label for="bsel">What for</label><select id="bsel"><option value="">Choose…</option><option>Hall</option><option>Food</option><option>Liquor</option><option>Decorations</option><option>Music / DJ</option><option>Gifts and prizes</option><option value="other">Something else (type it)</option></select><input id="bi" placeholder="Type what it was for" style="margin-top:8px" hidden></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
       <div class="grid2" style="margin-top:10px"><div><label for="bp">Paid by</label><input id="bp"></div><div><label for="bn">Note</label><input id="bn"></div></div>
@@ -259,28 +261,28 @@ function rRemoved(){const R=S.removed||[];$('rmvd').hidden=true;$('rmvdL').inner
 $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
 $('addG').onclick=async()=>{const nm=$('an').value.trim(),ph=$('ap').value.trim();const r=await api('guest_add',{name:nm,phone:ph});$('addGwa').innerHTML=r.ok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa({name:nm,phone:ph,tok:r.tok})}">Send ${esc(nm.split(' ')[0])} the invite on WhatsApp</a>`:'';$('addGm').textContent=r.ok?'Added. Now send the invite:':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
-$('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
+$('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('todoLk').href='todo.html#org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
 
 /* tasks */
 let tf='open', tp='';
-const ST={todo:'To do',doing:'Doing',done:'Done'};
+const ST={todo:'To do',doing:'Doing',done:'Done',cancelled:'Cancelled'};
 function people(){const n=new Set([...(S.team||[]),...S.tasks.map(t=>t.who).filter(Boolean),...S.guests.map(g=>g.name)]);return [...n]}
 function phoneOf(name){const k=(name||'').trim().toLowerCase();if(!k)return '';if(S.phones&&S.phones[k])return S.phones[k];const g=guestOf(name);return g?g.phone:''}
 function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests.find(g=>g.name.trim().toLowerCase()===k):null}
-function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
+function rTasks(){const T=S.tasks,TL=T.filter(t=>t.status!=='cancelled').length,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
   $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
-  $('tsum').textContent=T.length?`${done} of ${T.length} done, ${doing} in progress, ${T.length-done-doing} not started`:'No tasks yet.';
-  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';
+  $('tsum').textContent=TL?`${done} of ${TL} done, ${doing} in progress, ${TL-done-doing} not started`:'No tasks yet.';
+  $('tbar').style.width=(TL?Math.round(done*100/TL):0)+'%';$('todoPc').textContent=TL?Math.round(done*100/TL)+'% done':'';
   const by={};T.forEach(t=>{const w=t.who||'Nobody yet';(by[w]=by[w]||{n:0,d:0}).n++;if(t.status==='done')by[w].d++});
   $('tppl').innerHTML=Object.keys(by).sort().map(w=>`<div class="p ${tp===w?'on':''}" data-w="${esc(w)}"><b>${esc(w)}</b><div class="muted">${by[w].d} of ${by[w].n} done</div><div class="bar"><i style="width:${Math.round(by[w].d*100/by[w].n)}%"></i></div></div>`).join('');
   $('tppl').querySelectorAll('.p').forEach(e=>e.onclick=()=>{tp=tp===e.dataset.w?'':e.dataset.w;rTasks()});
-  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2};
-  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
+  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2,cancelled:3};
+  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done'&&t.status!=='cancelled')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
   const L=$('tlist');L.innerHTML=list.length?'':'<p class="muted">Nothing here.</p>';
   list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
     const first=(t.who||'').split(/\s|,/)[0];const msg='Hi '+first+', a reminder for Saturday: '+t.title+(t.due&&t.due!=='Sat Dec 12'?' (by '+t.due+')':'')+'. Thank you!';
     const ph=phoneOf(t.who);
-    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}${(t.notes||[]).slice(-2).map(n=>`<div class="muted">💬 ${esc(n.text)} <i>· ${esc(n.by)}</i></div>`).join('')}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
     <div class="more"><div class="seg">${['todo','doing','done'].map(k=>`<button class="${k}${t.status===k?' on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
     <input class="who" list="people" value="${esc(t.who)}" placeholder="Give to..." style="flex:1 1 140px;width:auto">
     ${t.who&&t.status!=='done'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(msg)}">Remind${ph?'':' (pick contact)'}</a>`:''}
@@ -308,6 +310,9 @@ $('dq').oninput=rDoor;
 /* budget */
 function rBudget(){const out=S.budget.reduce((s,r)=>s+(+r.amount||0),0),inn=plRows().reduce((a,r)=>a+(+r.amount),0);
   $('bstats').innerHTML=`<div class="stat"><b>${$$(inn)}</b><span>money in (payments list)</span></div><div class="stat"><b>${$$(out)}</b><span>spent</span></div><div class="stat ${inn-out<0?'warn':''}"><b>${$$(inn-out)}</b><span>balance</span></div>`;
+  /* spending ring: spent as a share of money in; display only, reads the same two totals shown above */
+  {const pct=inn>0?out/inn*100:0,shown=Math.min(pct,100),R=44,C=2*Math.PI*R,over=out>inn;
+   $('bring').innerHTML=`<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${Math.round(pct)} percent of the money in is spent" style="flex:none"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#e6eadf" stroke-width="14"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${over?'#b8901f':'#0d4532'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*shown/100} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="22" fill="#0d4532">${inn>0?Math.round(pct)+'%':'-'}</text><text x="60" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#55665c">spent</text></svg><div><b style="font-size:17px">${$$(out)} spent of ${$$(inn)}</b><p class="muted" style="margin:4px 0 0">${inn<=0?'No money in yet, so there is no percentage.':over?'Spending is over the money in by '+$$(out-inn)+'. The ring stays full.':$$(inn-out)+' left to spend.'}</p></div>`}
   const L=$('blist');L.innerHTML=S.budget.length?'':'<p class="muted">No expenses yet. Add the hall, food, DJ, decorations, gifts...</p>';
   S.budget.forEach(r=>{const d=document.createElement('div');d.className='g';const B=r.bills||[];const bu=b=>'admin.php?a=bill&f='+b.f+'&org='+ORG;
     d.innerHTML=`<div class="row1"><span class="arw" aria-hidden="true">▸</span><div class="nm">${esc(r.item)}${B.length?' <span class="muted" style="font:400 13px Inter,sans-serif">· '+B.length+' bill'+(B.length>1?'s':'')+'</span>':''}</div><span class="sumr" style="font-weight:700;color:var(--pine)">${$$(r.amount)}</span></div><div class="det"><div class="muted" style="margin:6px 0">${r.paid_by?'Paid by '+esc(r.paid_by)+' · ':''}${esc(r.note)}${r.note?' · ':''}added by ${esc(r.by)}</div>

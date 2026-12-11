@@ -168,6 +168,14 @@ footer p{font-size:14px;margin-top:8px}
 .prog span{font-size:17px}
 .announce{max-width:640px;margin:0 auto 16px;background:#fff3d6;border:1.5px solid #ecd9a0;color:#5a4300;border-radius:14px;padding:12px 16px;font-weight:600}
 @media(max-width:520px){.prog li{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;align-items:start}.prog time{font-size:12.5px;padding:4px 9px;margin-top:2px;min-width:78px;text-align:center;box-sizing:border-box}.prog span{font-size:15.5px;line-height:1.35}}
+
+/* Holiday dress: hanging ornaments in the top-right corner of each section, page-wide snowflakes */
+.band{position:relative}
+.band>.orn{position:absolute;top:0;right:max(1vw,4px);width:clamp(72px,24vw,160px);height:auto;pointer-events:none;z-index:0}
+.band>.orn.l{right:auto;left:max(1vw,4px)}
+.band>.wrap{position:relative;z-index:1}
+@media(max-width:800px){.band>.wrap>.head{padding-right:clamp(66px,22vw,150px)}}
+#snowAll{position:fixed;inset:0;pointer-events:none;z-index:40}
 </style>
 </head>
 <body>
@@ -181,7 +189,7 @@ footer p{font-size:14px;margin-top:8px}
 </header>
 
 <main>
-<section class="band" style="padding-top:0"><div class="wrap dash">
+<section class="band" style="padding-top:0"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap dash">
   <div class="card cd">
     <h3>COUNTING DOWN TO OUR HOLIDAYS CELEBRATION</h3>
     <div class="tiles" id="cd"><div class="tile"><b id="cd-d">0</b><span>days</span></div><div class="tile"><b id="cd-h">0</b><span>hours</span></div><div class="tile"><b id="cd-m">0</b><span>minutes</span></div><div class="tile"><b id="cd-s">0</b><span>seconds</span></div></div>
@@ -194,7 +202,7 @@ footer p{font-size:14px;margin-top:8px}
   </div>
 </div></section>
 
-<section class="band" id="whats-on"><div class="wrap">
+<section class="band" id="whats-on"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap">
   <div class="head"><h2>What's <span class="s">on</span></h2><p>An easy, happy evening. Come as you are, bring your family, and leave room for dessert.</p></div>
   <div class="cards">
     <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Coloured pencil sketch of friends playing the balloon game at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Games</h3><p>Kahoot on your phone and a blindfold game, hosted by Naveenan.</p></div></article>
@@ -205,17 +213,17 @@ footer p{font-size:14px;margin-top:8px}
   <p class="note"><a href="#programme" style="color:var(--pine);font-weight:600">See the full programme</a></p>
 </div></section>
 
-<section class="band" id="programme"><div class="wrap">
+<section class="band" id="programme"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap">
   <div class="head"><h2>The <span class="s">programme</span></h2><p>Our MC for the night is Naveenan. Timings may change a little on the night.</p></div>
   <ol class="prog card"><li><time>6:00 PM</time><span>Doors open: cocktails, photos and mingling</span></li><li><time>7:00 PM</time><span>Welcome from our MC Naveenan</span></li><li><time>7:15 PM</time><span>Song 1: a melody by Vinthan</span></li><li><time>7:30 PM</time><span>Game 1 with Niroshini</span></li><li><time>8:00 PM</time><span>Nimal Anna&#8217;s much-awaited speech</span></li><li><time>8:15 PM</time><span>Song 2: beats by Lavan</span></li><li><time>8:30 PM</time><span>Kahoot with Naveenan (bring your phone)</span></li><li><time>8:45 PM</time><span>Song 3: a beats remix by Ramesh</span></li><li><time>9:00 PM</time><span>Blindfold game with Naveenan</span></li><li><time>9:30 PM</time><span>Song 4: beats by Vinthan</span></li><li><time>9:45 PM</time><span>Dinner and dancing</span></li></ol>
 </div></section>
-<section class="band quote sagebg"><div class="wrap">
+<section class="band quote sagebg"><img class="orn l" src="img/orn-left.png" alt="" aria-hidden="true" loading="lazy"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap">
   <img class="bow " src="img/bow.webp" alt="">
   <p class="q">Different tracks. One journey. Beautiful memories.</p>
   <p class="sub">Celebrate together. Remember forever.</p>
 </div></section>
 
-<section class="band" id="memories"><div class="wrap">
+<section class="band" id="memories"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap">
   <div class="head"><h2>Last <span class="s">year</span>, together</h2><p>Real moments from our celebration in December 2025. This year we make new ones.</p></div>
   <a class="mem" href="https://otonus.ai/gallery/tamils-in-railway-memories/" aria-label="Open the Otonus Gallery: all our celebration photos, year by year">
     <figure class="big" id="memFade" data-fade="img/real-floor.jpg|Friends cheering on the balloon game on the dance floor;img/games-1177.jpg|Four friends in tall balloon hats with friends laughing around them;img/mem-big-1080.jpg|Big group photo of friends at last year&#8217;s party;img/games-1110.jpg|Friends laughing in the cup game;img/carols-1163.jpg|A friend singing by the tree;img/mem-big-1132.jpg|The men of the group together at last year&#8217;s party;img/carols-1153.jpg|Friends enjoying the songs;img/food-1087.jpg|Friends together at dinner"><img src="img/real-floor.jpg" alt="Friends cheering on the balloon game on the dance floor" loading="lazy"></figure>
@@ -225,7 +233,7 @@ footer p{font-size:14px;margin-top:8px}
   <div class="galcta"><a class="btn pri" href="https://otonus.ai/gallery/tamils-in-railway-memories/">Open the Otonus Gallery</a><p class="note">All our celebration photos, year by year. The gallery is private: ask for the password in our WhatsApp group.</p></div>
 </div></section>
 
-<section class="band sagebg" id="register"><div class="wrap">
+<section class="band sagebg" id="register"><img class="orn" src="img/orn-right.png" alt="" aria-hidden="true" loading="lazy"><div class="wrap">
   <div class="head" id="regHead"><h2>Register, <span class="s">it takes a minute</span></h2><p>Just your name and mobile, so we know you're coming. Email is optional.</p></div>
   <div class="regform">
       <form class="card" id="f" novalidate>
@@ -250,7 +258,7 @@ footer p{font-size:14px;margin-top:8px}
 
 <footer class="band">
   <p class="x">Happy Holidays</p>
-  <p>A private celebration of colleagues and family. Event page by Otonus Events.</p>
+  <p>A private celebration of colleagues and family. Event page by Otonus.</p>
 </footer>
 
 <script>
@@ -353,6 +361,18 @@ fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.an
 // Memory room: ask people to register first if this phone hasn't (SURESH, 11 Dec). The room link itself still works for the slideshow.
 (function(){var b=document.getElementById('heroRoom'),g=document.getElementById('roomGate');if(!b||!g)return;b.addEventListener('click',function(e){var r=null;try{r=JSON.parse(localStorage.getItem('hx26_reg')||'null')}catch(x){}if(r&&r.name)return;e.preventDefault();g.hidden=false;g.scrollIntoView({block:'nearest',behavior:'smooth'})});
 var gr=document.getElementById('gateReg');if(gr)gr.addEventListener('click',function(){g.hidden=true})})();
+</script>
+<canvas id="snowAll" aria-hidden="true"></canvas>
+<script>
+// Page-wide snow: soft dots and six-armed snowflakes, max 45, paused when hidden, off for people who ask for less motion.
+(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.getElementById('snowAll'),x=c.getContext('2d');let W,H,F=[];
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+  const n=Math.min(45,Math.round(innerWidth/10));for(let i=0;i<n;i++){const k=i%3===0;F.push({x:Math.random()*W,y:Math.random()*H,r:k?4+Math.random()*6:1.2+Math.random()*2,v:k?.35+Math.random()*.45:.3+Math.random()*.5,w:Math.random()*6,a:Math.random()*6,s:(Math.random()-.5)*.02,k})}
+  const star=f=>{x.save();x.translate(f.x,f.y);x.rotate(f.a);x.beginPath();for(let j=0;j<6;j++){x.rotate(Math.PI/3);x.moveTo(0,0);x.lineTo(0,f.r);x.moveTo(0,f.r*.55);x.lineTo(f.r*.28,f.r*.8);x.moveTo(0,f.r*.55);x.lineTo(-f.r*.28,f.r*.8)}x.stroke();x.restore()};
+  const tick=()=>{x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=1.2;x.lineCap='round';x.shadowColor='rgba(70,110,140,.8)';x.shadowBlur=3;
+    for(const f of F){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;f.a+=f.s;if(f.y>H+12){f.y=-12;f.x=Math.random()*W}if(f.k)star(f);else{x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}}
+    if(!document.hidden)requestAnimationFrame(tick)};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(tick)});requestAnimationFrame(tick)})();
 </script>
 </body>
 </html>

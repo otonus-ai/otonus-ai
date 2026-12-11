@@ -1,0 +1,13 @@
+{
+  "name": "To-do list · Tamils in Railway Holidays Celebration",
+  "short_name": "Party to-do",
+  "start_url": "todo.html?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f4c3a",
+  "icons": [
+    {"src": "todo-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "todo-icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

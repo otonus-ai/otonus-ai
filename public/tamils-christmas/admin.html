@@ -118,6 +118,7 @@ label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin
 
   <!-- TASKS -->
   <section id="t-tasks" class="tab hide">
+    <a class="card" id="todoLk" style="display:flex;align-items:center;gap:12px;text-decoration:none;border:2px solid #c9a24a;background:#fffaf0"><span style="font-size:26px">📣</span><span><b style="font:800 16px Montserrat,sans-serif;color:#0f4c3a">To-do list for the organisers</b><br><span class="muted">One link: they tick Done or say what's missing. Send an update to the admin group.</span></span></a>
     <div class="card"><h3 style="margin-bottom:10px">Give someone a job</h3>
       <div><label for="tt">What needs doing</label><input id="tt" maxlength="120" placeholder="e.g. Pick up the cake"></div>
       <div class="grid2" style="margin-top:10px"><div><label for="tw">Who</label><input id="tw" list="people" maxlength="60" placeholder="Pick or type a name"><datalist id="people"></datalist></div><div><label for="td">By when</label><input id="td" maxlength="40" placeholder="e.g. Sat 4 PM"></div></div>
@@ -259,7 +260,7 @@ function rRemoved(){const R=S.removed||[];$('rmvd').hidden=true;$('rmvdL').inner
 $('q').oninput=rGuests;
 document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
 $('addG').onclick=async()=>{const nm=$('an').value.trim(),ph=$('ap').value.trim();const r=await api('guest_add',{name:nm,phone:ph});$('addGwa').innerHTML=r.ok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa({name:nm,phone:ph,tok:r.tok})}">Send ${esc(nm.split(' ')[0])} the invite on WhatsApp</a>`:'';$('addGm').textContent=r.ok?'Added. Now send the invite:':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
-$('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
+$('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('todoLk').href='todo.html#org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
 
 /* tasks */
 let tf='open', tp='';
@@ -280,7 +281,7 @@ function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doi
   list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
     const first=(t.who||'').split(/\s|,/)[0];const msg='Hi '+first+', a reminder for Saturday: '+t.title+(t.due&&t.due!=='Sat Dec 12'?' (by '+t.due+')':'')+'. Thank you!';
     const ph=phoneOf(t.who);
-    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}${(t.notes||[]).slice(-2).map(n=>`<div class="muted">💬 ${esc(n.text)} <i>· ${esc(n.by)}</i></div>`).join('')}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
     <div class="more"><div class="seg">${['todo','doing','done'].map(k=>`<button class="${k}${t.status===k?' on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
     <input class="who" list="people" value="${esc(t.who)}" placeholder="Give to..." style="flex:1 1 140px;width:auto">
     ${t.who&&t.status!=='done'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(msg)}">Remind${ph?'':' (pick contact)'}</a>`:''}

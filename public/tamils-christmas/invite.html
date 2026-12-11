@@ -37,15 +37,18 @@ main{position:relative;z-index:1;max-width:620px;margin:-24px auto 0;padding:0 1
 .small a{color:var(--pine)}
 .cnt{font:700 15px Montserrat,sans-serif;color:var(--pine);margin:16px 0 0}
 footer{text-align:center;font-size:14px;color:var(--mut);padding:0 16px 30px}footer a{color:var(--pine)}
-.hook{position:relative;z-index:1;text-align:center;padding:16px 16px 14px;background:radial-gradient(ellipse at 50% 0,#1d6b4f 0,var(--pine) 70%);border-bottom:3px solid var(--gold-l)}
-.k1{margin:0 0 6px;font:400 clamp(40px,11vw,60px)/1.1 "Great Vibes",cursive;color:var(--gold-l);transform:rotate(-4deg);text-shadow:0 2px 10px rgba(0,0,0,.25)}
-.hook .reg{width:56%;min-width:190px;margin:8px auto 2px;padding:11px 16px;font-size:clamp(16px,4.4vw,19px);background:var(--gold-l);color:var(--pine);box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 0 0 2px #fff6d6}
+.hook{position:relative;z-index:1;text-align:center;padding:18px 16px 16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23b8901f' stroke-opacity='.16' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='translate(30 30)'%3E%3Cpath d='M0-11V11M-9.5-5.5L9.5 5.5M-9.5 5.5L9.5-5.5M0-7l-3-3M0-7l3-3M0 7l-3 3M0 7l3 3'/%3E%3C/g%3E%3Cg transform='translate(90 88) scale(.7)'%3E%3Cpath d='M0-11V11M-9.5-5.5L9.5 5.5M-9.5 5.5L9.5-5.5M0-7l-3-3M0-7l3-3M0 7l-3 3M0 7l3 3'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23b8901f' fill-opacity='.18'%3E%3Ccircle cx='92' cy='26' r='1.6'/%3E%3Ccircle cx='24' cy='92' r='1.3'/%3E%3Ccircle cx='60' cy='60' r='1.1'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 0,#fffdf6 0,#f7f1e2 60%,#efe6cf 100%);border-bottom:2px solid var(--gold-l)}
+.hook:before,.hook:after{content:"";position:absolute;top:12px;width:70px;height:70px;background:radial-gradient(circle at 50% 50%,rgba(184,144,31,.18),transparent 70%);pointer-events:none}.hook:before{left:6px}.hook:after{right:6px}
+.k1{margin:0 0 2px;font:400 clamp(40px,11vw,60px)/1.1 "Great Vibes",cursive;color:var(--pine);transform:rotate(-4deg)}
+.orn2{color:var(--gold);font-size:12px;letter-spacing:.6em;margin:0 0 8px}
+.hook .reg{width:56%;min-width:190px;margin:6px auto 2px;padding:11px 16px;font-size:clamp(16px,4.4vw,19px);background:var(--pine);color:#fff;box-shadow:0 6px 16px rgba(13,69,50,.22),inset 0 0 0 2px var(--gold-l)}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
 <section class="hook">
   <h1 class="k1">Still not too late!</h1>
+  <div class="orn2" aria-hidden="true">✦ ✦ ✦</div>
   <a class="reg" id="reg" href="./?v=2#register"><span>📝</span>Register here</a>
 </section>
 <div class="top"><img src="img/top-poster-holidays.jpg" alt="Tamils in Railway Holidays Celebration 2026" width="1600" height="900"></div>
@@ -78,7 +81,7 @@ fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(j=>{const n=+j
   const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
   const n=Math.min(55,Math.round(innerWidth/8));for(let i=0;i<n;i++){const flake=i%3===0;F.push({x:Math.random()*W,y:Math.random()*H,r:flake?5+Math.random()*7:1.2+Math.random()*2.4,v:flake?.35+Math.random()*.5:.3+Math.random()*.6,w:Math.random()*6,a:Math.random()*6,s:(Math.random()-.5)*.02,flake})}
   const star=(f)=>{x.save();x.translate(f.x,f.y);x.rotate(f.a);x.beginPath();for(let k=0;k<6;k++){x.rotate(Math.PI/3);x.moveTo(0,0);x.lineTo(0,f.r);x.moveTo(0,f.r*.55);x.lineTo(f.r*.28,f.r*.8);x.moveTo(0,f.r*.55);x.lineTo(-f.r*.28,f.r*.8)}x.stroke();x.restore()};
-  const tick=()=>{x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=1.3;x.lineCap='round';x.shadowColor='rgba(90,130,160,.7)';x.shadowBlur=3;
+  const tick=()=>{x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=1.3;x.lineCap='round';x.shadowColor='rgba(70,110,140,.85)';x.shadowBlur=4;
     for(const f of F){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.35;f.a+=f.s;if(f.y>H+15){f.y=-15;f.x=Math.random()*W}if(f.flake)star(f);else{x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}}
     if(!document.hidden)requestAnimationFrame(tick)};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(tick)});requestAnimationFrame(tick)})();

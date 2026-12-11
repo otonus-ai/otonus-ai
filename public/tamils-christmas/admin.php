@@ -412,6 +412,32 @@ if ($a === 'paylist_remove' && $post) {
   if ($res === 'changed') fail('The list changed since this page opened. It has been refreshed; try again.', 409);
   out(['ok' => (bool)$res]);
 }
+// Add one payment (owner). $70 per person, 1 to 4 people; a new line, never merged into another. Same name already on
+// the list is refused (flagged, not guessed). cid stops a double tap; the stale rev stops an old page. Logged before/after.
+if ($a === 'paylist_add' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $name = trim(preg_replace('/\s+/', ' ', (string)($in['name'] ?? ''))); $n = (int)($in['people'] ?? 0);
+  $rev = (string)($in['rev'] ?? ''); $cid = preg_replace('/[^a-z0-9]/', '', (string)($in['cid'] ?? ''));
+  if (strlen($name) < 2 || strlen($name) > 60 || preg_match('/[0-9:$@#<>]/', $name)) fail('Type the person’s first and last name (letters only).');
+  if ($n < 1 || $n > 4) fail('Pick 1 to 4 people.');
+  if (strlen($cid) < 6) fail('input');
+  $res = with_db(function (&$db) use ($name, $n, $rev, $cid, $me) {
+    foreach ($db['paylist_added'] ?? [] as $x) if (($x['cid'] ?? '') === $cid) return 'dup';
+    if ($rev !== pl_rev($db)) return 'changed';
+    if (empty($db['paylist']['rows'])) return 'nolist';
+    foreach ($db['paylist']['rows'] as $r) if (strtolower($r['name']) === strtolower($name)) return 'same';
+    $before = pl_sum($db['paylist']['rows']);
+    $row = ['name' => $name, 'amount' => 70 * $n, 'people' => $n];
+    $db['paylist']['rows'][] = $row;
+    $db['paylist_added'][] = $row + ['cid' => $cid, 'added_at' => date('c'), 'added_by' => $me['name']];
+    wlog($me['name'] . ' payment added: ' . $name . ' $' . (70 * $n) . ' (' . $n . '); before ' . $before . '; now ' . pl_sum($db['paylist']['rows']));
+    return 'ok';
+  });
+  if ($res === 'changed') fail('The list changed since this page opened. It has been refreshed; try again.', 409);
+  if ($res === 'same') fail($name . ' is already on the list. If it is a second payment for them, add it with their partner’s name, or remove the old line first.', 409);
+  if ($res === 'nolist') fail('The payments list is not in yet.');
+  out(['ok' => true, 'dup' => $res === 'dup']);
+}
 if ($a === 'paylist_restore' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);
   $at = (string)($in['at'] ?? ''); $key = (string)($in['key'] ?? '');

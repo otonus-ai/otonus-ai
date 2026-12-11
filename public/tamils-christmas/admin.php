@@ -142,6 +142,33 @@ if ($a === 'guest' && $post) {
   out(['ok' => $ok]);
 }
 
+// Start payments fresh (owner, SURESH 11 Dec 5:26 AM): every guest becomes not paid, $0. Guests, mobiles and replies stay.
+// Nothing is lost: the full guest list is kept in pay_resets, and the paid ones go into pay_undo so Undo puts them back exactly.
+if ($a === 'pay_reset' && $post) {
+  if ($me['role'] !== 'owner') fail('owner', 403);
+  $res = with_db(function (&$db) use ($me) {
+    // Evidence first: the files as they are now, in a dated folder in the private data folder (never the web root or the repo).
+    $dir = data_dir(); $ev = $dir . '/evidence-' . date('Y-m-d-His') . '-pre-reset'; @mkdir($ev, 0700);
+    foreach (['db.json', 'db.bak', 'changes.log', 'changes.log.old', 'settings.json', 'room.json'] as $f) if (is_file("$dir/$f")) @copy("$dir/$f", "$ev/$f");
+    $tot = function ($G) { $p = array_filter($G, function ($x) { return !empty($x['paid']); }); return count($G) . ' guests, ' . count($p) . ' paid, $' . array_sum(array_map(function ($x) { return (float)($x['amount'] ?? 0); }, $p)) . ', ' . array_sum(array_map(function ($x) { return max(1, (int)($x['party'] ?? 1)); }, $p)) . ' people'; };
+    $was = $tot($db['guests']);
+    $before = []; $m = 0.0; $n = 0; $pp = 0;
+    foreach ($db['guests'] as $i => $g) {
+      if (empty($g['paid']) && (float)($g['amount'] ?? 0) == 0) continue;
+      $before[$g['tok']] = $g; if (!empty($g['paid'])) { $m += (float)($g['amount'] ?? 0); $n++; $pp += max(1, (int)($g['party'] ?? 1)); }
+      $db['guests'][$i]['paid'] = false; $db['guests'][$i]['amount'] = 0; $db['guests'][$i]['paid_by'] = $me['name']; $db['guests'][$i]['paid_at'] = date('c'); unset($db['guests'][$i]['hc_amt']);
+    }
+    if (!$before) return ['n' => 0, 'money' => 0, 'people' => 0];
+    $db['pay_resets'] = array_slice(array_merge($db['pay_resets'] ?? [], [['at' => date('c'), 'by' => $me['name'], 'guests' => array_values($before)]]), -5);
+    $db['pay_undo'] = ['at' => date('c'), 'by' => $me['name'], 'before' => $before, 'added' => []];
+    wlog('payments reset: before ' . $was . '; after ' . $tot($db['guests']) . '; evidence in ' . basename($ev));
+    foreach ($before as $g) wlog('payments reset: ' . $g['name'] . ' was ' . (!empty($g['paid']) ? 'paid $' . ($g['amount'] ?? 0) : 'not paid $' . ($g['amount'] ?? 0)) . ', ' . (int)($g['party'] ?? 1) . ' people');
+    return ['n' => $n, 'money' => $m, 'people' => $pp];
+  });
+  wlog($me['name'] . ' started payments fresh: ' . $res['n'] . ' paid guests, $' . $res['money'] . ', ' . $res['people'] . ' people set to not paid (kept in pay_resets; Undo puts them back)');
+  out(['ok' => true] + $res);
+}
+
 if ($a === 'removed_clear' && $post) {
   if ($me['role'] !== 'owner') fail('owner', 403);
   $toks = array_flip(array_filter(is_array($in['toks'] ?? null) ? $in['toks'] : [], 'is_string'));

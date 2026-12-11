@@ -32,7 +32,7 @@ if (!$admin && !$group) { wlog('to-do: refused ' . preg_replace('/[^a-z_]/', '',
 // What a phone sees. Notes keep only who/what/when; no phone numbers ever.
 function pub($t) {
   return ['id' => $t['id'], 'title' => $t['title'], 'who' => $t['who'] ?? '', 'due' => $t['due'] ?? '', 'note' => $t['note'] ?? '',
-    'status' => $t['status'] ?? 'todo', 'done_by' => $t['done_by'] ?? '', 'upd' => $t['upd'] ?? '', 'upd_by' => $t['upd_by'] ?? '',
+    'status' => $t['status'] ?? 'todo', 'done_by' => $t['done_by'] ?? '', 'due_at' => $t['due_at'] ?? '', 'done_at' => $t['done_at'] ?? '', 'upd' => $t['upd'] ?? '', 'upd_by' => $t['upd_by'] ?? '',
     'notes' => array_values($t['notes'] ?? [])];
 }
 function view($db, $admin) {
@@ -45,6 +45,8 @@ $by = str_in($in, 'by', 40);
 if ($admin && $by === '') $by = $admin;
 function tlog(&$t, $by, $what) { $t['log'] = array_slice(array_merge($t['log'] ?? [], [['at' => date('c'), 'by' => $by, 'what' => $what]]), -40); }
 
+// Due date and time, as the phone's local time (Toronto): 2026-12-12T16:00. Empty = no time set.
+function due_in($in) { $v = (string)($in['due_at'] ?? ''); return preg_match('/^20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d$/', $v) ? $v : ''; }
 if ($a === 'list') out(view($db0, $admin));
 
 if (in_array($a, ['done', 'undo', 'note', 'add'], true) && $by === '') fail('name');
@@ -59,7 +61,7 @@ if ($a === 'done' || $a === 'undo') {
       if ($was !== $now) return ['stale' => true, 'db' => $db];
       $new = $a === 'done' ? 'done' : 'todo';
       if ($now === $new) return ['db' => $db];
-      $db['tasks'][$i]['status'] = $new; $db['tasks'][$i]['done_by'] = $a === 'done' ? $by : '';
+      $db['tasks'][$i]['status'] = $new; $db['tasks'][$i]['done_by'] = $a === 'done' ? $by : ''; $db['tasks'][$i]['done_at'] = $a === 'done' ? date('c') : '';
       $db['tasks'][$i]['upd'] = date('c'); $db['tasks'][$i]['upd_by'] = $by;
       tlog($db['tasks'][$i], $by, "status $now -> $new");
       return ['db' => $db, 'changed' => "$now -> $new"];
@@ -67,6 +69,30 @@ if ($a === 'done' || $a === 'undo') {
     return ['gone' => true, 'db' => $db];
   });
   if (!empty($res['changed'])) wlog("to-do: $by set '$id' " . $res['changed']);
+  $v = view($res['db'], $admin);
+  if (!empty($res['stale'])) { $v['ok'] = false; $v['error'] = 'stale'; }
+  if (!empty($res['gone'])) { $v['ok'] = false; $v['error'] = 'gone'; }
+  out($v);
+}
+
+// Set or change a task's due date and time. Refused if it changed since the phone loaded it.
+if ($a === 'due') {
+  if ($by === '') fail('name');
+  $id = (string)($in['id'] ?? ''); $was = (string)($in['was'] ?? ''); $new = due_in($in);
+  if ($new === '' && (string)($in['due_at'] ?? '') !== '') fail('input');
+  $res = with_db(function (&$db) use ($id, $was, $new, $by) {
+    foreach ($db['tasks'] ?? [] as $i => $t) {
+      if ($t['id'] !== $id) continue;
+      $now = $t['due_at'] ?? '';
+      if ($was !== $now) return ['stale' => true, 'db' => $db];
+      if ($now === $new) return ['db' => $db];
+      $db['tasks'][$i]['due_at'] = $new; $db['tasks'][$i]['upd'] = date('c'); $db['tasks'][$i]['upd_by'] = $by;
+      tlog($db['tasks'][$i], $by, "due '" . $now . "' -> '" . $new . "'");
+      return ['db' => $db, 'changed' => "'$now' -> '$new'"];
+    }
+    return ['gone' => true, 'db' => $db];
+  });
+  if (!empty($res['changed'])) wlog("to-do: $by set due on '$id' " . $res['changed']);
   $v = view($res['db'], $admin);
   if (!empty($res['stale'])) { $v['ok'] = false; $v['error'] = 'stale'; }
   if (!empty($res['gone'])) { $v['ok'] = false; $v['error'] = 'gone'; }
@@ -101,7 +127,7 @@ if ($a === 'note') {
 if ($a === 'add') {
   $title = str_in($in, 'title', 120);
   if ($title === '') fail('input');
-  $row = ['id' => bin2hex(random_bytes(6)), 'title' => $title, 'who' => str_in($in, 'who', 60), 'due' => '', 'note' => '',
+  $row = ['id' => bin2hex(random_bytes(6)), 'title' => $title, 'who' => str_in($in, 'who', 60), 'due' => '', 'due_at' => due_in($in), 'note' => '',
     'status' => 'todo', 'by' => $by, 'at' => date('c'), 'upd' => date('c'), 'upd_by' => $by, 'from_group' => !$admin];
   tlog($row, $by, 'added');
   $res = with_db(function (&$db) use ($row) {

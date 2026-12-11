@@ -95,6 +95,8 @@ jobs:
             rm -rf /tmp/out && mkdir -p /tmp/out && for s in $built; do cp -r "public/gallery/$s" /tmp/out/; done
             git fetch -q origin main && git checkout -q -f -B main origin/main
             for s in $built; do rm -rf "public/gallery/$s"; cp -r "/tmp/out/$s" public/gallery/; done
+            # the page itself comes from the LATEST template (a page change merged during this run must not be undone)
+            for s in $built; do python3 gallery/tools/repage.py "public/gallery/$s"; done
             git add public/gallery
             if git diff --cached --quiet; then echo "nothing to commit"; else
               git commit -qm "Gallery: build$built from Cloudflare R2"

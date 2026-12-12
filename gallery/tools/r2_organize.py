@@ -94,6 +94,27 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
                 rclone("move", f"{bucket}/{g}/{folder}", f"{bucket}/{g}/inbox/{folder}", "--transfers", "16", "--fast-list")
                 rclone("touch", mark)
                 print(f"::notice title={g}::Re-sorting {folder} by date taken")
+        # things dropped in the wrong place go through the inbox too (moved, never deleted):
+        # "adoptRoot": files and folders at the top of the bucket (not a group, not a legacy folder),
+        # and loose files or unknown folders at the top of the group (e.g. tamils-in-railway/IMG_1.jpg, tamils-in-railway/Posters/)
+        cfgs = json.load(open(config))["groups"]
+        loose = []
+        if opt.get("adoptRoot"):
+            for e in rclone("lsf", f"{bucket}/", check=False).splitlines():
+                if e and e.rstrip("/") not in cfgs and e not in opt.get("legacy", {}) and not e.startswith("."):
+                    loose.append((f"{bucket}/{e}", e))
+        known = {"inbox", "music", "videos", "other", "undated", "backup", *opt.get("events", {})}
+        for e in rclone("lsf", f"{bucket}/{g}/", check=False).splitlines():
+            n = e.rstrip("/")
+            if e and not e.startswith(".") and n not in known and not re.fullmatch(r"(19|20)\d\d", n):
+                loose.append((f"{bucket}/{g}/{e}", e))
+        for src, e in loose:
+            if e.endswith("/"):
+                rclone("move", src, f"{bucket}/{g}/inbox/{e}", "--transfers", "16", "--fast-list")
+            else:
+                rclone("moveto", src, f"{bucket}/{g}/inbox/{e}")
+        if loose:
+            print(f"::notice title={g}::Found {len(loose)} files or folders outside the inbox; sorting them now: " + ", ".join(e for _, e in loose[:40]) + (" ..." if len(loose) > 40 else ""))
         files = [l for l in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/inbox/", check=False).splitlines() if l and not os.path.basename(l).startswith(".")]
         if not rclone("lsf", f"{bucket}/{g}/inbox/.keep", check=False).strip():
             rclone("touch", f"{bucket}/{g}/inbox/.keep", check=False)  # so the empty inbox shows in Cloudflare

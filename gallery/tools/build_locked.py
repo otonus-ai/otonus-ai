@@ -90,6 +90,8 @@ def main():
             g = cfg.get("groups", {}).get(n.rsplit(".", 1)[0].upper())
             if g:
                 rec["group"] = g
+            if n.startswith("0000-"):  # opening picture (poster): first slide of every slideshow, album cover
+                rec["opening"] = 1
             photos.append((m.get("taken") or "", n, rec, p))
 
         # theme art (poster, garland ...): one web copy, kept PNG transparency as WebP
@@ -126,7 +128,7 @@ def main():
         sets = cfg["labels"] if isinstance(cfg["labels"], dict) else LABELS
         got = label_photos([p for _, _, _, p in photos], sets)
         for _, _, r, p in photos:
-            if got.get(p): r["tags"] = got[p]
+            if got.get(p) and not r.get("opening"): r["tags"] = got[p]
         tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
     # leave out (album.json "leaveOut": {"repeats": true, "labels": ["Decorations"]}): repeat shots of one moment
     # (the sharpest stays) and photos whose MAIN scene label is listed (decorations, empty hall). Nothing is deleted:
@@ -135,6 +137,8 @@ def main():
     if lo:
         kept = []
         for t, n, r, p in photos:
+            if n.startswith("0000-"):  # opening pictures (posters) always stay
+                r.pop("alt", None); kept.append((t, n, r, p)); continue
             kind = "repeat shots" if lo.get("repeats") and r.get("alt") else \
                    "decorations and empty hall" if r.get("tags") and r["tags"][0] in lo.get("labels", []) and "_empty" in r["tags"] else ""
             if kind: left.append({"name": n, "kind": kind})

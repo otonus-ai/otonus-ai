@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Bala's 50th Birthday</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bala's 50th Birthday · Organiser page">
+<meta property="og:description" content="For organisers only. Please don’t forward this link.">
+<meta property="og:image" content="https://otonus.ai/bala-birthday-v2/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f6f4ef;--sage:#ecefe4;--pine:#0d4532;--pine2:#165c43;--gold:#b8901f;--red:#b3202e;--ink:#1d2b24;--mut:#55665c;--line:#e1dcc6;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--cream);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Montserrat,sans-serif;color:var(--pine);line-height:1.2}
+header{background:var(--pine);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header .row{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font:700 16px Montserrat,sans-serif}header span{font-size:14px;opacity:.85}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:50px;z-index:4;overflow-x:auto}
+nav .row{max-width:900px;margin:0 auto;display:flex;gap:4px;padding:6px 10px}
+nav button{border:0;background:none;font:600 15px Inter,sans-serif;color:var(--mut);padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--pine);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font:800 26px Montserrat,sans-serif;color:var(--pine)}.stat span{color:var(--mut);font-size:14px}
+.stat.warn b{color:var(--red)}
+input,select,textarea{font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdf6;color:var(--ink);width:100%}
+label{font:700 13px Montserrat,sans-serif;color:var(--pine);display:block;margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;font:700 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.pri{background:var(--pine);color:#fff}.sec{background:#fff;color:var(--pine);border:2px solid var(--line)}
+.del{background:#fff;color:var(--red);border:1.5px solid var(--line);min-height:34px;padding:0 12px;font-size:13px}.del.y{background:var(--red);color:#fff;border-color:var(--red)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 200px;width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--sage);color:var(--pine);border-color:var(--pine)}
+.g{border-bottom:1px solid var(--line);padding:12px 0}
+.g:last-child{border-bottom:0}
+.g .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.g .nm{font:700 16px Montserrat,sans-serif;color:var(--pine)}
+.g .ph{color:var(--mut);font-size:14px}.g .ph a{color:var(--mut)}
+.tick{display:flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;cursor:pointer;user-select:none}
+.tick input{width:24px;height:24px;accent-color:var(--pine)}
+.paidrow{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:8px;align-items:center;margin-top:10px}
+.more{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.wa{background:#e8f5ec;color:#11633b;border:1.5px solid #bfe3cc;min-height:34px;padding:0 12px;font-size:13px;border-radius:999px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.tag{display:inline-block;font:700 12px Montserrat,sans-serif;border-radius:999px;padding:3px 9px}
+.tag.inv{background:#fff3d6;color:#7a5a00}.tag.cant{background:#eceae4;color:#6b6b6b}.tag.com{background:#e3f1e8;color:#11633b}
+.tag.paid{background:#e3f1e8;color:#11633b}.tag.unpaid{background:#fbe5e7;color:var(--red)}.tag.in{background:#fff3d6;color:#7a5a00}
+.row2{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.row2:last-child{border-bottom:0}
+.muted{color:var(--mut);font-size:14px}
+.big{font:800 22px Montserrat,sans-serif}
+.msg{min-height:1.4em;font-size:14px;color:var(--mut);margin-top:8px}.msg.err{color:var(--red);font-weight:600}
+.hide{display:none!important}
+.linkbox{background:var(--sage);border-radius:12px;padding:12px;word-break:break-all;font-size:14px;margin-top:10px}
+.post{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.post img{width:90px;height:90px;object-fit:cover;border-radius:10px;background:var(--sage)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;font:600 13px Inter,sans-serif;color:var(--mut);padding:8px 12px;cursor:pointer}
+.seg button.on.todo{background:#fbe5e7;color:var(--red)}.seg button.on.doing{background:#fff3d6;color:#7a5a00}.seg button.on.done{background:#e3f1e8;color:#11633b}
+.bar{height:10px;background:var(--sage);border-radius:999px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pine)}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ppl .p{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}.ppl .p.on{border-color:var(--pine);background:var(--sage)}
+.t.done .nm{text-decoration:line-through;opacity:.6}
+@media(max-width:560px){.paidrow{grid-template-columns:auto 1fr;}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="row"><b>Party admin</b><span id="who"></span></div></header>
+<nav id="tabs" class="hide"><div class="row">
+  <button data-t="guests" class="on">Guests</button><button data-t="tasks">Tasks</button><button data-t="door">Door</button><button data-t="budget">Budget</button><button data-t="room">Party room</button><button data-t="settings">Settings</button><button data-t="admins" id="tabAdmins" class="hide">Admins</button>
+</div></nav>
+<main>
+  <section id="locked" class="card hide"><h2>Admin link needed</h2><p class="muted" style="margin-top:8px">Open this page with your private admin link. Ask SURESH for one.</p></section>
+
+  <!-- GUESTS -->
+  <section id="t-guests" class="tab hide">
+    <div class="stats" id="gstats"></div>
+    <div class="card"><h3>Invite a guest</h3><p class="muted" style="margin:4px 0 10px">Add their name and mobile, then send their personal link on WhatsApp. They tap Yes or No, and say how many are coming. No form to fill.</p>
+      <div class="grid2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Mobile</label><input id="ap" type="tel"></div></div>
+      <button class="btn pri" id="addG" style="margin-top:10px">Add guest</button><p class="msg" id="addGm"></p><div id="addGwa"></div>
+    </div>
+    <div class="tools"><input id="q" type="search" placeholder="Search name or mobile"><div class="chips" id="gfilter"><button class="chip on" data-f="all">All</button><button class="chip" data-f="coming">Coming</button><button class="chip" data-f="invited">No answer yet</button><button class="chip" data-f="cant">Can’t come</button><button class="chip" data-f="unpaid">Not paid</button><button class="chip" data-f="paid">Paid</button></div></div>
+    <div class="card" id="glist"></div>
+    <a class="btn sec" id="csvG">Download guest list (Excel)</a>
+  </section>
+
+  <!-- TASKS -->
+  <section id="t-tasks" class="tab hide">
+    <div class="card"><h3 style="margin-bottom:10px">Give someone a job</h3>
+      <div><label for="tt">What needs doing</label><input id="tt" maxlength="120" placeholder="e.g. Pick up the cake"></div>
+      <div class="grid2" style="margin-top:10px"><div><label for="tw">Who</label><input id="tw" list="people" maxlength="60" placeholder="Pick or type a name"><datalist id="people"></datalist></div><div><label for="td">By when</label><input id="td" maxlength="40" placeholder="e.g. Sat 4 PM"></div></div>
+      <div style="margin-top:10px"><label for="tn">Details (optional)</label><input id="tn" maxlength="300"></div>
+      <button class="btn pri" id="addT" style="margin-top:10px">Add task</button><p class="msg" id="addTm"></p>
+    </div>
+    <div class="card"><h3>Progress</h3><div class="muted" id="tsum" style="margin-top:4px"></div><div class="bar"><i id="tbar" style="width:0"></i></div>
+      <div class="ppl" id="tppl" style="margin-top:12px"></div></div>
+    <div class="tools"><div class="chips" id="tfilter"><button class="chip on" data-f="open">Not done</button><button class="chip" data-f="mine">My tasks</button><button class="chip" data-f="all">All</button></div></div>
+    <div class="card" id="tlist"></div>
+  </section>
+
+  <!-- DOOR -->
+  <section id="t-door" class="tab hide">
+    <div class="stats" id="dstats"></div>
+    <div class="tools"><input id="dq" type="search" placeholder="Type a name or the last digits of a mobile"></div>
+    <div class="card" id="dlist"></div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="t-budget" class="tab hide">
+    <div class="stats" id="bstats"></div>
+    <div class="card"><h3 style="margin-bottom:10px">Add an expense</h3>
+      <div class="grid2"><div><label for="bi">What for</label><input id="bi" placeholder=""></div><div><label for="ba">Amount ($)</label><input id="ba" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+      <div class="grid2" style="margin-top:10px"><div><label for="bp">Paid by</label><input id="bp"></div><div><label for="bn">Note</label><input id="bn"></div></div>
+      <button class="btn pri" id="addB" style="margin-top:10px">Add expense</button><p class="msg" id="addBm"></p>
+    </div>
+    <div class="card" id="blist"></div>
+    <a class="btn sec" id="csvB">Download budget (Excel)</a>
+  </section>
+
+  <!-- ROOM -->
+  <section id="t-room" class="tab hide">
+    <div class="card"><p class="muted">Every post from the party room. Delete anything that shouldn't be there.</p><div style="margin-top:10px" class="tools"><a class="btn sec" href="room.html#show" target="_blank">Open the big-screen slideshow</a></div></div>
+    <div class="card" id="plist"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="t-settings" class="tab hide">
+    <div class="card"><h3>Ticket price</h3><p class="muted" style="margin:4px 0 10px">Used to work out who still owes money. Leave 0 if there is no fixed price.</p>
+      <div class="grid2"><div><label for="fee">Amount ($)</label><input id="fee" type="number" min="0" step="1" inputmode="decimal"></div><div><label for="per">Per</label><select id="per"><option value="family">family</option><option value="person">person</option></select></div></div>
+    </div>
+    <div class="card"><h3>Announcement</h3><p class="muted" style="margin:4px 0 10px">A short line shown at the top of the guest page, for example where to park. Leave empty to hide it.</p>
+      <input id="ann" maxlength="200"></div>
+    <button class="btn pri" id="saveS">Save settings</button><p class="msg" id="saveSm"></p>
+  </section>
+
+  <!-- ADMINS (owner) -->
+  <section id="t-admins" class="tab hide">
+    <div class="card"><h3>Add an admin</h3><p class="muted" style="margin:4px 0 10px">They get their own private link. Send it to them on WhatsApp. You can remove it anytime.</p>
+      <div class="grid2"><div><label for="adn">Name</label><input id="adn"></div><div><label for="ade">Email</label><input id="ade" type="email"></div></div>
+      <button class="btn pri" id="addA" style="margin-top:10px">Make their link</button>
+      <div id="newLink" class="hide"><div class="linkbox" id="newLinkTx"></div><div class="tools" style="margin-top:8px"><button class="btn sec" id="copyL">Copy link</button><a class="wa" id="waL" target="_blank" rel="noopener">Send on WhatsApp</a></div><p class="muted">This link is shown only once. Send it now.</p></div>
+    </div>
+    <div class="card" id="alist"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search), H=new URLSearchParams(location.hash.slice(1));
+const ORG=(P.get('org')||H.get('org')||sessionStorage.getItem('b50v2_org')||'').replace(/[^a-fA-F0-9]/g,'');
+if(ORG)sessionStorage.setItem('b50v2_org',ORG);
+let S=null, gf='all', tab='guests', posts=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $$=n=>(n<0?'-$':'$')+(Math.round(Math.abs(n)*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});
+const api=(a,body)=>fetch('admin.php?a='+a+'&org='+ORG,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false,error:'net'}));
+function twoTap(btn,label,fn){btn.onclick=()=>{if(!btn.classList.contains('y')){btn.classList.add('y');btn.textContent='Yes, '+label.toLowerCase();setTimeout(()=>{btn.classList.remove('y');btn.textContent=label},4000);return}fn()}}
+function digits(p){return String(p).replace(/\D/g,'')}
+function waNum(p){let d=digits(p);if(d.length===10)d='1'+d;return d}
+function owed(g){const s=S.settings;if(!s.fee)return 0;return s.fee_per==='person'?s.fee*(g.party||1):s.fee}
+
+async function load(){const d=await api('state');if(!d.ok){$('locked').classList.remove('hide');return}S=d;
+  $('who').textContent=d.me.name+(d.me.role==='owner'?' (owner)':'');$('tabs').classList.remove('hide');
+  if(d.me.role==='owner')$('tabAdmins').classList.remove('hide');
+  $('fee').value=d.settings.fee||0;$('per').value=d.settings.fee_per;$('ann').value=d.settings.announce||'';
+  render()}
+function render(){if(!S)return;document.querySelectorAll('.tab').forEach(t=>t.classList.add('hide'));$('t-'+tab).classList.remove('hide');
+  ({guests:rGuests,tasks:rTasks,door:rDoor,budget:rBudget,room:rRoom,settings:()=>{},admins:rAdmins})[tab]()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;render()});
+
+/* guests */
+function gTotals(){const G=S.guests;const paid=G.filter(g=>g.paid);const C=G.filter(g=>g.status==='coming');return{coming:C.length,inv:G.filter(g=>g.status==='invited').length,cant:G.filter(g=>g.status==='cant').length,n:G.length,people:C.reduce((s,g)=>s+(g.party||1),0),paid:paid.length,unpaid:C.filter(g=>!g.paid).length,money:paid.reduce((s,g)=>s+(+g.amount||0),0),arrived:G.filter(g=>g.arrived).length}}
+function inviteLink(g){return location.origin+location.pathname.replace(/admin\.html$/,'')+'?t='+g.tok}
+function inviteWa(g){return 'https://wa.me/'+waNum(g.phone)+'?text='+encodeURIComponent('Hi '+g.name.split(' ')[0]+'! You’re invited to Bala’s 50th birthday party on Sunday, December 6. Please tap to tell us if you can come: '+inviteLink(g))}
+function rGuests(){const t=gTotals();
+  $('gstats').innerHTML=`<div class="stat"><b>${t.people}</b><span>people coming (${t.coming} ${t.coming===1?'reply':'replies'})</span></div><div class="stat"><b>${t.inv}</b><span>invited, no answer yet</span></div><div class="stat"><b>${t.paid}</b><span>paid</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid yet</span></div><div class="stat"><b>${$$(t.money)}</b><span>collected</span></div>`;
+  const q=$('q').value.trim().toLowerCase();
+  const list=S.guests.filter(g=>(gf==='all'||(['coming','invited','cant'].includes(gf)?g.status===gf:(gf==='paid')===!!g.paid))&&(!q||g.name.toLowerCase().includes(q)||digits(g.phone).includes(digits(q)||'@@')));
+  const L=$('glist');L.innerHTML=list.length?'':'<p class="muted">No guests here.</p>';
+  list.forEach(g=>{const d=document.createElement('div');d.className='g';const due=owed(g);
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(g.name)}</div><div class="ph"><a href="tel:${esc(digits(g.phone))}">${esc(g.phone)}</a>${g.email?' · '+esc(g.email):''}</div>${g.note?`<div class="muted">${esc(g.note)}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${{coming:'<span class="tag com">Coming</span>',invited:'<span class="tag inv">No answer yet</span>',cant:'<span class="tag cant">Can’t come</span>'}[g.status]}<span class="tag ${g.paid?'paid':'unpaid'}">${g.paid?'Paid':'Not paid'}</span></div></div>
+    <div class="paidrow"><label class="tick"><input type="checkbox" class="pd" ${g.paid?'checked':''}> Paid</label><input class="am" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${due?'Amount ('+due+')':'Amount'}" value="${g.amount||''}"><select class="me"><option value="">How?</option><option ${g.method==='e-transfer'?'selected':''} value="e-transfer">e-Transfer</option><option ${g.method==='cash'?'selected':''} value="cash">Cash</option><option ${g.method==='other'?'selected':''} value="other">Other</option></select><select class="pa" title="People">${Array.from({length:15},(_,k)=>k+1).map(k=>`<option value="${k}" ${(g.party||1)===k?'selected':''}>${k} ${k===1?'person':'people'}</option>`).join('')}</select></div>
+    <div class="more"><input class="nt" placeholder="Note (food, kids, etc.)" value="${esc(g.note)}" style="flex:1 1 200px;width:auto"><select class="stsel" style="width:auto"><option value="invited" ${g.status==='invited'?'selected':''}>No answer yet</option><option value="coming" ${g.status==='coming'?'selected':''}>Coming</option><option value="cant" ${g.status==='cant'?'selected':''}>Can’t come</option></select>
+    ${g.tok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa(g)}">${g.status==='invited'?'Send invite':'Send their link'}</a>`:''}
+    ${!g.paid&&g.status==='coming'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${waNum(g.phone)}?text=${encodeURIComponent('Hi '+g.name.split(' ')[0]+', a friendly reminder about Bala’s 50th birthday party on Sunday, December 6'+(due?' ($'+due+')':'')+'. Thank you!')}">WhatsApp reminder</a>`:''}<button class="btn del">Remove</button></div>`;
+    const set=f=>api('guest',{phone:g.phone,set:f}).then(r=>{if(r.ok){Object.assign(g,f);if('paid' in f||'amount' in f)rGuests()}});
+    d.querySelector('.pd').onchange=e=>{const f={paid:e.target.checked};if(e.target.checked&&!g.amount&&due)f.amount=due;set(f)};
+    d.querySelector('.am').onchange=e=>set({amount:+e.target.value||0});
+    d.querySelector('.me').onchange=e=>set({method:e.target.value});
+    d.querySelector('.pa').onchange=e=>set({party:+e.target.value||1});
+    d.querySelector('.nt').onchange=e=>set({note:e.target.value});
+    d.querySelector('.stsel').onchange=e=>api('guest',{phone:g.phone,set:{status:e.target.value}}).then(r=>{if(r.ok){g.status=e.target.value;rGuests()}});
+    twoTap(d.querySelector('.del'),'Remove',()=>api('guest_remove',{phone:g.phone}).then(r=>{if(r.ok){S.guests=S.guests.filter(x=>x!==g);rGuests()}}));
+    L.append(d)})}
+$('q').oninput=rGuests;
+document.querySelectorAll('#gfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#gfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');gf=c.dataset.f;rGuests()});
+$('addG').onclick=async()=>{const nm=$('an').value.trim(),ph=$('ap').value.trim();const r=await api('guest_add',{name:nm,phone:ph});$('addGwa').innerHTML=r.ok?`<a class="wa" target="_blank" rel="noopener" href="${inviteWa({name:nm,phone:ph,tok:r.tok})}">Send ${esc(nm.split(' ')[0])} the invite on WhatsApp</a>`:'';$('addGm').textContent=r.ok?'Added. Now send the invite:':(r.error==='dup'?'That mobile is already on the list.':'Please add a name and a 10-digit mobile.');$('addGm').className='msg'+(r.ok?'':' err');if(r.ok){$('an').value='';$('ap').value='';load()}};
+$('csvG').href='admin.php?a=csv&what=guests&org='+ORG;$('csvB').href='admin.php?a=csv&what=budget&org='+ORG;
+
+/* tasks */
+let tf='open', tp='';
+const ST={todo:'To do',doing:'Doing',done:'Done'};
+function people(){const n=new Set([...(S.team||[]),...S.tasks.map(t=>t.who).filter(Boolean),...S.guests.map(g=>g.name)]);return [...n]}
+function phoneOf(name){const k=(name||'').trim().toLowerCase();if(!k)return '';if(S.phones&&S.phones[k])return S.phones[k];const g=guestOf(name);return g?g.phone:''}
+function guestOf(name){const k=(name||'').trim().toLowerCase();return k?S.guests.find(g=>g.name.trim().toLowerCase()===k):null}
+function rTasks(){const T=S.tasks,done=T.filter(t=>t.status==='done').length,doing=T.filter(t=>t.status==='doing').length;
+  $('people').innerHTML=people().map(n=>`<option value="${esc(n)}">`).join('');
+  $('tsum').textContent=T.length?`${done} of ${T.length} done, ${doing} in progress, ${T.length-done-doing} not started`:'No tasks yet.';
+  $('tbar').style.width=(T.length?Math.round(done*100/T.length):0)+'%';
+  const by={};T.forEach(t=>{const w=t.who||'Nobody yet';(by[w]=by[w]||{n:0,d:0}).n++;if(t.status==='done')by[w].d++});
+  $('tppl').innerHTML=Object.keys(by).sort().map(w=>`<div class="p ${tp===w?'on':''}" data-w="${esc(w)}"><b>${esc(w)}</b><div class="muted">${by[w].d} of ${by[w].n} done</div><div class="bar"><i style="width:${Math.round(by[w].d*100/by[w].n)}%"></i></div></div>`).join('');
+  $('tppl').querySelectorAll('.p').forEach(e=>e.onclick=()=>{tp=tp===e.dataset.w?'':e.dataset.w;rTasks()});
+  const me=S.me.name.toLowerCase();const rank={doing:0,todo:1,done:2};
+  const list=T.filter(t=>(tf==='all'||(tf==='open'&&t.status!=='done')||(tf==='mine'&&(t.who||'').toLowerCase()===me))&&(!tp||(t.who||'Nobody yet')===tp)).sort((a,b)=>rank[a.status]-rank[b.status]);
+  const L=$('tlist');L.innerHTML=list.length?'':'<p class="muted">Nothing here.</p>';
+  list.forEach(t=>{const d=document.createElement('div');d.className='g t '+t.status;const gu=guestOf(t.who);
+    const first=(t.who||'').split(/\s|,/)[0];const msg='Hi '+first+', a reminder for Sunday: '+t.title+(t.due&&t.due!=='Sun Dec 6'?' (by '+t.due+')':'')+'. Thank you!';
+    const ph=phoneOf(t.who);
+    d.innerHTML=`<div class="top"><div><div class="nm">${esc(t.title)}</div><div class="muted">${t.who?'<b>'+esc(t.who)+'</b>':'Not given to anyone yet'}${t.due?' · by '+esc(t.due):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<div class="muted" style="font-size:12px">Updated by ${esc(t.upd_by||t.by)}</div></div></div>
+    <div class="more"><div class="seg">${['todo','doing','done'].map(k=>`<button class="${k}${t.status===k?' on':''}" data-s="${k}">${ST[k]}</button>`).join('')}</div>
+    <input class="who" list="people" value="${esc(t.who)}" placeholder="Give to..." style="flex:1 1 140px;width:auto">
+    ${t.who&&t.status!=='done'?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${ph?waNum(ph):''}?text=${encodeURIComponent(msg)}">Remind${ph?'':' (pick contact)'}</a>`:''}
+    ${t.who?`<button class="btn sec setph" style="min-height:34px;padding:0 12px;font-size:13px">${ph?'Mobile ✓':'Add mobile'}</button>`:''}
+    <button class="btn del">Remove</button></div>`;
+    const set=f=>api('task_set',{id:t.id,set:f}).then(r=>{if(r.ok){Object.assign(t,r.task);rTasks()}});
+    d.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>set({status:b.dataset.s}));
+    d.querySelector('.who').onchange=e=>set({who:e.target.value});
+    const sp=d.querySelector('.setph');if(sp)sp.onclick=()=>{const box=document.createElement('div');box.className='more';box.innerHTML=`<input type="tel" placeholder="${esc(first)}’s mobile" value="${esc(ph||'')}" style="flex:1 1 160px;width:auto"><button class="btn pri" style="min-height:34px">Save</button><span class="muted"></span>`;sp.replaceWith(box);
+      box.querySelector('button').onclick=async()=>{const v=box.querySelector('input').value.trim();const r=await api('person_phone',{name:t.who,phone:v});if(r.ok){const k=t.who.trim().toLowerCase();S.phones=S.phones||{};if(v)S.phones[k]=v;else delete S.phones[k];rTasks()}else box.querySelector('span').textContent='Please type a 10-digit mobile.'}};
+    twoTap(d.querySelector('.del'),'Remove',()=>api('task_remove',{id:t.id}).then(r=>{if(r.ok){S.tasks=S.tasks.filter(x=>x!==t);rTasks()}}));
+    L.append(d)})}
+document.querySelectorAll('#tfilter .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#tfilter .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');tf=c.dataset.f;rTasks()});
+$('addT').onclick=async()=>{const r=await api('task_add',{title:$('tt').value,who:$('tw').value,due:$('td').value,note:$('tn').value});$('addTm').textContent=r.ok?'Added.':'Please say what needs doing.';$('addTm').className='msg'+(r.ok?'':' err');if(r.ok){S.tasks.push(r.task);['tt','tw','td','tn'].forEach(i=>$(i).value='');rTasks()}};
+
+/* door */
+function rDoor(){const t=gTotals();$('dstats').innerHTML=`<div class="stat"><b>${t.arrived}</b><span>arrived</span></div><div class="stat"><b>${Math.max(0,t.coming-t.arrived)}</b><span>still to come</span></div><div class="stat ${t.unpaid?'warn':''}"><b>${t.unpaid}</b><span>not paid</span></div>`;
+  const q=$('dq').value.trim().toLowerCase();const list=S.guests.filter(g=>!q||g.name.toLowerCase().includes(q)||(digits(q)&&digits(g.phone).endsWith(digits(q))));
+  const L=$('dlist');L.innerHTML=list.length?'':'<p class="muted">Nobody matches. Add them on the Guests tab.</p>';
+  list.slice(0,60).forEach(g=>{const d=document.createElement('div');d.className='row2';
+    d.innerHTML=`<div><div class="nm" style="font:700 16px Montserrat;color:var(--pine)">${esc(g.name)}</div><div class="muted">${esc(g.phone)} ${g.paid?'<span class="tag paid">Paid</span>':'<span class="tag unpaid">Not paid</span>'}</div></div><label class="tick"><input type="checkbox" ${g.arrived?'checked':''}> Arrived</label>`;
+    d.querySelector('input').onchange=e=>api('guest',{phone:g.phone,set:{arrived:e.target.checked}}).then(r=>{if(r.ok){g.arrived=e.target.checked;rDoor()}});L.append(d)})}
+$('dq').oninput=rDoor;
+
+/* budget */
+function rBudget(){const out=S.budget.reduce((s,r)=>s+(+r.amount||0),0),inn=gTotals().money;
+  $('bstats').innerHTML=`<div class="stat"><b>${$$(inn)}</b><span>money in (paid guests)</span></div><div class="stat"><b>${$$(out)}</b><span>spent</span></div><div class="stat ${inn-out<0?'warn':''}"><b>${$$(inn-out)}</b><span>balance</span></div>`;
+  const L=$('blist');L.innerHTML=S.budget.length?'':'<p class="muted">No expenses yet. Add the hall, food, DJ, decorations, gifts...</p>';
+  S.budget.forEach(r=>{const d=document.createElement('div');d.className='row2';d.innerHTML=`<div><b>${esc(r.item)}</b><div class="muted">${r.paid_by?'Paid by '+esc(r.paid_by)+' · ':''}${esc(r.note)}${r.note?' · ':''}added by ${esc(r.by)}</div></div><div style="text-align:right"><div class="big">${$$(r.amount)}</div><button class="btn del">Remove</button></div>`;
+    twoTap(d.querySelector('.del'),'Remove',()=>api('budget_remove',{id:r.id}).then(x=>{if(x.ok){S.budget=S.budget.filter(y=>y!==r);rBudget()}}));L.append(d)})}
+$('addB').onclick=async()=>{const r=await api('budget_add',{item:$('bi').value,amount:$('ba').value,paid_by:$('bp').value,note:$('bn').value});$('addBm').textContent=r.ok?'Added.':'Please say what it was for.';$('addBm').className='msg'+(r.ok?'':' err');if(r.ok){['bi','ba','bp','bn'].forEach(i=>$(i).value='');await load();tab='budget';render()}};
+
+/* room */
+async function rRoom(){const d=await fetch('room.php?a=feed',{cache:'no-store'}).then(r=>r.json()).catch(()=>({items:[]}));posts=d.items||[];
+  const L=$('plist');L.innerHTML=posts.length?'':'<p class="muted">No posts yet.</p>';
+  posts.forEach(it=>{const e=document.createElement('div');e.className='post';e.innerHTML=`${it.photo?`<img src="room.php?a=img&id=${it.id}" alt="" loading="lazy">`:'<div style="width:90px;height:90px;border-radius:10px;background:var(--sage);display:grid;place-items:center;color:var(--mut);font-size:13px">Wish</div>'}<div><b>${esc(it.name)}</b><div class="muted">${esc(it.text)}</div></div><button class="btn del">Delete</button>`;
+    twoTap(e.querySelector('.del'),'Delete',async()=>{const fd=new FormData();fd.append('org',ORG);fd.append('id',it.id);const r=await fetch('room.php?a=del',{method:'POST',body:fd}).then(r=>r.json()).catch(()=>({}));if(r.ok)e.remove()});L.append(e)})}
+
+/* settings */
+$('saveS').onclick=async()=>{const r=await api('settings',{fee:$('fee').value,fee_per:$('per').value,announce:$('ann').value});$('saveSm').textContent=r.ok?'Saved.':'Could not save. Please try again.';$('saveSm').className='msg'+(r.ok?'':' err');if(r.ok)load()};
+
+/* admins */
+function rAdmins(){const L=$('alist');L.innerHTML=S.admins.length?'<h3 style="margin-bottom:6px">Admins</h3>':'<p class="muted">No other admins yet.</p>';
+  S.admins.forEach(a=>{const d=document.createElement('div');d.className='row2';d.innerHTML=`<div><b>${esc(a.name)}</b><div class="muted">${esc(a.email)}</div></div><button class="btn del">Remove</button>`;
+    twoTap(d.querySelector('.del'),'Remove',()=>api('admin_remove',{id:a.id}).then(r=>{if(r.ok){S.admins=S.admins.filter(x=>x!==a);rAdmins()}}));L.append(d)})}
+$('addA').onclick=async()=>{const n=$('adn').value.trim();if(!n)return;const r=await api('admin_add',{name:n,email:$('ade').value});if(!r.ok)return;
+  const link=location.origin+location.pathname+'#org='+r.code;$('newLinkTx').textContent=link;$('newLink').classList.remove('hide');
+  $('waL').href='https://wa.me/?text='+encodeURIComponent('Hi '+n.split(' ')[0]+', here is your admin link for Bala’s 50th birthday party. Please keep it private: '+link);
+  $('copyL').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>$('copyL').textContent='Copied');
+  $('adn').value='';$('ade').value='';const d=await api('state');S.admins=d.admins;rAdmins()};
+
+if(!ORG){$('locked').classList.remove('hide')}else load();
+setInterval(()=>{if(S&&(tab==='door'||tab==='guests'||tab==='tasks')&&!document.activeElement.matches('input,select,textarea'))api('state').then(d=>{if(d.ok){S=d;render()}})},20000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You’re invited: Bala’s 50th">
+<meta property="og:description" content="Sunday, December 6, 6 PM, Mirage Banquet Hall. Tap to register and see the details.">
+<meta property="og:image" content="https://otonus.ai/bala-birthday-v2/og.jpg">
+<meta property="og:url" content="https://otonus.ai/bala-birthday-v2/">
+<meta name="twitter:card" content="summary_large_image">
+<title>Bala’s 50th</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Step 1 of the Bala rebuild (case study, hub council/bala-case-study-01): the simple Tamils setup with Bala's look.
+   Light on purpose: poster as a normal image file, no canvas, no blur, no looping animation, countdown changes once a minute.
+   COLOUR from SURESH's invite poster: cream, gold, olive leaf green, a touch of maroon. No purple. */
+:root{color-scheme:light;--cream:#fbf6ea;--cream2:#f4ecd8;--olive:#45561c;--olive2:#566a26;--gold:#b8860b;--gold-l:#e6c36a;--maroon:#7a1f24;--ink:#2a2618;--mut:#6a6350;--line:#e6dcc0;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;background:var(--cream)}
+h1,h2,h3,p{margin:0}
+img{display:block;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto}
+.band{padding:clamp(16px,3vw,36px) max(5vw,16px)}
+h2{font:800 clamp(26px,4vw,38px)/1.15 "Playfair Display",Georgia,serif;color:var(--olive)}
+h2 .s{font:400 1.2em "Great Vibes",cursive;color:var(--gold)}
+h3{font:700 15px Inter,sans-serif;letter-spacing:.05em;color:var(--olive)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;font:700 16px Inter,sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--olive)}
+.btn.pri{background:var(--olive);color:#fff}
+.btn.sec{background:#fff;color:var(--olive);border-color:var(--line)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--maroon);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,3vw,26px)}
+
+/* hero: poster beside the invitation (poster first on phones) */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,4vw,48px);align-items:center}
+.poster{margin:0;border-radius:var(--r);overflow:hidden;border:3px solid var(--gold-l);background:var(--cream2)}
+.poster img{width:100%;height:auto;aspect-ratio:620/910}
+.inv{text-align:center}
+.eyebrow{font:600 13px Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--olive)}
+.inv h1{margin-top:6px;font:800 clamp(44px,7vw,76px)/1 "Playfair Display",Georgia,serif;color:var(--olive)}
+.inv h1 b{color:var(--gold);font-variant-numeric:lining-nums}
+.inv .script{display:block;font:400 clamp(34px,5vw,54px)/1.1 "Great Vibes",cursive;color:var(--maroon);margin-top:4px}
+.line{width:120px;height:2px;margin:16px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.inv p.lead{font-size:18px;color:var(--mut)}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+.announce{margin:0 auto 14px;background:#fff3d6;border:1.5px solid #ecd9a0;color:#5a4300;border-radius:14px;padding:12px 16px;font-weight:600}
+.coming{margin-top:14px;font-weight:600;color:var(--olive)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.poster{max-width:420px;margin:0 auto}}
+
+/* when and where */
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.cd{background:var(--olive);color:#fff;border:0}
+.cd h3{color:var(--gold-l)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{background:#ffffff14;border:1px solid #e6c36a55;border-radius:14px;padding:12px 6px;text-align:center}
+.tile b{display:block;font:800 clamp(30px,5vw,44px)/1 "Playfair Display",Georgia,serif;color:var(--gold-l);font-variant-numeric:lining-nums tabular-nums}
+.tile span{font-size:13px;color:#e9ecd9}
+.cd p{margin-top:12px;color:#e9ecd9;font-size:15px}
+.facts{display:grid;gap:14px}
+.fact{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center}
+.cal{width:58px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);text-align:center}
+.cal span{display:block;background:var(--maroon);color:#fff;font:700 12px Inter,sans-serif;padding:3px 0}
+.cal b{display:block;font:800 24px/1.2 "Playfair Display",Georgia,serif;color:var(--olive)}
+.cal small{display:block;font-size:11px;color:var(--mut);padding-bottom:4px}
+.ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--cream2);border:1.5px solid var(--line);font:700 12px Inter,sans-serif;color:var(--olive)}
+.fact b.k{display:block;font:600 13px Inter,sans-serif;color:var(--mut)}
+.fact .v{font:700 17px Inter,sans-serif}
+.fact a{color:var(--olive);font-weight:600}
+@media(max-width:760px){.dash{grid-template-columns:minmax(0,1fr)}}
+
+/* the evening */
+.prog{list-style:none;margin:16px 0 0;padding:6px clamp(16px,3vw,24px)}
+.prog li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prog li:last-child{border-bottom:0}
+.prog time{justify-self:start;background:var(--olive);color:#fff;font:700 14px Inter,sans-serif;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.note{font-size:15px;color:var(--mut);margin-top:12px}
+@media(max-width:520px){.prog li{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* register */
+.tint{background:var(--cream2)}
+.regform{max-width:640px;margin-top:14px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+label{font:700 14px Inter,sans-serif;color:var(--olive)}
+label i{font-weight:400;color:var(--mut);font-style:normal}
+input{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;font:16px Inter,sans-serif;background:#fffdf7}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+.err{color:var(--maroon);font-size:14px;min-height:1.2em}
+.done{display:none;text-align:center}.done.on{display:block}
+.done p{color:var(--mut);margin-top:8px}
+.okbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.okmore{font-size:14px;margin-top:14px!important}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--olive);text-decoration:underline;cursor:pointer}
+
+footer{background:var(--olive);color:#e9ecd9;text-align:center;padding:36px 16px}
+footer .x{font:400 42px "Great Vibes",cursive;color:var(--gold-l)}
+footer p{font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+  <figure class="poster"><img src="img/poster.webp" width="620" height="910" alt="Invitation poster for Bala’s 50th birthday: Sunday, December 6, 2026, 6 PM, Mirage Banquet Hall, Etobicoke. Attire: sarees and salwars."></figure>
+  <div class="inv">
+    <p id="announce" class="announce" hidden></p>
+    <p class="eyebrow">You’re invited</p>
+    <h1>Bala’s <b>50th</b></h1>
+    <span class="script">Birthday celebration</span>
+    <div class="line"></div>
+    <p class="lead">Sunday, December 6, 2026 · 6:00 PM<br>Mirage Banquet Hall, Etobicoke</p>
+    <div class="cta"><a class="btn pri" href="#register" id="heroReg">Register now</a><a class="btn sec" href="room.html">Party room</a></div>
+    <p id="coming" class="coming" hidden></p>
+  </div>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap dash">
+  <div class="card cd">
+    <h3>COUNTING DOWN TO THE PARTY</h3>
+    <div class="tiles"><div class="tile"><b id="cd-d">0</b><span>days</span></div><div class="tile"><b id="cd-h">0</b><span>hours</span></div><div class="tile"><b id="cd-m">0</b><span>minutes</span></div></div>
+    <p id="cd-note">Until we gather, Sunday, December 6 at 6:00 PM.</p>
+  </div>
+  <div class="card facts">
+    <div class="fact"><div class="cal"><span>DEC</span><b>6</b><small>Sunday</small></div><div><b class="k">Date</b><span class="v">Sunday, December 6, 2026</span></div></div>
+    <div class="fact"><div class="ic">TIME</div><div><b class="k">Time</b><span class="v">6:00 PM. Please be on time</span></div></div>
+    <div class="fact"><div class="ic">VENUE</div><div><b class="k">Venue</b><span class="v">Mirage Banquet Hall</span><span style="display:block;color:var(--mut);font-size:15px">1917 Albion Road, Etobicoke</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Mirage+Banquet+Hall+1917+Albion+Road+Etobicoke" target="_blank" rel="noopener">Get directions</a></div></div>
+    <div class="fact"><div class="ic">DRESS</div><div><b class="k">Dress</b><span class="v" style="font-weight:600;font-size:16px">Ladies in sarees or salwars, gentlemen in smart casual or traditional wear</span></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="evening"><div class="wrap">
+  <h2>The <span class="s">evening</span></h2>
+  <ol class="prog card">
+    <li><time>6:00 PM</time><span>Arrive, say hello and take your seats in the hall</span></li>
+    <li><time>About 7 PM</time><span>A friend brings Bala in, and the celebration begins</span></li>
+    <li><time>Then</time><span>Wishes, photos, dinner and time together</span></li>
+  </ol>
+  <p class="note">On the night, share your photos and wishes for Bala in the <a href="room.html" style="color:var(--olive);font-weight:600">party room</a>. They show on the big screen.</p>
+</div></section>
+
+<section class="band tint" id="register"><div class="wrap">
+  <div id="regHead"><h2>Register, <span class="s">it takes a minute</span></h2><p class="note" style="margin-top:6px">Just your name and mobile, so we know you’re coming. Email is optional.</p></div>
+  <div class="regform">
+    <form class="card" id="f" novalidate>
+      <input type="text" id="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="row2">
+        <div class="f"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name"></div>
+        <div class="f"><label for="mb">Mobile</label><input id="mb" type="tel" autocomplete="tel"></div>
+      </div>
+      <div class="f"><label for="em">Email <i>(optional)</i></label><input id="em" type="email" autocomplete="email"></div>
+      <p class="err" id="er" role="alert"></p>
+      <button class="btn pri" type="submit">Register</button>
+    </form>
+    <div class="card done" id="ok" role="status"><h2 id="okh" style="font-size:28px">See you there!</h2><p id="okp">You’re all set. On the night, share your photos and wishes in the party room.</p>
+      <div class="okbtns"><a class="btn pri" href="room.html">Party room</a><a class="btn sec" id="cal" download="bala-50th.ics">Add to calendar</a></div>
+      <p class="okmore"><button class="lnk" id="change" hidden>Change my answer</button><span id="changeSep" hidden> · </span><button class="lnk" id="again">Register someone else</button> · <button class="lnk" id="notme">Not you?</button></p></div>
+    <div class="card done" id="rsvp" role="status"><h2 id="rvh" style="font-size:28px">Hi!</h2><p id="rvp">Are you coming to Bala’s 50th on Sunday, December 6?</p>
+      <div class="okbtns" id="rvq"><button class="btn pri" id="rvYes">Yes, I’m coming</button><button class="btn sec" id="rvNo">Sorry, I can’t</button></div>
+      <div id="rvn" hidden><p style="font-weight:600;margin-top:16px">How many of you are coming, including you?</p><div class="okbtns" id="rvnum"></div></div>
+      <p class="err" id="rver" role="alert"></p></div>
+  </div>
+</div></section>
+</main>
+
+<footer>
+  <p class="x">Happy 50th, Bala</p>
+  <p>A private celebration, organised by friends and family. Event page by Otonus Events.</p>
+</footer>
+
+<script>
+{
+  const EV={start:new Date(2026,11,6,18,0,0),when:'Sunday, December 6',day:'Sunday, December 6, from 6 PM',ask:'Are you coming to Bala’s 50th on Sunday, December 6?',
+    ics:['DTSTART:20261206T230000Z','DTEND:20261207T040000Z','SUMMARY:Bala’s 50th','LOCATION:Mirage Banquet Hall\\, 1917 Albion Road\\, Etobicoke']};
+  const el=id=>document.getElementById(id);
+  /* Countdown in minutes only, refreshed every 30 seconds: no ticking animation keeping the phone busy. */
+  const tick=()=>{const s=Math.max(0,Math.floor((EV.start-Date.now())/1000));
+    el('cd-d').textContent=Math.floor(s/86400);el('cd-h').textContent=Math.floor(s%86400/3600);el('cd-m').textContent=Math.floor(s%3600/60);
+    if(s===0){el('cd-note').textContent=Date.now()-EV.start<6*3600e3?'It’s party day! See you in the hall.':'We celebrated on '+EV.when+'. Thank you, everyone!';return false}return true};
+  if(tick()){const t=setInterval(()=>{if(!tick())clearInterval(t)},30000)}
+
+  const f=el('f'),ok=el('ok'),er=el('er');
+  f.addEventListener('submit',e=>{e.preventDefault();
+    const nm=el('nm').value.trim(),mb=el('mb').value.replace(/\D/g,'');
+    if(!nm){er.textContent='Please add your name.';el('nm').focus();return}
+    if(mb.length<10){er.textContent='Please add your mobile number.';el('mb').focus();return}
+    const em=el('em').value.trim(),btn=f.querySelector('button[type=submit]');
+    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Please check your email, or leave it empty.';el('em').focus();return}
+    er.textContent='';btn.disabled=true;btn.textContent='Sending...';
+    fetch('api.php?a=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,phone:el('mb').value.trim(),email:em,hp:''})})
+      .then(r=>r.json().catch(()=>({ok:false})))
+      .then(d=>{btn.disabled=false;btn.textContent='Register';
+        if(!d.ok){er.textContent=d.error==='busy'?'Too many tries from this network. Please try again in a while.':'Sorry, that did not go through. Please try again.';return}
+        el('okh').textContent=(d.again?'Welcome back, ':'See you there, ')+nm.split(' ')[0]+'!';
+        el('okp').textContent=d.again?'You were already on the list, and we’ve updated your details.':'You’re all set. On the night, share your photos and wishes in the party room.';
+        try{localStorage.setItem('b50v2_name',nm);localStorage.setItem('b50v2_reg',JSON.stringify({name:nm,t:d.t||'',status:'coming',party:1,at:Date.now()}))}catch(e){}
+        f.style.display='none';ok.classList.add('on');regView(nm);ok.scrollIntoView({block:'center'});})
+      .catch(()=>{btn.disabled=false;btn.textContent='Register';er.textContent='No connection. Please check your internet and try again.'});});
+  el('again').addEventListener('click',()=>{f.reset();ok.classList.remove('on');f.style.display='';el('regHead').style.display='';el('nm').focus();});
+  el('notme').addEventListener('click',()=>{try{localStorage.removeItem('b50v2_reg')}catch(e){}f.reset();ok.classList.remove('on');el('rsvp').classList.remove('on');f.style.display='';el('regHead').style.display='';
+    el('heroReg').textContent='Register now';el('nm').focus();});
+  el('cal').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Otonus//Party//EN','BEGIN:VEVENT','UID:bala50-v2@otonus.ai','DTSTAMP:20261210T000000Z',...EV.ics,'END:VEVENT','END:VCALENDAR'].join('\r\n'));
+  function regView(nm){el('regHead').style.display='none';el('okh').textContent='You’re registered, '+nm.split(' ')[0]+'!';
+    if(!el('okp').dataset.keep)el('okp').textContent='See you on '+EV.day+'. On the night, share your photos and wishes in the party room.';
+    el('heroReg').textContent='✓ You’re registered';}
+  /* Personal invite links (?t=...) from the organiser page: the guest taps Yes or No and says how many are coming. */
+  const rv=el('rsvp');let me=null;
+  const save=o=>{try{localStorage.setItem('b50v2_reg',JSON.stringify(Object.assign({at:Date.now()},o)))}catch(e){}};
+  function showOnly(x){f.style.display='none';el('regHead').style.display='none';ok.classList.remove('on');rv.classList.remove('on');x.classList.add('on')}
+  function askView(){el('rvh').textContent='Hi '+me.name.split(' ')[0]+'!';el('rvp').textContent=EV.ask;
+    el('rvq').hidden=false;el('rvn').hidden=true;el('rver').textContent='';el('rvYes').textContent='Yes, I’m coming';el('rvNo').hidden=false;showOnly(rv)}
+  function cantView(){el('rvh').textContent='We’ll miss you, '+me.name.split(' ')[0]+'!';el('rvp').textContent='Thanks for letting us know. If your plans change, tap below.';
+    el('rvq').hidden=false;el('rvn').hidden=true;el('rvYes').textContent='I can come after all';el('rvNo').hidden=true;showOnly(rv);el('heroReg').textContent='Register now'}
+  function comingView(){showOnly(ok);regView(me.name);if(me.party>1)el('okp').textContent='See you on '+EV.day+'. We’ve saved '+me.party+' places for you. On the night, share your photos and wishes in the party room.';
+    el('change').hidden=!me.t;el('changeSep').hidden=!me.t}
+  el('rvnum').innerHTML=[1,2,3,4,5,6].map(n=>'<button class="btn sec" data-n="'+n+'" style="min-width:64px">'+(n===6?'6+':n)+'</button>').join('');
+  async function answer(st,n){el('rver').textContent='';
+    const d=await fetch('api.php?a=rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:me.t,status:st,party:n||1})}).then(r=>r.json()).catch(()=>({ok:false}));
+    if(!d.ok){el('rver').textContent='Sorry, that did not go through. Please try again.';return}
+    me.status=st;if(st==='coming')me.party=d.party;save(me);try{localStorage.setItem('b50v2_name',me.name)}catch(e){}
+    st==='coming'?comingView():cantView();el('register').scrollIntoView({block:'start'})}
+  el('rvYes').onclick=()=>{el('rvq').hidden=true;el('rvn').hidden=false};
+  el('rvNo').onclick=()=>answer('cant');
+  el('rvnum').querySelectorAll('button').forEach(b=>b.onclick=()=>answer('coming',+b.dataset.n));
+  el('change').onclick=()=>askView();
+  function show(){if(me.status==='invited')askView();else if(me.status==='cant')cantView();else comingView()}
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('b50v2_reg')||'null')}catch(e){}
+  const TK=(new URLSearchParams(location.search).get('t')||'').toLowerCase();
+  if(/^[a-f0-9]{24}$/.test(TK)){
+    fetch('api.php?a=me&t='+TK,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!d.ok)return;
+      me={name:d.name,t:TK,status:d.status,party:d.party};save(me);history.replaceState(null,'',location.pathname+'#register');show();
+      setTimeout(()=>el('register').scrollIntoView({block:'start'}),300)}).catch(()=>{});
+  }else if(saved&&saved.name){me={name:saved.name,t:saved.t||'',status:saved.status||'coming',party:saved.party||1};
+    if(me.status==='invited'&&!me.t)me.status='coming';show()}
+
+  fetch('api.php?a=info',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d&&d.announce){el('announce').textContent=d.announce;el('announce').hidden=false}
+    if(d&&d.coming>=5){el('coming').textContent=d.coming+' friends are coming';el('coming').hidden=false}}).catch(()=>{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fbf6ee">
+<title>Event room</title>
+<link rel="preconnect" href="https://pnehvzkbsjultvsjcexz.supabase.co">
+<style>
+:root{--bg:#fbf6ee;--card:#fff;--ink:#3a2a1e;--soft:#7a6656;--line:#eadfce;--gold:#e39b1b;--gold2:#c97c06;--leaf:#4f7a3a;--rose:#c8566b;--mine:#fff3dc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+header{padding:12px 16px calc(10px);background:linear-gradient(#fff8ea,#fbf6ee);border-bottom:1px solid var(--line);text-align:center}
+header h1{margin:0;font:600 20px/1.2 Georgia,"Times New Roman",serif}
+header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+#join{flex:1;display:grid;place-items:center;padding:24px}
+#join form{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 30px #c9a26a22}
+#join h2{margin:0 0 4px;font:600 22px Georgia,serif}
+#join p{margin:0 0 14px;color:var(--soft)}
+#join input{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf9;font-size:18px}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:var(--gold);color:#fff;font-weight:600;cursor:pointer}
+.btn:active{background:var(--gold2)}
+#join .btn{width:100%;margin-top:12px;font-size:18px}
+.err{color:var(--rose);font-size:14px;margin:8px 0 0}
+#room{flex:1;display:flex;flex-direction:column;min-height:0}
+#feed{flex:1;overflow-y:auto;padding:12px 12px 8px;overscroll-behavior:contain}
+#older{display:block;margin:0 auto 10px;background:none;border:1px solid var(--line);border-radius:20px;padding:6px 14px;color:var(--soft)}
+.msg{max-width:min(78%,420px);margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px;box-shadow:0 1px 2px #0000000a}
+.msg.mine{margin-left:auto;background:var(--mine);border-radius:16px 16px 4px 16px}
+.who{font-size:13px;font-weight:600;color:var(--leaf);padding:0 4px 4px}
+.msg.mine .who{color:var(--gold2)}
+.txt{padding:0 4px;white-space:pre-wrap;word-wrap:break-word}
+.when{font-size:11px;color:var(--soft);text-align:right;padding:2px 4px 0}
+.media{position:relative;display:block;width:100%;border:0;padding:0;border-radius:12px;overflow:hidden;background:#f1e6d4;cursor:pointer}
+.media img,.media video{display:block;width:100%;height:100%;object-fit:cover}
+.media .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 4px #0008}
+.media .play b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#0006;font-size:22px}
+.note{font-size:13px;color:var(--soft);padding:6px 4px 0}
+.bar{height:5px;border-radius:3px;background:#f1e6d4;margin:6px 4px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.retry{margin:6px 4px 0;background:none;border:1px solid var(--rose);color:var(--rose);border-radius:10px;padding:4px 10px}
+audio{width:100%;margin-top:4px}
+#newpill{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--leaf);color:#fff;border:0;border-radius:20px;padding:8px 16px;box-shadow:0 4px 14px #0002}
+footer{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fffaf2;border-top:1px solid var(--line)}
+footer textarea{flex:1;resize:none;max-height:120px;border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;background:#fff;min-height:44px}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.round.send{background:var(--gold);border-color:var(--gold);color:#fff}
+.round.rec{background:var(--rose);border-color:var(--rose);color:#fff}
+#viewer{position:fixed;inset:0;background:#1d1510f2;display:grid;place-items:center;z-index:5}
+#viewer img,#viewer video{max-width:100vw;max-height:100vh}
+#viewer button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="title">Event room</h1><p id="sub">Photos, videos and wishes, all in one place</p></header>
+
+<section id="join" hidden>
+  <form id="joinForm" autocomplete="on">
+    <h2>Welcome!</h2>
+    <p>Type your name, then share photos, videos and wishes with everyone here.</p>
+    <input id="name" name="name" maxlength="60" autocomplete="name" placeholder="Your name" required>
+    <button class="btn" id="joinBtn">Join the room</button>
+    <p class="err" id="joinErr" hidden></p>
+  </form>
+</section>
+
+<section id="room" hidden>
+  <div id="feed" aria-live="polite"><button id="older" hidden>See earlier posts</button><div id="list"></div></div>
+  <button id="newpill" hidden>New posts ↓</button>
+  <footer>
+    <button class="round" id="pick" aria-label="Add photos or videos">+</button>
+    <input type="file" id="files" accept="image/*,video/*" multiple hidden>
+    <textarea id="text" rows="1" maxlength="1500" placeholder="Write a wish..."></textarea>
+    <button class="round" id="mic" aria-label="Record a voice wish">🎙</button>
+    <button class="round send" id="send" aria-label="Send" hidden>➤</button>
+  </footer>
+</section>
+
+<div id="viewer" hidden><button aria-label="Close">✕</button></div>
+
+<script src="media.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const SLUG = (new URLSearchParams(location.search).get("e") || "").toLowerCase();
+const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const FN = DEV ? "/fn" : "https://pnehvzkbsjultvsjcexz.supabase.co/functions/v1/room";
+const TOKEN_KEY = "otonus-room-" + SLUG;
+let me = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); // {token, name}
+const shown = new Map(); // id -> element
+let more = null, live = "", lastV = 0;
+
+async function api(a, body = {}) {
+  try {
+    const r = await fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a, ...body }) });
+    const j = await r.json();
+    if (!j.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { status: r.status, final: j.final });
+    return j;
+  } catch (e) { if (!e.status) e.message = "No connection. Trying again..."; throw e; }
+}
+// Only show links that point at our storage, never anything else someone might slip in.
+const okUrl = u => { try { const h = new URL(u, location.href); return DEV ? h.host === location.host : h.protocol === "https:" && /(\.r2\.cloudflarestorage\.com|\.b-cdn\.net)$/.test(h.hostname); } catch (_) { return false; } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const time = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+const ratio = (w, h) => (w > 0 && h > 0 ? Math.max(0.56, Math.min(1.8, h / w)) : 0.75);
+
+function bubble(it, mine) {
+  const el = document.createElement("article");
+  el.className = "msg" + (mine ? " mine" : "");
+  el.dataset.id = it.id; el.dataset.at = it.at || "";
+  fill(el, it);
+  return el;
+}
+function fill(el, it) {
+  let m = "";
+  const box = `style="aspect-ratio:1/${ratio(it.w, it.h)}"`;
+  if (it.kind === "photo" && okUrl(it.thumb)) m = `<button class="media" ${box} data-full="${esc(okUrl(it.full) ? it.full : it.thumb)}"><img src="${esc(it.thumb)}" loading="lazy" decoding="async" alt="Photo from ${esc(it.name)}"></button>`;
+  else if (it.kind === "video") {
+    const ready = it.status === "ready" && okUrl(it.hls);
+    m = `<button class="media" ${box} ${ready ? `data-hls="${esc(it.hls)}"` : "disabled"}>${okUrl(it.thumb) ? `<img src="${esc(it.thumb)}" loading="lazy" decoding="async" alt="">` : ""}<span class="play">${ready ? "<b>▶</b>" : "Video getting ready..."}</span></button>`;
+  } else if (it.kind === "voice" && okUrl(it.full)) m = `<audio controls preload="none" src="${esc(it.full)}"></audio>`;
+  el.innerHTML = `<div class="who">${esc(it.name)}</div>${m}${it.body ? `<div class="txt">${esc(it.body)}</div>` : ""}<div class="when">${esc(time(it.at))}</div>`;
+}
+const atBottom = () => { const f = $("#feed"); return f.scrollHeight - f.scrollTop - f.clientHeight < 80; };
+const toBottom = () => { const f = $("#feed"); f.scrollTop = f.scrollHeight; $("#newpill").hidden = true; };
+
+// Items arrive newest first; the chat shows oldest at the top.
+function addItems(items, older) {
+  const list = $("#list"), stick = atBottom(), f = $("#feed"), h0 = f.scrollHeight;
+  let fresh = 0;
+  for (const it of older ? items : [...items].reverse()) {
+    const old = shown.get(it.id);
+    if (old) { if (old.dataset.status !== it.status) { fill(old, it); old.dataset.status = it.status; } continue; }
+    const el = bubble(it, mineIds.has(it.id)); el.dataset.status = it.status;
+    shown.set(it.id, el);
+    const pending = document.querySelector(`[data-pending="${it.id}"]`);
+    if (pending) { pending.replaceWith(el); continue; }
+    if (older) list.prepend(el); else { list.append(el); fresh++; }
+  }
+  if (older) f.scrollTop += f.scrollHeight - h0;
+  else if (stick) toBottom(); else if (fresh) $("#newpill").hidden = false;
+}
+const mineIds = new Set(JSON.parse(localStorage.getItem(TOKEN_KEY + "-mine") || "[]"));
+const rememberMine = id => { mineIds.add(id); localStorage.setItem(TOKEN_KEY + "-mine", JSON.stringify([...mineIds].slice(-500))); };
+
+async function loadFeed(older) {
+  const j = await api("feed", { token: me.token, before: older ? more : undefined });
+  $("#title").textContent = j.title; document.title = j.title;
+  if (!older) live = j.live;
+  more = j.more; $("#older").hidden = !more;
+  addItems(j.items, older);
+}
+// Every phone checks one small file in storage every few seconds (cheap, and it never touches our server).
+let polls = 0;
+async function poll() {
+  // Every ~90 seconds also ask the server for the full newest page, in case two posts landed at the same moment.
+  if (!document.hidden && live && ++polls % 15 === 0) { try { await loadFeed(false); } catch (_) {} }
+  else if (!document.hidden && live) {
+    try {
+      const r = await fetch(live, { cache: "no-store" });
+      if (r.status === 403) await loadFeed(false); // the check link expired: get a fresh one
+      else if (r.ok) { const j = await r.json(); if (j.v !== lastV) { lastV = j.v; addItems(j.items, false); } }
+    } catch (_) {}
+  }
+  setTimeout(poll, 6000);
+}
+
+// ---- sending ----
+const queue = new OtonusMedia.UploadQueue({
+  parallel: 2, maxVideoSec: 180,
+  signer: async it => {
+    const b = it.blobs;
+    const j = await api("sign", { token: me.token, kind: it.kind === "audio" ? "voice" : it.kind, mime: b.full.type || it.file.type, size: b.full.size,
+      thumb_mime: b.thumb ? b.thumb.type : "", thumb_size: b.thumb ? b.thumb.size : 0, body: it.meta.body || "", w: it.meta.w, h: it.meta.h, sec: it.meta.sec });
+    it.serverId = j.item.id; rememberMine(j.item.id);
+    const el = it.el; if (el) el.dataset.pending = j.item.id;
+    return { parts: j.parts, done: async () => (await api("done", { token: me.token, item: j.item.id })).item };
+  },
+  onchange: it => {
+    if (!it.el) {
+      it.el = document.createElement("article"); it.el.className = "msg mine";
+      const url = it.kind === "photo" || it.kind === "video" ? URL.createObjectURL(it.file) : "";
+      it.local = url;
+      const prev = it.kind === "photo" ? `<div class="media" style="aspect-ratio:1/.75"><img src="${url}" alt=""></div>` : it.kind === "video" ? `<div class="media" style="aspect-ratio:1/.75"><video src="${url}#t=0.5" muted playsinline preload="metadata"></video></div>` : "";
+      it.el.innerHTML = `<div class="who">${esc(me.name)}</div>${prev}<div class="note"></div><div class="bar"><i></i></div>`;
+      $("#list").append(it.el); toBottom();
+    }
+    if (it.state === "done" && it.result) {
+      const el = bubble(it.result, true); el.dataset.status = it.result.status;
+      if (!shown.has(it.result.id)) { shown.set(it.result.id, el); it.el.replaceWith(el); } else it.el.remove();
+      if (it.local) setTimeout(() => URL.revokeObjectURL(it.local), 5000);
+      return;
+    }
+    const note = it.el.querySelector(".note"), bar = it.el.querySelector(".bar i");
+    const pct = it.total ? Math.floor(it.sent * 100 / it.total) : 0;
+    note.textContent = { waiting: "Waiting to send...", preparing: "Getting it ready...", sending: `Sending ${pct}%`, retrying: it.error, failed: "Didn't go through: " + it.error }[it.state] || "";
+    bar.style.width = pct + "%";
+    let rb = it.el.querySelector(".retry");
+    if (it.state === "failed" && !rb) { rb = document.createElement("button"); rb.className = "retry"; rb.textContent = "Try again"; rb.onclick = () => { rb.remove(); queue.retry(it); }; it.el.append(rb); }
+  },
+});
+$("#pick").onclick = () => $("#files").click();
+$("#files").onchange = e => { for (const f of e.target.files) queue.add(f); e.target.value = ""; };
+const textBox = $("#text");
+textBox.oninput = () => { textBox.style.height = "auto"; textBox.style.height = Math.min(120, textBox.scrollHeight) + "px"; const has = !!textBox.value.trim(); $("#send").hidden = !has; $("#mic").hidden = has; };
+$("#send").onclick = async () => {
+  const body = textBox.value.trim(); if (!body) return;
+  $("#send").disabled = true;
+  try { const j = await api("sign", { token: me.token, kind: "text", body }); rememberMine(j.item.id); textBox.value = ""; textBox.oninput(); addItems([j.item], false); toBottom(); }
+  catch (e) { alertLine(e.message); }
+  $("#send").disabled = false;
+};
+textBox.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("#send").click(); } };
+function alertLine(t) { const el = document.createElement("p"); el.className = "err"; el.style.textAlign = "center"; el.textContent = t; $("#list").append(el); toBottom(); setTimeout(() => el.remove(), 6000); }
+
+// Voice wish: tap to start, tap to stop (30 seconds at most).
+let rec = null;
+$("#mic").onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+    rec = new MediaRecorder(st, type ? { mimeType: type } : {});
+    const parts = [];
+    rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); $("#mic").classList.remove("rec"); clearTimeout(rec.t); const mt = (rec.mimeType || "audio/webm").split(";")[0]; rec = null;
+      const f = new File(parts, "voice." + (mt.includes("mp4") ? "m4a" : mt.split("/")[1]), { type: mt }); if (f.size > 1000) queue.add(f); };
+    rec.start(); rec.t = setTimeout(() => rec && rec.stop(), 30000); $("#mic").classList.add("rec");
+  } catch (_) { alertLine("The microphone isn't available. You can still send a video or write a wish."); }
+};
+
+// ---- viewing ----
+let hlsLib = null;
+$("#list").addEventListener("click", async e => {
+  const b = e.target.closest(".media[data-full],.media[data-hls]"); if (!b) return;
+  const v = $("#viewer"); v.querySelectorAll("img,video").forEach(x => x.remove());
+  if (b.dataset.full) { const im = new Image(); im.src = b.dataset.full; im.alt = ""; v.append(im); }
+  else {
+    const vid = document.createElement("video"); vid.controls = true; vid.playsInline = true; vid.autoplay = true; v.append(vid);
+    if (vid.canPlayType("application/vnd.apple.mpegurl")) vid.src = b.dataset.hls; // iPhone plays these by itself
+    else {
+      hlsLib = hlsLib || await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"; s.onload = () => res(window.Hls); s.onerror = rej; document.head.append(s); }).catch(() => null);
+      if (hlsLib && hlsLib.isSupported()) { const h = new hlsLib(); h.loadSource(b.dataset.hls); h.attachMedia(vid); vid._hls = h; } else vid.src = b.dataset.hls;
+    }
+  }
+  v.hidden = false;
+});
+$("#viewer").onclick = e => { if (e.target.tagName === "IMG" || e.target.tagName === "VIDEO") return; const v = $("#viewer"); v.querySelectorAll("video").forEach(x => { x.pause(); x._hls && x._hls.destroy(); }); v.hidden = true; };
+$("#older").onclick = () => loadFeed(true).catch(e => alertLine(e.message));
+$("#feed").onscroll = () => { if (atBottom()) $("#newpill").hidden = true; };
+$("#newpill").onclick = toBottom;
+addEventListener("beforeunload", e => { if (queue.busy) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---- start ----
+async function enter() {
+  $("#join").hidden = true; $("#room").hidden = false;
+  try { await loadFeed(false); } catch (e) { if (e.status === 401) { localStorage.removeItem(TOKEN_KEY); me = null; return start(); } alertLine(e.message); }
+  toBottom(); poll();
+}
+function start() {
+  if (!SLUG) { $("#join").hidden = false; $("#joinForm").innerHTML = "<h2>Open the link from your invitation</h2><p>This page needs the event's own link or QR code.</p>"; return; }
+  if (me) return enter();
+  $("#join").hidden = false; $("#name").focus();
+}
+$("#joinForm").onsubmit = async e => {
+  e.preventDefault(); const name = $("#name").value.trim(); if (!name) return;
+  $("#joinBtn").disabled = true; $("#joinErr").hidden = true;
+  try { const j = await api("join", { slug: SLUG, name }); me = { token: j.token, name: j.name }; localStorage.setItem(TOKEN_KEY, JSON.stringify(me)); enter(); }
+  catch (er) { $("#joinErr").textContent = er.message; $("#joinErr").hidden = false; }
+  $("#joinBtn").disabled = false;
+};
+start();
+</script>
+</body>
+</html>

@@ -158,6 +158,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
 .saved{margin-top:16px}.saved h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.saved-row{display:flex;flex-wrap:wrap;gap:8px}.saved-row .btn{flex-direction:column;align-items:flex-start;gap:2px}.saved-row small{font-weight:500;color:var(--muted);font-size:12px}
 .gate-help{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
+.sh-total{margin:0 0 6px;font-weight:700;font-size:1.05rem;color:var(--ink)}
 .sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
 .pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
@@ -247,6 +248,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <div class="sheet" id="sheet" hidden>
   <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
+    <p class="sh-total" id="shTotal"></p>
     <h3>Saved slideshows</h3><div class="sh-chips" id="shShows"></div>
     <p class="strip-h" id="shSelH" hidden></p><div class="pstrip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
     <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
@@ -707,17 +709,21 @@ async function openSharedIn() {
   } catch {}
 }
 // the album's saved slideshows (made for the group, e.g. Railway Boys Crown): one tap plays it with its music
+// how long a slideshow runs: baked shows carry their own timing, otherwise every slide (photo or title card) takes the speed
+const durTxt = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return m ? `${m} min${r ? ` ${r} s` : ""}` : `${r} s`; };
+const deckSecs = d => d.reduce((t, x) => t + (x.ms ? x.ms / 1000 : SS.speed), 0);
+const deckLine = d => `${d.filter(x => !x.card).length} photos · about ${durTxt(deckSecs(d))}`;
 function paintSaved() {
   const list = allShows().filter(x => x.shared || x.baked), box = $("#saved"); if (!box) return;
   box.hidden = !list.length;
-  $("#savedRow").innerHTML = list.map(x => `<button type="button" class="btn soft" data-s="${esc(x.id)}">▶ ${esc(x.name)}<small>${x.ids.length} photos${x.songs?.length ? " · music" : ""}</small></button>`).join("");
+  $("#savedRow").innerHTML = list.map(x => `<button type="button" class="btn soft" data-s="${esc(x.id)}">▶ ${esc(x.name)}<small>${x.items ? deckLine(x.items) : `${x.ids.length} photos · about ${durTxt(x.ids.length * SS.speed)}`}${x.songs?.length ? " · music" : ""}</small></button>`).join("");
   $("#savedRow").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; const x = allShows().find(y => y.id === b.dataset.s); if (!x) return;
     SS.show = x.id; if (x.songs?.length) { SS.songs = [...x.songs]; SS.seen = (A.music || []).map(m => m.id); } saveSS(); slideshow(0, buildDeck()); };
 }
 // straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
 function playCard(name, n, withMusic) {
   const go = document.createElement("div"); go.className = "go-play";
-  go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(name)}</b><span>▶ Play slideshow</span><i>${n} photos${withMusic ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
+  go.innerHTML = `<button type="button"><small>${esc(A.title)}</small><b>${esc(name)}</b><span>▶ Play slideshow</span><i>${deckLine(buildDeck())}${withMusic ? " · with music" : ""}</i></button><a href="#" class="go-x">Show the album instead</a>`;
   document.body.append(go); document.body.style.overflow = "hidden";
   go.querySelector("button").onclick = () => { go.remove(); document.body.style.overflow = ""; slideshow(0, buildDeck()); };
   go.querySelector(".go-x").onclick = e => { e.preventDefault(); go.remove(); document.body.style.overflow = ""; };
@@ -912,9 +918,10 @@ async function openSetup() {
     const deckPs = cs?.items ? [...new Map(buildDeck().filter(p => p.id).map(p => [p.id, p])).values()] : pickDeck();
     $("#shSelH").hidden = $("#shSel").hidden = !(cs || SS.groups.length);
     if (cs || SS.groups.length) { $("#shSelH").textContent = `Pictures in this slideshow (${deckPs.length})`; strip($("#shSel"), deckPs); }
-    const secs = n * SS.speed;
-    $("#shCount").textContent = `${n} photos, ${secs < 60 ? "under a minute" : `about ${Math.round(secs / 60)} min`} at this speed`;
-    $("#shSpeed").value = SS.speed; $("#shSpeedLbl").textContent = `${SS.speed} seconds a photo`;
+    const dk = buildDeck(), line = deckLine(dk), cards = dk.filter(x => x.card).length;
+    $("#shTotal").textContent = "This slideshow: " + line;
+    $("#shCount").textContent = line + (cards ? ` (with ${cards} title card${cards > 1 ? "s" : ""})` : "") + (cs?.items ? ", timed to its song" : ` at ${SS.speed} seconds a photo`);
+    $("#shSpeed").value = SS.speed; $("#shSpeedLbl").textContent = `${SS.speed} seconds a photo · about ${durTxt(deckSecs(dk))} in all`;
     $("#shFx").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.fx === SS.fx));
     const songs = orderedSongs().map(s => ({ key: songKey(s), title: s.title, on: s.url ? s.on : SS.songs.includes(s.id), tag: s.url ? "this device" : "album" }));
     let nth = 0; const many = songs.length > 1;
@@ -985,7 +992,7 @@ function picker(show, done) {
   const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
   // what the grid shows: "all", "ticked", or the categories tapped (only their photos, ticked for you)
   let view = show ? "ticked" : "all"; const vcats = new Set();
-  const count = () => { $("#pkN").textContent = `${on.size} of ${PH.length} photos ticked`;
+  const count = () => { $("#pkN").textContent = `${on.size} of ${PH.length} photos ticked · about ${durTxt(on.size * SS.speed)} at ${SS.speed} s a photo`;
     $("#pkSelH").textContent = view === "cats" ? "Showing only the category you picked, all ticked. Tap a photo to leave it out. Tap ‘All photos’ to add others."
       : view === "ticked" ? "Showing only the photos in this slideshow. Tap a photo to leave it out."
       : cats.length ? "Tap a category to see and tick just its photos, or tick photos one by one." : "";

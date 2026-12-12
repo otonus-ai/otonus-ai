@@ -45,6 +45,24 @@ def rclone(*args):
     return r.stdout
 
 
+def year_title(cfg, y):
+    """section title of a year: "sectionTitleUpTo": {"2023": "Gatherings {year}"} gives years up to 2023 their own title"""
+    for up, t in sorted(cfg.get("sectionTitleUpTo", {}).items()):
+        if int(y) <= int(up):
+            return t.format(year=y)
+    return cfg.get("sectionTitle", "{year}").format(year=y)
+
+
+def old_name(path):
+    """reads the words on a poster (tesseract, if installed) and returns an old name it carries, else "" """
+    import shutil as sh, subprocess
+    if not sh.which("tesseract"):
+        return ""
+    t = subprocess.run(["tesseract", path, "-", "--psm", "11"], capture_output=True, text=True).stdout.lower()
+    t = re.sub(r"[^a-z]", "", t)
+    return next((w for w in ("christmas", "xmas", "hitachi") if w in t), "")
+
+
 if cmd == "fetch":
     # album.json: "originals": "<folder>/"  -> that one folder
     #             "years": "<group>/"        -> every <year>/ folder of the group, one section per year
@@ -68,10 +86,40 @@ if cmd == "fetch":
             for f in sorted(os.listdir(yd)):
                 if f.lower().endswith(PHOTO):
                     os.replace(os.path.join(yd, f), os.path.join(src, f"{y}-{f}")); origin[f"{y}-{f}"] = o.get(f, cfg["years"] + y + "/" + f)
-                    groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = cfg.get("sectionTitle", "{year}").format(year=y); n += 1
+                    groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = year_title(cfg, y); n += 1
             print(f"::notice title={slug}::{y}: {n} photos")
         shutil.rmtree(os.path.join(src, "_y"), ignore_errors=True)
         json.dump(groups, open(os.path.join(src, ".groups.json"), "w"))
+    if cfg.get("opening"):
+        # "opening": "<group>/posters/": these pictures open the album and the slideshow (section "openingTitle"),
+        # named 0000-... so they sort first; never left out as repeats or decorations
+        od = os.path.join(src, "_o")
+        os.makedirs(od, exist_ok=True)
+        rclone("copy", B + cfg["opening"], od, "--transfers", "8")
+        o = {}; flatten(od, o, cfg["opening"])
+        gj = os.path.join(src, ".groups.json")
+        groups = json.load(open(gj)) if os.path.exists(gj) else {}
+        n = 0
+        # "openingArt": pictures kept with the album in the repo (e.g. the current poster) come first;
+        # "openingMatch": only posters from R2 whose file name holds this word (e.g. "holiday") are used
+        for f in cfg.get("openingArt", []):
+            shutil.copy(os.path.join(album_dir, f), os.path.join(src, f"0000-0-{f}"))
+            groups[f"0000-0-{f}".rsplit(".", 1)[0].upper()] = cfg.get("openingTitle", "Posters"); n += 1
+            print(f"::notice title={slug}::Opening picture {n}: {f} (kept with the album)")
+        for f in sorted(os.listdir(od)):
+            if cfg.get("openingMatch") and cfg["openingMatch"] not in re.sub(r"[^a-z]", "", o.get(f, f).lower()):
+                continue
+            if f.lower().endswith(PHOTO):
+                low = re.sub(r"[^a-z]", "", o.get(f, f).lower())  # the file name counts too (tesseract misses fancy lettering)
+                bad = next((w for w in ("christmas", "xmas", "hitachi") if w in low), "") or ("" if "holiday" in low else old_name(os.path.join(od, f)))  # a name with "Holidays" is trusted
+                if bad:  # an old poster (says "Christmas" or the old company name): never opens an album
+                    print(f"::warning title={slug}::Poster {o.get(f, f)} left out: it says {bad}"); continue
+                print(f"::notice title={slug}::Opening picture {n + 1}: {o.get(f, f)}")
+                os.replace(os.path.join(od, f), os.path.join(src, f"0000-{f}")); origin[f"0000-{f}"] = o.get(f, cfg["opening"] + f)
+                groups[f"0000-{f}".rsplit(".", 1)[0].upper()] = cfg.get("openingTitle", "Posters"); n += 1
+        shutil.rmtree(od, ignore_errors=True)
+        json.dump(groups, open(gj, "w"))
+        print(f"::notice title={slug}::Opening pictures: {n}")
     json.dump(origin, open(os.path.join(src, ".origin.json"), "w"))
     if cfg.get("musicFrom"):
         rclone("copy", B + cfg["musicFrom"], os.path.join(src, "music"), "--include", "*.{mp3,m4a,MP3,M4A}")

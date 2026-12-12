@@ -1,5 +1,5 @@
 {
- "about": "One folder per group in the R2 bucket otonus-originals. The owner drops everything into <group>/inbox/. Every 30 minutes the Gallery workflow sorts it: photos to <group>/<year>/ (date taken), songs to music/, videos to videos/, undated photos to undated/, anything else to other/. legacy = old folders moved into the group once. resort = folders sent once more through the inbox, sorted by date taken (a marker file .resorted-<folder> stops it repeating). events = inbox folders whose name holds one of these words go to <group>/<event>/<year>/ instead of <group>/<year>/ (the Christmas parties).",
+ "about": "One folder per group in the R2 bucket otonus-originals. The owner drops everything into <group>/inbox/. Every 30 minutes the Gallery workflow sorts it: photos to <group>/<year>/ (date taken), songs to music/, videos to videos/, undated photos to undated/, anything else to other/. legacy = old folders moved into the group once. resort = folders sent once more through the inbox, sorted by date taken (a marker file .resorted-<folder> stops it repeating). events = inbox folders whose name holds one of these words go to <group>/<event>/<year>/ instead of <group>/<year>/ (the holiday parties); a folder named like \"posters\" goes to <group>/posters/ and can open an album (album.json \"opening\"). adoptRoot = files and folders dropped at the top of the bucket are taken into this group's inbox; loose files or unknown folders at the top of a group go through its inbox too (moved, never deleted).",
  "groups": {
   "tamils-in-railway": {
    "legacy": {
@@ -19,8 +19,12 @@
      "onsite",
      "on site",
      "on-site"
+    ],
+    "posters": [
+     "poster"
     ]
-   }
+   },
+   "adoptRoot": true
   }
  }
 }

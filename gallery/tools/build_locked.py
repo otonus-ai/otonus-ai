@@ -90,6 +90,8 @@ def main():
             g = cfg.get("groups", {}).get(n.rsplit(".", 1)[0].upper())
             if g:
                 rec["group"] = g
+            if n.startswith("0000-"):  # opening picture (poster): first slide of every slideshow, album cover
+                rec["opening"] = 1
             photos.append((m.get("taken") or "", n, rec, p))
 
         # theme art (poster, garland ...): one web copy, kept PNG transparency as WebP
@@ -126,7 +128,7 @@ def main():
         sets = cfg["labels"] if isinstance(cfg["labels"], dict) else LABELS
         got = label_photos([p for _, _, _, p in photos], sets)
         for _, _, r, p in photos:
-            if got.get(p): r["tags"] = got[p]
+            if got.get(p) and not r.get("opening"): r["tags"] = got[p]
         tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
     # leave out (album.json "leaveOut": {"repeats": true, "labels": ["Decorations"]}): repeat shots of one moment
     # (the sharpest stays) and photos whose MAIN scene label is listed (decorations, empty hall). Nothing is deleted:
@@ -135,6 +137,8 @@ def main():
     if lo:
         kept = []
         for t, n, r, p in photos:
+            if n.startswith("0000-"):  # opening pictures (posters) always stay
+                r.pop("alt", None); kept.append((t, n, r, p)); continue
             kind = "repeat shots" if lo.get("repeats") and r.get("alt") else \
                    "decorations and empty hall" if r.get("tags") and r["tags"][0] in lo.get("labels", []) and "_empty" in r["tags"] else ""
             if kind: left.append({"name": n, "kind": kind})
@@ -174,9 +178,10 @@ def main():
     with open(state_path, "w") as fh:
         json.dump(state, fh)
     # the page: the shared gallery page, switched to locked mode, assets from ../assets/
+    # album.json "page": settings for the page itself (hideTags, hideShowsBefore ...)
     here = os.path.dirname(os.path.abspath(__file__))
     page = open(os.path.join(here, "..", "web", "index.html")).read()
-    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {})}) + ";</script>\n<script>", 1)
+    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {}), **cfg.get("page", {})}) + ";</script>\n<script>", 1)
     page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
     # link preview for WhatsApp etc.: a picture that is NOT private (the album's poster, never a guest photo)
     share = cfg.get("share")

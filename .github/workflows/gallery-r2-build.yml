@@ -34,6 +34,7 @@ jobs:
         run: |
           curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
           pip install -q pillow cryptography numpy
+          sudo apt-get install -y -qq tesseract-ocr >/dev/null 2>&1 || echo "::warning::tesseract not installed: posters are not read for old names"
       - name: Albums
         env:
           # album passwords, one line per album (named, so only these secrets reach the job)
@@ -49,7 +50,7 @@ jobs:
           # first a quick look at the bucket, failing fast with Cloudflare's own message
           if ! out=$(rclone lsf r2:otonus-originals --retries 1 --low-level-retries 1 --contimeout 20s --timeout 60s 2>&1); then
             echo "::error title=Cloudflare refused::$(echo "$out" | grep -iE 'error|denied|forbidden|signature|not found' | head -3 | tr '\n' ' ')"; exit 1; fi
-          [ "$EVENT" = "schedule" ] || echo "::notice title=Cloudflare OK::otonus-originals has: $(echo "$out" | tr '\n' ' ')"
+          [ "$EVENT" = "schedule" ] || echo "::notice title=Cloudflare OK::otonus-originals top: $(echo "$out" | grep '/$' | tr '\n' ' ') and $(echo "$out" | grep -v NOTICE | grep -vc '/$') loose files"
           # sort the inboxes (main only): photos by year taken, songs to music/, videos to videos/
           : > /tmp/changed
           [ "$ON_MAIN" = "true" ] && python3 gallery/tools/r2_organize.py run gallery/r2-groups.json /tmp/changed

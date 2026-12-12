@@ -81,5 +81,20 @@
   "labels": [
    "Decorations"
   ]
- }
+ },
+ "opening": "tamils-in-railway/posters/",
+ "openingTitle": "Posters",
+ "sectionTitleUpTo": {
+  "2023": "Gatherings {year}"
+ },
+ "page": {
+  "hideTags": [
+   "Kids"
+  ],
+  "hideShowsBefore": 1797068619
+ },
+ "openingArt": [
+  "holiday-celebration.jpg"
+ ],
+ "openingMatch": "holiday"
 }

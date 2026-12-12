@@ -89,7 +89,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 0 30px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Tamils in Railway Holidays 2026</b><a href="./">Party page</a></div></header>
+<header><div class="wrap"><b>Tamils in Railway Holidays 2026</b><a href="./" id="backMain">&larr; Back</a></div></header>
 <div class="lights" aria-hidden="true"></div>
 
 <main class="wrap">
@@ -263,5 +263,5 @@ document.querySelectorAll('.idea').forEach(function(b){b.addEventListener('click
 /* after the name is entered, drop the picked idea into the wish box */
 (function(){var cp=document.getElementById('compose');if(!cp)return;new MutationObserver(function(){if(!cp.classList.contains('hide')){var t=null;try{t=sessionStorage.getItem('hx26_idea');sessionStorage.removeItem('hx26_idea')}catch(e){}if(t){var tx=document.getElementById('tx');if(tx&&!tx.value)tx.value=t}}}).observe(cp,{attributes:true,attributeFilter:['class']})})();
 </script>
-</body>
+<script>(()=>{const a=document.getElementById('backMain');let s='';try{s=localStorage.getItem('hx26_s')||''}catch(e){}if(s)a.href='list.html?v=8#s='+encodeURIComponent(s);else if(/list\.html/.test(document.referrer))a.onclick=e=>{e.preventDefault();history.back()}})();</script></body>
 </html>

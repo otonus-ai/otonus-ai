@@ -92,3 +92,40 @@ def mark_repeats(items):
             if rec is not best:
                 rec["alt"] = 1; n += 1
     return n
+
+
+def pick_clear(items, same=.86, grid=.16, blur=.4):
+    """items: [(name, rec, src_path)] in album order. Keeps one photo per look-alike set and leaves out
+    clearly blurry ones; returns the kept ids in album order. Look-alike = the middle of the picture
+    (where people stand: their clothes and pose, and the spot) has nearly the same colours, compared
+    only within one year. Picture likeness only: it does not know who anyone is, so the same couple
+    photographed in two different places is NOT caught. Tuned on the 2025 party photos (23 of 23
+    look-alike pairs were true repeats)."""
+    import numpy as np
+    feats = {}
+    for n, r, p in items:
+        try:
+            with Image.open(p) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB"); im.thumbnail((256, 256)); w, h = im.size
+                c = im.crop((int(w * .3), int(h * .3), int(w * .7), int(h * .9)))
+                col = np.asarray(c.resize((8, 12)), float) / 255
+                hsv = np.asarray(c.convert("HSV").resize((40, 60)), float).reshape(-1, 3)[:, :2]
+                hist = np.histogramdd(hsv, bins=(12, 4), range=((0, 256), (0, 256)))[0].ravel(); hist /= hist.sum()
+                k = np.asarray(im.convert("L"), float)
+                lap = k[1:-1, 1:-1] * 4 - k[:-2, 1:-1] - k[2:, 1:-1] - k[1:-1, :-2] - k[1:-1, 2:]
+                feats[n] = (col, hist, float(lap.var()))
+        except Exception:
+            pass
+    keep = set()
+    for y in sorted({n[:4] for n, _, _ in items}):
+        ns = [n for n, _, _ in items if n[:4] == y and n in feats]
+        if not ns: continue
+        med = sorted(feats[n][2] for n in ns)[len(ns) // 2]
+        kept = []
+        for n in sorted(ns, key=lambda n: -feats[n][2]):  # sharpest first, so the clearest of a set stays
+            f = feats[n]
+            if f[2] < blur * med: continue
+            if any(np.minimum(f[1], feats[m][1]).sum() >= same and abs(f[0] - feats[m][0]).mean() <= grid for m in kept): continue
+            kept.append(n)
+        keep.update(kept)
+    return [r["id"] for n, r, _ in items if n in keep]

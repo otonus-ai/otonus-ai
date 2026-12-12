@@ -156,6 +156,13 @@ def main():
             x[2]["tags"] = [g for g in x[2]["tags"] if g != "_empty"]
             if not x[2]["tags"]: del x[2]["tags"]
     tag_order = [g for g in tag_order if g != "_empty"]
+    # album.json "autoShows": [{"id", "name"}]: a ready slideshow of every year with clear photos only, one per
+    # look-alike set (the same people in the same spot, e.g. 4 shots of one speaker or one couple at the backdrop)
+    for auto in cfg.get("autoShows", []):
+        from photos import pick_clear
+        ids = pick_clear([(n, r, p) for _, n, r, p in photos if not r.get("opening")])
+        cfg.setdefault("shows", []).append({"id": auto["id"], "name": auto["name"], "ids": ids})
+        print(f"::notice title=Slideshows::{auto['name']}: {len(ids)} of {sum(1 for x in photos if not x[2].get('opening'))} photos (clear, no look-alikes)")
     photos = [(t, n, r) for t, n, r, _ in photos]
     # show items may name a photo by its picture ("dh": 64-bit difference hash) instead of its id, so a show made
     # from one copy of the photos (e.g. Google Drive) still finds them after they are re-uploaded under other names

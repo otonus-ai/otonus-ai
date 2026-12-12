@@ -5,7 +5,7 @@
 .poster{display:block;width:100%;height:auto;border-radius:18px;border:3px solid var(--gold);box-shadow:0 6px 18px rgba(15,76,58,.18)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(#fff,var(--cream));border:2px solid #e9d9a6;border-radius:18px;padding:14px 14px 12px;cursor:pointer;font:inherit;color:var(--pine);min-height:104px;transition:background .2s,border-color .2s}
-.t:last-of-type:nth-of-type(odd){grid-column:1/-1}.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
+.t.big{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:12px;margin-top:6px}.t.big .e{font-size:26px}.t.big b{margin-top:0}.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
 .t .chev{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f3ead2;color:var(--pine);font-size:12px;transition:transform .25s}
 .t.on{background:linear-gradient(#f1f8f2,#e3f1e6);border-color:var(--gold);color:var(--pine);box-shadow:0 0 0 3px rgba(201,164,58,.18)}.t.on small{color:#4f6b5c}.t.on b{color:var(--pine)}.t.on .chev{transform:rotate(90deg);background:var(--gold);color:#fff}
 .panel{grid-column:1/-1;overflow:hidden;max-height:0;opacity:0;transition:max-height .35s ease,opacity .25s}.panel.open{opacity:1}
@@ -36,7 +36,7 @@
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}main{position:relative;z-index:1}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;position:relative;z-index:1}</style></head>
 <body><main>
-<img class="poster" src="img/top-poster-holidays.jpg" alt="Tamils in Railway Holidays Celebration 2026">
+<img class="poster" src="img/top-poster-holiday-wide.jpg" alt="Tamils in Railway Holiday Celebration" width="1200" height="675">
 <div class="tiles" id="T">
 <button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Date, time and place</small></button>
 <button class="t" data-p="prog"><span class="chev">▸</span><span class="e">🎶</span><b>Programme</b><small>Songs, games and dinner</small></button>
@@ -67,16 +67,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
  <div class="galcta"><a class="btn pri" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener">Open the photo gallery</a><p style="margin-top:14px;font-size:14px;color:var(--mut)">The gallery is private. Please reach out to our coordinators for the password, and enjoy the memories!</p></div></div>
 </div>
 </main><footer>Event page by Otonus</footer><canvas id="snow" aria-hidden="true"></canvas><script>
-(()=>{const T=document.getElementById('T'),tiles=[...T.querySelectorAll('.t')],pan=document.createElement('div');pan.className='panel';let cur=null;
- const cols=()=>getComputedStyle(T).gridTemplateColumns.split(' ').length;
- function open(t){const i=tiles.indexOf(t),c=cols(),end=Math.min(tiles.length-1,i-(i%c)+c-1);
-  if(cur){document.getElementById('store').append(pan.firstChild)}
-  tiles.forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-expanded',x===t)});
-  pan.append(document.getElementById(t.dataset.p));tiles[end].after(pan);cur=t;
-  pan.classList.add('open');pan.style.maxHeight=pan.scrollHeight+'px';setTimeout(()=>{if(cur===t)pan.style.maxHeight='none'},380)}
- function close(){pan.style.maxHeight=pan.scrollHeight+'px';requestAnimationFrame(()=>{pan.style.maxHeight='0';pan.classList.remove('open')});tiles.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded',false)});const t=cur;cur=null;setTimeout(()=>{if(!cur&&pan.firstChild){document.getElementById('store').append(pan.firstChild)}},360)}
- tiles.forEach(t=>t.onclick=()=>cur===t?close():open(t));
- const want=(new URLSearchParams(location.hash.slice(1))).get('open')||'details';open(tiles.find(t=>t.dataset.p===want)||tiles[0]);
+// All tiles stay together at the top. The tapped tile moves down, full width, as the heading of its open section; tap it again to close and it goes back.
+(()=>{const T=document.getElementById('T'),store=document.getElementById('store'),tiles=[...T.querySelectorAll('.t')],pan=document.createElement('div');pan.className='panel';let cur=null;
+ const home=t=>{const i=tiles.indexOf(t);const next=tiles.slice(i+1).find(x=>x.parentNode===T);next?T.insertBefore(t,next):(T.querySelector('.panel')?T.insertBefore(t,T.querySelector('.panel')):T.append(t))};
+ function clear(){if(!cur)return;store.append(document.getElementById(cur.dataset.p));cur.classList.remove('on','big');cur.setAttribute('aria-expanded',false);home(cur);cur=null}
+ function open(t){clear();cur=t;t.classList.add('on','big');t.setAttribute('aria-expanded',true);T.append(pan);T.insertBefore(t,pan);pan.append(document.getElementById(t.dataset.p));pan.classList.add('open');pan.style.maxHeight='none'}
+ function close(){clear();pan.classList.remove('open');pan.style.maxHeight='0'}
+ tiles.forEach(t=>t.onclick=()=>{if(cur===t){close();scrollTo({top:0,behavior:'smooth'})}else{open(t);T.scrollIntoView({behavior:'smooth',block:'start'})}});
+ const want=(new URLSearchParams(location.hash.slice(1))).get('open')||'details';const f=tiles.find(t=>t.dataset.p===want)||tiles[0];open(f);scrollTo(0,0);
 })();
 </script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

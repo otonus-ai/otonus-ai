@@ -99,7 +99,18 @@
  "autoShows": [
   {
    "id": "every-year-clear",
-   "name": "Every year · clear photos, no repeats"
+   "name": "Every year mixed · clear photos"
+  },
+  {
+   "id": "holidays-2024-2025",
+   "name": "Holidays 2024 and 2025 · clear photos",
+   "years": ["2024", "2025"],
+   "picnics": false
+  },
+  {
+   "id": "picnics-clear",
+   "name": "Picnics, all years · clear photos",
+   "picnics": true
   }
  ],
  "moreYears": [

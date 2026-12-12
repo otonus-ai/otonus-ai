@@ -160,9 +160,12 @@ def main():
     # look-alike set (the same people in the same spot, e.g. 4 shots of one speaker or one couple at the backdrop)
     for auto in cfg.get("autoShows", []):
         from photos import pick_clear
-        ids = pick_clear([(n, r, p) for _, n, r, p in photos if not r.get("opening")])
+        # optional filters: "years": ["2024", "2025"]; "picnics": false (party only) or true (picnics only)
+        ids = pick_clear([(n, r, p) for _, n, r, p in photos if not r.get("opening")
+                          and (not auto.get("years") or n[:4] in auto["years"])
+                          and ("picnics" not in auto or (n[4:7] == "-p-" or (n[:4] < "2024")) == bool(auto["picnics"]))])
         cfg.setdefault("shows", []).append({"id": auto["id"], "name": auto["name"], "ids": ids})
-        print(f"::notice title=Slideshows::{auto['name']}: {len(ids)} of {sum(1 for x in photos if not x[2].get('opening'))} photos (clear, no look-alikes)")
+        print(f"::notice title=Slideshows::{auto['name']}: {len(ids)} photos (clear, no look-alikes)")
     photos = [(t, n, r) for t, n, r, _ in photos]
     # show items may name a photo by its picture ("dh": 64-bit difference hash) instead of its id, so a show made
     # from one copy of the photos (e.g. Google Drive) still finds them after they are re-uploaded under other names

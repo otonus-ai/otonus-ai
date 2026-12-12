@@ -830,7 +830,7 @@ img.on{opacity:1}.zoom img.on{animation:z var(--t) linear forwards}@keyframes z{
 #start{cursor:pointer;z-index:2}#start p{color:${show.colors.navy};font-size:clamp(16px,2vw,24px)}#start b{display:inline-block;margin-top:10px;background:${show.colors.navy};color:#fff;border-radius:99px;padding:14px 30px;font-size:clamp(18px,2.2vw,26px)}
 body.idle{cursor:none}</style></head><body>
 <img id="a" alt=""><img id="b" alt=""><div id="card"><div><small id="cs"></small><h2 id="ct"></h2><i></i></div></div>
-<div id="start"><div><h1></h1><p></p><b>▶ Click to start</b><br><label id="pick" style="display:inline-block;margin-top:12px;border:2px solid ${show.colors.navy};color:${show.colors.navy};border-radius:99px;padding:10px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,20px)">♪ Pick songs from the USB<input id="songs" type="file" accept="audio/*,.mp3,.m4a,.mpeg,.mpga,.mp2,.aac,.wav,.ogg,.opus,.oga,.flac,.weba" multiple hidden></label><p style="font-size:15px;opacity:.75">F = full screen · Space = pause · ← → = back / next · M = music</p></div></div>
+<div id="start"><div><h1></h1><p></p><b>▶ Click to start</b><br><label id="pick" style="display:inline-block;margin-top:12px;border:2px solid ${show.colors.navy};color:${show.colors.navy};border-radius:99px;padding:10px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,20px)">♪ Pick songs from the USB<input id="songs" type="file" accept="audio/*,.mp3,.m4a,.mpeg,.mpga,.mp2,.aac,.wav,.ogg,.opus,.oga,.flac,.weba" multiple hidden></label><br><label id="pickp" style="display:inline-block;margin-top:10px;border:2px solid ${show.colors.navy};color:${show.colors.navy};border-radius:99px;padding:10px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,20px)">＋ Add more photos<input id="morep" type="file" accept="image/*" multiple hidden></label><p style="font-size:15px;opacity:.75">F = full screen · Space = pause · ← → = back / next · M = music</p></div></div>
 <script>
 const S=${data};const $=s=>document.querySelector(s),ms=Math.max(2,Math.min(12,+S.speed||5))*1000,imgs=[$("#a"),$("#b")];
 document.title=S.title;$("#start h1").textContent=S.title;$("#start p").textContent=S.items.filter(x=>x.src).length+" photos"+(S.music.length?" · "+S.music.length+(S.music.length>1?" songs":" song"):"");
@@ -844,7 +844,9 @@ function wait(d){if(!paused)t=setTimeout(next,d)}
 function next(){i=(i+1)%S.items.length;show()}function back(){i=(i-1+S.items.length)%S.items.length;show()}
 function pause(){paused=!paused;if(paused){clearTimeout(t);au.pause()}else{next();if(S.music.length)au.play().catch(()=>{})}}
 const info=()=>{$("#start p").textContent=S.items.filter(x=>x.src).length+" photos"+(S.music.length?" · "+S.music.length+(S.music.length>1?" songs":" song"):"")};
-$("#pick").onclick=e=>e.stopPropagation();
+$("#pick").onclick=e=>e.stopPropagation();$("#pickp").onclick=e=>e.stopPropagation();
+$("#morep").onchange=e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("image")||/[.](jpe?g|png|webp|gif)$/i.test(f.name)).sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));if(!fs.length)return;
+ const add=fs.map(f=>({src:URL.createObjectURL(f)})),last=S.items[S.items.length-1],at=last&&last.card?S.items.length-1:S.items.length;S.items.splice(at,0,...add);info()};
 $("#songs").onchange=e=>{const fs=[...e.target.files].sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));if(fs.length){S.music=fs.map(f=>URL.createObjectURL(/\.(mpe?g|mpga|mp2)$/i.test(f.name)?new Blob([f],{type:"audio/mpeg"}):f));m=0;info()}};
 $("#start").onclick=()=>{$("#start").remove();document.documentElement.requestFullscreen?.().catch(()=>{});if(S.music.length){au.src=S.music[0];au.play().catch(()=>{})}next()};
 addEventListener("keydown",e=>{if($("#start")){if(e.key===" "||e.key==="Enter")$("#start").click();return}

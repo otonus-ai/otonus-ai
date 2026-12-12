@@ -114,7 +114,8 @@ if cmd == "fetch":
             groups[f"0000-0-{f}".rsplit(".", 1)[0].upper()] = cfg.get("openingTitle", "Posters"); n += 1
             print(f"::notice title={slug}::Opening picture {n}: {f} (kept with the album)")
         for f in sorted(os.listdir(od)):
-            if cfg.get("openingMatch") and cfg["openingMatch"] not in re.sub(r"[^a-z]", "", o.get(f, f).lower()):
+            om = cfg.get("openingMatch"); om = [om] if isinstance(om, str) else (om or [])  # one word or a list of words
+            if om and not any(w in re.sub(r"[^a-z]", "", o.get(f, f).lower()) for w in om):
                 continue
             if f.lower().endswith(PHOTO):
                 low = re.sub(r"[^a-z]", "", o.get(f, f).lower())  # the file name counts too (tesseract misses fancy lettering)

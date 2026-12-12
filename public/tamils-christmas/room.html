@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Party room · Tamils in Railway Holidays 2026</title>
-<meta property="og:title" content="Party room · Tamils in Railway Holidays 2026">
+<title>Event hall · Tamils in Railway Holidays 2026</title>
+<meta property="og:title" content="Event hall · Tamils in Railway Holidays 2026">
 <meta property="og:description" content="Share your photos and holiday wishes from the party.">
 <meta property="og:image" content="https://otonus.ai/tamils-christmas/og-holidays.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,15 +78,23 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 0 30px}
 #show .brand{position:absolute;z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.7);top:18px;left:24px;right:110px;font:700 18px Montserrat,sans-serif;opacity:.85}
 #show .x{position:absolute;z-index:2;top:14px;right:18px;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:999px;padding:8px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
 #show .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 28px Montserrat,sans-serif;opacity:.8;text-align:center;padding:30px}
+
+.orgcard{border:1px solid var(--gold-l,#e9c766);background:#fffdf5}
+.orgtag{display:inline-block;font:700 12px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6a10;background:#fbefc8;border-radius:999px;padding:4px 10px}
+.orgwel{margin:10px 0}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.idea{border:1px solid #d9d4c7;background:#fff;border-radius:999px;padding:9px 13px;font:600 14px Inter,sans-serif;color:var(--pine,#0d4532);cursor:pointer}
+.lastyr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.lastyr img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Tamils in Railway Holidays 2026</b><a href="./">Party page</a></div></header>
+<header><div class="wrap"><b>Tamils in Railway Holidays 2026</b><a href="./" id="backMain">&larr; Back</a></div></header>
 <div class="lights" aria-hidden="true"></div>
 
 <main class="wrap">
   <section class="top">
-    <h1>Party room, <span class="s">together</span></h1>
+    <h1>Event hall, <span class="s">together</span></h1>
     <p>Share your photos and holiday wishes. Everyone at the party sees them here, and on the big screen.</p>
     <a class="btn sec" href="#show" id="openShow2" style="margin-top:14px">&#9654; Play slideshow</a>
   </section>
@@ -96,7 +104,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 0 30px}
       <label for="nm">Your name</label>
       <input id="nm" type="text" autocomplete="name" maxlength="60" placeholder="">
       <p class="msg" id="nmMsg"></p>
-      <button class="btn pri" type="submit">Enter the room</button>
+      <button class="btn pri" type="submit">Join the Event hall</button>
     </form>
   </section>
 
@@ -114,12 +122,32 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 0 30px}
     <button class="btn pri" id="send" type="button">Share</button>
   </section>
 
+
+  <section class="card orgcard" id="orgCard">
+    <div class="orgtag">From the organisers</div>
+    <p class="orgwel">Welcome to tonight’s Event hall! Everything you share here shows up on the big screen. Tap an idea to start:</p>
+    <div class="ideas">
+      <button type="button" class="idea" data-t="Our table tonight! 📸">📸 Share your table selfie</button>
+      <button type="button" class="idea" data-t="My best memory from last year: ">💬 Your best memory from last year</button>
+      <button type="button" class="idea" data-t="Happy Holidays to everyone! 🎄">🎄 Send a holiday wish</button>
+      <button type="button" class="idea" data-t="Dressed up for tonight! ✨">✨ Show off your outfit</button>
+    </div>
+    <div class="orgtag" style="margin-top:14px">Last year, together</div>
+    <div class="lastyr">
+      <img src="img/real-floor.jpg" alt="Cheering on the balloon game last year" loading="lazy">
+      <img src="img/mem-big-1080.jpg" alt="Big group photo last year" loading="lazy">
+      <img src="img/real-table.jpg" alt="Chatting around a dinner table last year" loading="lazy">
+      <img src="img/games-1177.jpg" alt="Balloon hats game last year" loading="lazy">
+      <img src="img/carols-1163.jpg" alt="Singing by the tree last year" loading="lazy">
+      <img src="img/mem-b-1085.jpg" alt="Friends at a festive table last year" loading="lazy">
+    </div>
+  </section>
   <div class="feedhead"><h2>From the party</h2><span id="count"></span></div>
   <section class="feed" id="feed"><p class="empty">Nothing here yet. Be the first to share a photo or a wish!</p></section>
 </main>
 <footer><a href="#show" id="openShow" style="color:var(--pine)">Big screen slideshow</a> · Made with love by colleagues and family · Otonus</footer>
 
-<div id="show" aria-live="polite"><div class="brand">Tamils in Railway Holidays 2026</div><button class="x" id="closeShow">Close</button><div class="none" id="showNone"><div><div style="font:400 clamp(44px,7vw,90px) 'Great Vibes',cursive;color:var(--gold-l)">Happy Holidays</div><div style="margin-top:18px">Share your photos and wishes from tonight</div><div style="margin-top:10px;font-size:.8em;opacity:.85">Register at otonus.ai/tamils-christmas, then open the party room</div></div></div></div>
+<div id="show" aria-live="polite"><div class="brand">Tamils in Railway Holidays 2026</div><button class="x" id="closeShow">Close</button><div class="none" id="showNone"><div><div style="font:400 clamp(44px,7vw,90px) 'Great Vibes',cursive;color:var(--gold-l)">Happy Holidays</div><div style="margin-top:18px">Share your photos and wishes from tonight</div><div style="margin-top:10px;font-size:.8em;opacity:.85">Register at otonus.ai/tamils-christmas, then open the Event hall</div></div></div></div>
 
 <script>
 (function(){
@@ -224,5 +252,16 @@ $('show').addEventListener('click',()=>{slide();clearInterval(showT);showT=setIn
 })();
 })();
 </script>
-</body>
+
+<script>
+/* Organiser ideas: tap one to start a post with that text (nothing is posted until the guest taps Share). */
+document.querySelectorAll('.idea').forEach(function(b){b.addEventListener('click',function(){
+  var nc=document.getElementById('nameCard'),cp=document.getElementById('compose'),tx=document.getElementById('tx');
+  if(cp&&!cp.classList.contains('hide')){tx.value=b.dataset.t;cp.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){tx.focus()},400)}
+  else{try{sessionStorage.setItem('hx26_idea',b.dataset.t)}catch(e){}if(nc){nc.scrollIntoView({behavior:'smooth',block:'start'});var n=document.getElementById('nm');if(n)setTimeout(function(){n.focus()},400)}}
+})});
+/* after the name is entered, drop the picked idea into the wish box */
+(function(){var cp=document.getElementById('compose');if(!cp)return;new MutationObserver(function(){if(!cp.classList.contains('hide')){var t=null;try{t=sessionStorage.getItem('hx26_idea');sessionStorage.removeItem('hx26_idea')}catch(e){}if(t){var tx=document.getElementById('tx');if(tx&&!tx.value)tx.value=t}}}).observe(cp,{attributes:true,attributeFilter:['class']})})();
+</script>
+<script>(()=>{const a=document.getElementById('backMain');let s='';try{s=localStorage.getItem('hx26_s')||''}catch(e){}if(s)a.href='list.html?v=8#s='+encodeURIComponent(s);else if(/list\.html/.test(document.referrer))a.onclick=e=>{e.preventDefault();history.back()}})();</script></body>
 </html>

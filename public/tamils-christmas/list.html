@@ -39,7 +39,7 @@
 footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;position:relative;z-index:1}</style></head>
 <body><main>
 <img class="poster" src="img/top-poster-holiday-wide.jpg" alt="Tamils in Railway Holiday Celebration" width="1200" height="675">
-<a class="enter" href="room.html">📸 Enter the Event hall<small>Share your photos and wishes on the big screen</small></a>
+<a class="enter" href="room.html">📸 Share the moments<small>Enter the Event hall: your photos and wishes on the big screen</small></a>
 <div class="tiles" id="T">
 <button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Date, time and place</small></button>
 <button class="t" data-p="whatson"><span class="chev">▸</span><span class="e">🎨</span><b>What's on</b><small>Games, music, dinner, dancing</small></button>
@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
  <div class="head"><h2>The <span class="s">programme</span></h2><p>Our MC for the night is Naveenan. Timings may change a little on the night.</p></div>
  <ol class="prog card"><li><time>6:00 PM</time><span>Doors open: cocktails, photos and mingling</span></li><li><time>7:00 PM</time><span>Welcome from our MC Naveenan</span></li><li><time>7:15 PM</time><span>Song 1: a melody by Vinthan</span></li><li><time>7:30 PM</time><span>Game 1 with Niroshini</span></li><li><time>8:00 PM</time><span>Nimal Anna&#8217;s much-awaited speech</span></li><li><time>8:15 PM</time><span>Song 2: beats by Lavan</span></li><li><time>8:30 PM</time><span>Kahoot with Naveenan (bring your phone)</span></li><li><time>8:45 PM</time><span>Song 3: a beats remix by Ramesh</span></li><li><time>9:00 PM</time><span>Blindfold game with Naveenan</span></li><li><time>9:30 PM</time><span>Song 4: beats by Vinthan</span></li><li><time>9:45 PM</time><span>Dinner and dancing</span></li></ol></div>
 
-<div class="pin ix" id="hall"><div class="card"><h3>Share your photos and wishes</h3><p style="margin-top:6px">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><p style="margin-top:14px"><a class="btn pri" href="room.html">Enter the Event hall</a></p></div></div>
+<div class="pin ix" id="hall"><div class="card"><h3>Share the moments</h3><p style="margin-top:6px">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><p style="margin-top:14px"><a class="btn pri" href="room.html">Enter the Event hall</a></p></div></div>
 <div class="pin ix" id="gallery">
  <div class="quote"><img class="bow" src="img/bow.webp" alt=""><p class="q">Different tracks. One journey. Beautiful memories.</p><p class="sub">Celebrate together. Remember forever.</p></div>
  <div class="head"><h2>Last <span class="s">year</span>, together</h2><p>Real moments from our celebration in December 2025.</p></div>
@@ -93,7 +93,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
 </script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,a,b)=>a+b.toUpperCase()):n;
-(async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false,net:1}}
+(async()=>{const s=(new URLSearchParams(location.hash.slice(1))).get('s')||'';try{if(s)localStorage.setItem('hx26_s',s)}catch(e){}let r;try{r=await fetch('admin.php?a=public_list',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s})}).then(x=>x.json())}catch(e){r={ok:false,net:1}}
   if(!r.ok){$('G').innerHTML='<div class="card empty">'+(r.net?'Couldn’t load the list. Check your connection and pull down to refresh.':s?'This link has been replaced. Ask the organiser for the new group link.':'This link is missing its code. Open it again from the WhatsApp message, tapping the whole link.')+'</div>';return}
   const R=r.rows.slice().sort((a,b)=>a.name.localeCompare(b.name)),pp=R.reduce((a,x)=>a+x.people,0);
   const G=[['Coming with their partner',R.filter(x=>x.people===2)],['Coming alone',R.filter(x=>x.people===1)],['Coming with family',R.filter(x=>x.people>2)]].filter(g=>g[1].length);

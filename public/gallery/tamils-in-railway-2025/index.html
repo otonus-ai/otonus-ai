@@ -164,6 +164,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pk-cats .chip small{margin-left:5px;opacity:.7}
 .strip-h{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 0}
 .pstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
+.sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
 .pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
 .sh-song .mv{margin-left:4px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:15px;line-height:1;cursor:pointer;color:var(--navy)}
@@ -254,6 +255,10 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
     <h3>Which slideshow</h3><div class="sh-chips" id="shShows"></div>
     <p class="strip-h" id="shSelH" hidden></p><div class="pstrip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
+    <button class="btn main sh-go">Start slideshow</button>
+    <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
+    <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
+    <details class="sh-more"><summary>Customize slideshow</summary>
     <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
     <label class="sh-check" id="shOneWrap"><input type="checkbox" id="shOne"> One photo per moment (skips repeat shots taken seconds apart)</label></div>
     <p class="sh-hint" id="shCount"></p>
@@ -264,11 +269,9 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
     <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
     <label class="sh-check"><input type="checkbox" id="shCards"> Title cards between sections</label>
-    <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
-    <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
-    <button class="btn main sh-go">Start slideshow</button>
     <button type="button" class="btn soft" id="shUsb" style="width:100%;justify-content:center;margin-top:10px">💾 Download for USB (photos, songs and a player)</button>
     <p class="sh-hint" id="shUsbHint">Makes one .zip with this slideshow, its songs and a player that runs with no internet. Unzip it onto a USB stick, then open “Play slideshow.html” on the laptop.</p>
+    </details>
   </form>
 </div>
 
@@ -283,7 +286,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
-<script>window.GALLERY={"locked": true};</script>
+<script>window.GALLERY={"locked": true, "hideShowsBefore": 1797068619};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -298,7 +301,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 let A = null, src = () => "", shown = [];
 // sections (e.g. Christmas 2024) come from p.group; scene labels (Dinner, Couples ...) from p.tags; a photo can have both
 const inG = (p, g) => p.group === g || !!p.tags?.includes(g);
-const allKinds = a => [...new Set(a.photos.map(p => p.group).filter(Boolean)), ...(a.tags || [])];
+const gridAll = () => Object.assign(A.photos.filter(p => !p.opening), { all: 1 });  // the album without its posters
+const allKinds = a => [...new Set(a.photos.filter(p => !p.opening).map(p => p.group).filter(Boolean)), ...(a.tags || [])];
 
 function fmtDate(d) {
   if (!d) return "";
@@ -418,7 +422,7 @@ function show(a, url) {
   // scene labels an album hides (window.GALLERY.hideTags, e.g. "Kids" when an album has no children)
   const hide = CFG.hideTags || [];
   if (hide.length) { a.tags = (a.tags || []).filter(t => !hide.includes(t)); a.photos.forEach(p => { if (p.tags) p.tags = p.tags.filter(t => !hide.includes(t)); }); }
-  A = a; src = url; shown = a.photos;
+  A = a; src = url; shown = gridAll();
   const th = a.theme || {}, root = document.documentElement.style;
   for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
   document.body.classList.toggle("themed", !!th.colors);
@@ -435,12 +439,10 @@ function show(a, url) {
       <div class="head">${a.badge && !th.banner ? `<img class="badge" ${S("full", a.badge)} alt="">` : ""}<div>
       <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
       <h1>${esc(a.title)}</h1></div></div>
-      <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${a.total || a.count}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
+      <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
-        <button class="btn soft" id="usbTop">💾 Download for USB</button>
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
-        <button class="btn soft" id="share">Copy private link</button>
       </div>
     </div>
   </section>
@@ -458,14 +460,9 @@ function show(a, url) {
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
-  $("#usbTop").onclick = () => { openSetup(); const b = $("#shUsb"); b.scrollIntoView({ block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2400); };
-  $("#share").onclick = async e => {
-    const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
-    try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
-  };
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
-    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g)) : A.photos;
+    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g)) : gridAll();
     renderGrid();
   });
 }
@@ -535,7 +532,7 @@ function renderGrid(more) {
   g.classList.toggle("small", SMALL);
   // a heading per section when the sections follow each other (e.g. Christmas 2024, then Christmas 2025)
   const gs = list.map(p => p.group || ""), changes = gs.filter((x, i) => i && x !== gs[i - 1]).length;
-  const heads = shown === A.photos && new Set(gs).size > 1 && changes === new Set(gs).size - 1;
+  const heads = shown.all && new Set(gs).size > 1 && changes === new Set(gs).size - 1;
   let big = 0;
   // justified rows: each tile's width follows the photo's shape
   g.innerHTML = list.map((p, i) => {
@@ -833,7 +830,7 @@ let it=0;addEventListener("mousemove",()=>{document.body.classList.remove("idle"
 }
 const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
 const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.items || []).filter(i => i.id).map(i => i.id), shared: true, baked: true })),
-  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
+  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine].filter(x => x.baked || !CFG.hideShowsBefore || (x.t || 0) >= CFG.hideShowsBefore);
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
@@ -857,10 +854,12 @@ function buildDeck() {
   const cs = curShow();
   if (cs?.items) { const have = new Map(A.photos.map(p => [p.id, p]));
     return cs.items.map(i => i.card ? { card: i.card, sub: i.sub || "", ms: i.ms } : have.has(i.id) ? { ...have.get(i.id), ms: i.ms } : null).filter(Boolean); }
-  if (!SS.cards) return pickDeck();
+  // the album's opening pictures (its posters) always come first, before the title card
+  const op = A.photos.filter(p => p.opening);
+  if (!SS.cards) return [...op, ...pickDeck().filter(p => !p.opening)];
   const pool = new Set(pickDeck().map(p => p.id)), show = curShow();
   const order = SS.groups.length && !show ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
-  const out = [{ card: show ? show.name : A.title, sub: show ? A.title : A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set();
+  const out = [...op, { card: show ? show.name : A.title, sub: show ? A.title : A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set(op.map(p => p.id));
   for (const g of order) { const ps = groupPhotos(g).filter(p => !used.has(p.id) && pool.has(p.id)); if (!ps.length) continue;
     out.push({ card: GNAME(g), sub: `${ps.length} photos` }); ps.forEach(p => { used.add(p.id); out.push(p); }); }
   if (!SS.groups.length || show) { const rest = A.photos.filter(p => !used.has(p.id) && pool.has(p.id)); if (rest.length) { out.push({ card: "More memories", sub: "" }); out.push(...rest); } }
@@ -892,7 +891,7 @@ async function openSetup() {
     const canEdit = show && (!show.shared || SHOWS.admin);
     $("#shShowBtns").innerHTML = `<button type="button" class="btn soft" data-act="new">＋ New slideshow</button>` +
       (show ? `${H.token ? `<button type="button" class="btn soft" data-act="share">🔗 Share</button>` : ""}<button type="button" class="btn soft" data-act="dl">⬇ Download photos</button>` : "") +
-      (canEdit ? `<button type="button" class="btn soft" data-act="edit">✎ Change photos</button><button type="button" class="btn soft" data-act="del">Delete</button>` : "");
+"";
     $("#shShowHint").hidden = !SHOWS.admin; $("#shShowHint").textContent = SHOWS.admin ? "You are signed in as an organiser: slideshows you save can be shared with everyone in the album." : "";
     $("#shSecWrap").hidden = !!show;
     $("#shOneWrap").hidden = !A.photos.some(p => p.alt); $("#shOne").checked = SS.one;
@@ -962,19 +961,20 @@ function confirmInline(b, q) {
 }
 // full-screen photo picker: tick the photos for a named slideshow
 function picker(show, done) {
+  const PH = A.photos.filter(p => !p.opening);  // posters are not picked: they always open the slideshow
   // categories (sections like Christmas 2024 or Picnic 2019, scene labels, ♥ Best of): one tap ticks or unticks all their photos
   const cats = [...(best().length ? ["__best"] : []), ...allKinds(A)].map(g => ({ g, ids: groupPhotos(g).filter(p => !p.alt || g === "__best").map(p => p.id) })).filter(c => c.ids.length);
   // a new slideshow starts empty when there are categories to pick from, otherwise with every photo
-  const on = new Set(show ? show.ids : cats.length ? [] : A.photos.filter(p => !p.alt).map(p => p.id));
+  const on = new Set(show ? show.ids : cats.length ? [] : PH.filter(p => !p.alt).map(p => p.id));
   const pk = $("#pk"), grid = $("#pkGrid");
   $("#pkName").value = show ? show.name : "";
-  $("#pkOne").hidden = !A.photos.some(p => p.alt);
+  $("#pkOne").hidden = !PH.some(p => p.alt);
   $("#pkShareWrap").hidden = !SHOWS.admin || (show && !show.shared);
   $("#pkShare").checked = SHOWS.admin && (!show || !!show.shared);
   const where = () => { $("#pkWhere").textContent = SHOWS.admin && $("#pkShare").checked ? "" : "Saved on this device only."; };
   // what the grid shows: "all", "ticked", or the categories tapped (only their photos, ticked for you)
   let view = show ? "ticked" : "all"; const vcats = new Set();
-  const count = () => { $("#pkN").textContent = `${on.size} of ${A.photos.length} photos ticked`;
+  const count = () => { $("#pkN").textContent = `${on.size} of ${PH.length} photos ticked`;
     $("#pkSelH").textContent = view === "cats" ? "Showing only the category you picked, all ticked. Tap a photo to leave it out. Tap ‘All photos’ to add others."
       : view === "ticked" ? "Showing only the photos in this slideshow. Tap a photo to leave it out."
       : cats.length ? "Tap a category to see and tick just its photos, or tick photos one by one." : "";
@@ -987,7 +987,7 @@ function picker(show, done) {
       if (view === "cats" && vcats.has(k)) { vcats.delete(k); const keep = new Set([...vcats].flatMap(j => cats[j].ids)); c.ids.forEach(id => { if (!keep.has(id)) on.delete(id); }); if (!vcats.size) view = "ticked"; }
       else { if (view !== "cats") vcats.clear(); view = "cats"; vcats.add(k); c.ids.forEach(id => on.add(id)); } }
     paint(); grid.scrollTop = 0; };
-  grid.innerHTML = A.photos.map((p, i) => `<button type="button" class="pk-t${on.has(p.id) ? "" : " off"}" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" aria-label="Photo ${i + 1}">
+  grid.innerHTML = PH.map((p, i) => `<button type="button" class="pk-t${on.has(p.id) ? "" : " off"}" data-id="${esc(p.id)}" aria-pressed="${on.has(p.id)}" aria-label="Photo ${i + 1}">
     <img loading="lazy" ${S("thumb", p.id)} alt="" onload="if(!this.dataset.e)this.classList.add('in')"><i>✓</i>${p.alt ? "<b>repeat</b>" : ""}</button>`).join("");
   hydrate(grid);
   let shown0 = null;  // in "ticked" view a photo you untick stays visible until the view changes, so you can tick it back
@@ -999,9 +999,9 @@ function picker(show, done) {
     if (em) { em.hidden = !!n; em.textContent = "No photos ticked yet. Tap a category above, or ‘All photos’ to pick one by one."; }
     count(); };
   grid.onclick = e => { const t = e.target.closest(".pk-t"); if (!t) return; on.has(t.dataset.id) ? on.delete(t.dataset.id) : on.add(t.dataset.id); paint(true); };
-  $("#pkAll").onclick = () => { A.photos.forEach(p => on.add(p.id)); paint(); };
+  $("#pkAll").onclick = () => { PH.forEach(p => on.add(p.id)); paint(); };
   $("#pkNone").onclick = () => { on.clear(); paint(); };
-  $("#pkOne").onclick = () => { A.photos.forEach(p => { if (p.alt) on.delete(p.id); }); paint(); };
+  $("#pkOne").onclick = () => { PH.forEach(p => { if (p.alt) on.delete(p.id); }); paint(); };
   $("#pkShare").onchange = where;
   const close = () => { pk.hidden = true; done && done(); };
   $("#pkClose").onclick = close;
@@ -1009,7 +1009,7 @@ function picker(show, done) {
     const name = $("#pkName").value.trim();
     if (!name) { $("#pkName").focus(); $("#pkName").placeholder = "Please give it a name first"; return; }
     if (!on.size) { $("#pkWhere").textContent = "Tick at least one photo."; return; }
-    const ids = A.photos.filter(p => on.has(p.id)).map(p => p.id);
+    const ids = PH.filter(p => on.has(p.id)).map(p => p.id);
     const btn = $("#pkSave"); btn.disabled = true;
     try {
       if (SHOWS.admin && $("#pkShare").checked) {
@@ -1018,7 +1018,7 @@ function picker(show, done) {
         SS.show = (SHOWS.shared.find(x => x.name === name && x.ids.length === ids.length) || {}).id || "";
       } else {
         const id = show && !show.shared ? show.id : "m" + Math.random().toString(36).slice(2, 10);
-        SHOWS.mine = [...SHOWS.mine.filter(x => x.id !== id), { id, name, ids }]; saveMine(); SS.show = id;
+        SHOWS.mine = [...SHOWS.mine.filter(x => x.id !== id), { id, name, ids, t: Math.floor(Date.now() / 1000) }]; saveMine(); SS.show = id;
       }
       saveSS(); close();
     } catch (err) { $("#pkWhere").textContent = err.message; }

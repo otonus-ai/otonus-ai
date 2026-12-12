@@ -249,10 +249,6 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
     <h3>Saved slideshows</h3><div class="sh-chips" id="shShows"></div>
     <p class="strip-h" id="shSelH" hidden></p><div class="pstrip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
-    <button class="btn main sh-go">Start slideshow</button>
-    <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
-    <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
-    <details class="sh-more"><summary>Customize slideshow</summary>
     <div id="shSecWrap"><h3>Sections</h3><div class="sh-chips" id="shGroups"></div>
     <label class="sh-check" id="shOneWrap"><input type="checkbox" id="shOne"> One photo per moment (skips repeat shots taken seconds apart)</label></div>
     <p class="sh-hint" id="shCount"></p>
@@ -263,9 +259,11 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
     <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
     <label class="sh-check"><input type="checkbox" id="shCards"> Title cards between sections</label>
+    <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
+    <p class="sh-hint" id="shTv" hidden><b>Android:</b> in Chrome, tap ⋮ then Cast, and pick your TV or Chromecast.<br><b>iPhone:</b> open Control Centre, tap Screen Mirroring, and pick your Apple TV or AirPlay TV.<br><b>Laptop:</b> connect an HDMI cable, or in Chrome use ⋮ then Cast. Then start the slideshow; it goes full screen and keeps the screen awake.</p>
+    <button class="btn main sh-go">Start slideshow</button>
     <button type="button" class="btn soft" id="shUsb" style="width:100%;justify-content:center;margin-top:10px">💾 Download for USB (photos, songs and a player)</button>
     <p class="sh-hint" id="shUsbHint">Makes one .zip with this slideshow, its songs and a player that runs with no internet. Unzip it onto a USB stick, then open “Play slideshow.html” on the laptop.</p>
-    </details>
   </form>
 </div>
 
@@ -436,10 +434,12 @@ function show(a, url) {
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
+        <button class="btn soft" id="usbTop">💾 Download for USB</button>
       </div>
       <div class="saved" id="saved" hidden><h3>Saved slideshows</h3><div class="saved-row" id="savedRow"></div></div>
       <div class="actions" style="margin-top:0">
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
+        <button class="btn soft" id="share">Copy private link</button>
       </div>
     </div>
   </section>
@@ -457,6 +457,11 @@ function show(a, url) {
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
+  $("#usbTop").onclick = () => { openSetup(); const b = $("#shUsb"); b.scrollIntoView({ block: "center" }); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 2400); };
+  $("#share").onclick = async e => {
+    const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
+    try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
+  };
   paintSaved(); showsLoad().then(paintSaved);
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
@@ -836,7 +841,7 @@ let it=0;addEventListener("mousemove",()=>{document.body.classList.remove("idle"
 }
 const ORG = () => localStorage.getItem(SHOWS.orgKey) || "";
 const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.items || []).filter(i => i.id).map(i => i.id), shared: true, baked: true })),
-  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine].filter(x => x.baked || !CFG.hideShowsBefore || (x.t || 0) >= CFG.hideShowsBefore);
+  ...SHOWS.shared.map(x => ({ ...x, shared: true })), ...SHOWS.mine];
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
@@ -897,7 +902,7 @@ async function openSetup() {
     const canEdit = show && (!show.shared || SHOWS.admin);
     $("#shShowBtns").innerHTML = `<button type="button" class="btn soft" data-act="new">＋ New slideshow</button>` +
       (show ? `${H.token ? `<button type="button" class="btn soft" data-act="share">🔗 Share</button>` : ""}<button type="button" class="btn soft" data-act="dl">⬇ Download photos</button>` : "") +
-"";
+      (canEdit ? `<button type="button" class="btn soft" data-act="edit">✎ Change photos</button><button type="button" class="btn soft" data-act="del">Delete</button>` : "");
     $("#shShowHint").hidden = !SHOWS.admin; $("#shShowHint").textContent = SHOWS.admin ? "You are signed in as an organiser: slideshows you save can be shared with everyone in the album." : "";
     $("#shSecWrap").hidden = !!show;
     $("#shOneWrap").hidden = !A.photos.some(p => p.alt); $("#shOne").checked = SS.one;

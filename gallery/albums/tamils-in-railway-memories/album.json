@@ -95,7 +95,7 @@
  "openingArt": [
   "holiday-celebration.jpg"
  ],
- "openingMatch": "holiday",
+ "openingMatch": ["holiday", "futuristiclogo", "festiveinnovation", "festivetechjourney"],
  "autoShows": [
   {
    "id": "every-year-clear",

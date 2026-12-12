@@ -45,6 +45,14 @@ def rclone(*args):
     return r.stdout
 
 
+def year_title(cfg, y):
+    """section title of a year: "sectionTitleUpTo": {"2023": "Picnic {year}"} gives years up to 2023 their own title"""
+    for up, t in sorted(cfg.get("sectionTitleUpTo", {}).items()):
+        if int(y) <= int(up):
+            return t.format(year=y)
+    return cfg.get("sectionTitle", "{year}").format(year=y)
+
+
 def old_name(path):
     """reads the words on a poster (tesseract, if installed) and returns an old name it carries, else "" """
     import shutil as sh, subprocess
@@ -78,7 +86,7 @@ if cmd == "fetch":
             for f in sorted(os.listdir(yd)):
                 if f.lower().endswith(PHOTO):
                     os.replace(os.path.join(yd, f), os.path.join(src, f"{y}-{f}")); origin[f"{y}-{f}"] = o.get(f, cfg["years"] + y + "/" + f)
-                    groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = cfg.get("sectionTitle", "{year}").format(year=y); n += 1
+                    groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = year_title(cfg, y); n += 1
             print(f"::notice title={slug}::{y}: {n} photos")
         shutil.rmtree(os.path.join(src, "_y"), ignore_errors=True)
         json.dump(groups, open(os.path.join(src, ".groups.json"), "w"))

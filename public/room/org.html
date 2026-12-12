@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Organiser · Party room</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f6f4ef;--sage:#ecefe4;--pine:#0d4532;--red:#b3202e;--ink:#1d2b24;--mut:#55665c;--line:#e1dcc6}
+*{box-sizing:border-box;margin:0}
+body{background:var(--cream);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--pine);color:#fff;padding:12px 0}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+header b{font:700 16px Montserrat,sans-serif}
+h2{font:700 19px Montserrat,sans-serif;color:var(--pine);margin-bottom:10px}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--pine);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:#fff;color:var(--pine);border:1.5px solid var(--line)}
+.btn.red{background:#fff;color:var(--red);border:1.5px solid #e9c3c6}
+.btn.red.y{background:var(--red);color:#fff}
+input[type=text]{font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0;flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:600}
+.mut{color:var(--mut)}
+.ok{color:#1f7a45;font-weight:600}.bad{color:var(--red);font-weight:600}
+.inv{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.inv canvas,.inv img{width:140px;height:140px;image-rendering:pixelated}
+.inv .link{word-break:break-all;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.it{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;font-size:13px}
+.it.h{opacity:.5}
+.it img{width:100%;height:120px;object-fit:cover;display:block;background:var(--sage)}
+.it .t{padding:6px 8px;max-height:72px;overflow:hidden}
+.it .a{padding:0 8px 8px}
+.hide{display:none!important}
+pre{white-space:pre-wrap;font-size:13px;background:var(--cream);padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Party room · Organiser</b></div></header>
+<main class="wrap">
+<section id="locked"><h2>Organiser sign-in</h2><p class="mut">Open this page with your organiser link (…/room/org.html#org=YOUR-CODE).</p></section>
+
+<div id="app" class="hide">
+<section>
+  <h2>Invite links</h2>
+  <p class="mut">Make one link per group (for example "WhatsApp group" or "Family"). Anyone with a link can join with just their name. Stop a link any time.</p>
+  <div class="row" style="margin-top:10px"><input type="text" id="invLabel" placeholder="Name for this link, e.g. WhatsApp group" maxlength="60"><button class="btn" id="invNew">Make a link</button></div>
+  <div id="newInv"></div>
+  <table style="margin-top:12px"><thead><tr><th>Link</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="invs"></tbody></table>
+  <p class="mut" style="margin-top:8px">Links are only shown once, when made. Lost one? Make a new link and stop the old one.</p>
+</section>
+
+<section>
+  <h2>Room</h2>
+  <div class="row"><span id="stats" class="mut"></span></div>
+  <div class="row" style="margin-top:10px"><a class="btn sec" id="openRoom" href="./" target="_blank">Open the room</a><button class="btn sec" id="refresh">Refresh</button></div>
+  <p class="mut" style="margin-top:8px">To open the room or the slideshow on a laptop, join with an invite link first, then press Slideshow.</p>
+</section>
+
+<section>
+  <h2>Posts</h2>
+  <p class="mut">Hide takes a post out of the room and the slideshow. Nothing is deleted; you can show it again.</p>
+  <div class="grid" id="posts" style="margin-top:10px"></div>
+</section>
+
+<section>
+  <h2>Guests</h2>
+  <p class="mut">Remove ends that person's access on every phone they used.</p>
+  <table><thead><tr><th>Name</th><th>Joined with</th><th>Posts</th><th>Last seen</th><th></th></tr></thead><tbody id="guests"></tbody></table>
+</section>
+
+<section>
+  <h2>Backup and export</h2>
+  <div class="row"><button class="btn sec" id="expJson">Download list (JSON)</button><button class="btn sec" id="expCsv">Download list (Excel)</button><button class="btn sec" id="expDb">Download database copy</button></div>
+  <p class="mut" style="margin-top:10px">Google Drive backup: make a backup key and paste it into the Drive backup script (see the room README). Making a new key stops the old one.</p>
+  <div class="row" style="margin-top:8px"><button class="btn sec" id="expKey">Make Drive backup key</button></div>
+  <pre id="keyOut" class="hide"></pre>
+</section>
+
+<section>
+  <h2>Health check</h2>
+  <div class="row"><button class="btn sec" id="health">Run health check</button></div>
+  <pre id="healthOut" class="hide"></pre>
+</section>
+</div>
+</main>
+<script src="qr.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.hash.slice(1));
+let org=params.get('org')||new URLSearchParams(location.search).get('org')||sessionStorage.getItem('room_org')||'';
+if(org){sessionStorage.setItem('room_org',org);if(location.hash||location.search)history.replaceState(null,'',location.pathname)}
+async function api(a,opt={}){const h={'X-Org':org};let body=opt.body;if(body){h['Content-Type']='application/json';body=JSON.stringify(body)}
+  const r=await fetch('api.php?a='+a+(opt.q||''),{method:body?'POST':'GET',headers:h,body,cache:'no-store'});let d={};try{d=await r.json()}catch(e){}return d}
+async function download(a,q,fallback){const r=await fetch('api.php?a='+a+(q||''),{headers:{'X-Org':org}});if(!r.ok){alert('Download failed');return}
+  const b=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const m=cd.match(/filename="([^"]+)"/);const u=URL.createObjectURL(b);
+  const l=document.createElement('a');l.href=u;l.download=m?m[1]:fallback;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const when=t=>t?new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function confirmBtn(b,label,fn){b.onclick=async()=>{if(!b.classList.contains('y')){b.classList.add('y');b.dataset.l=b.textContent;b.textContent=label;setTimeout(()=>{b.classList.remove('y');b.textContent=b.dataset.l},4000);return}b.disabled=true;await fn();load()}}
+function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+
+function qrCanvas(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),s=6,m=4;const c=document.createElement('canvas');c.width=c.height=(n+2*m)*s;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#0d4532';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);return c}
+function showInvite(label,link){
+  const box=$('newInv');box.innerHTML='';const d=el('div','inv');const c=qrCanvas(link);
+  const right=el('div');right.append(el('b',null,label),el('p','link',link));
+  const row=el('div','row');row.style.marginTop='8px';
+  const wa=el('a','btn','Share on WhatsApp');wa.href='https://wa.me/?text='+encodeURIComponent('Join our private party room for chat, photos and videos: '+link);wa.target='_blank';wa.rel='noopener';
+  const cp=el('button','btn sec','Copy link');cp.onclick=()=>navigator.clipboard.writeText(link).then(()=>cp.textContent='Copied ✓');
+  const dl=el('button','btn sec','Save QR picture');dl.onclick=()=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='room-invite-qr.png';a.click()};
+  row.append(wa,cp,dl);right.append(row);d.append(c,right);box.append(d);
+}
+$('invNew').onclick=async()=>{const label=$('invLabel').value.trim()||'Invite';const d=await api('inv_new',{body:{label}});if(!d.ok){alert('Could not make a link');return}
+  const link=new URL('./',location.href).href+'#i='+d.token;showInvite(label,link);$('invLabel').value='';load()};
+
+async function load(){
+  const [inv,gs,ps]=await Promise.all([api('inv_list'),api('guests'),api('org_feed')]);
+  const ti=$('invs');ti.innerHTML='';
+  (inv.invites||[]).forEach(i=>{const tr=el('tr');tr.append(el('td',null,i.label),el('td',null,String(i.uses)),el('td',i.revoked?'bad':'ok',i.revoked==2?'Stopped, guests removed':i.revoked?'Stopped':'Active'));
+    const td=el('td');if(!i.revoked){const b1=el('button','btn red','Stop link');confirmBtn(b1,'Yes, stop new joins',()=>api('inv_revoke',{body:{id:i.id}}));
+      const b2=el('button','btn red','Stop + remove its guests');confirmBtn(b2,'Yes, remove them all',()=>api('inv_revoke',{body:{id:i.id,end_sessions:1}}));td.append(b1,' ',b2)}
+    tr.append(td);ti.append(tr)});
+  const tg=$('guests');tg.innerHTML='';
+  (gs.guests||[]).forEach(g=>{const tr=el('tr');tr.append(el('td',g.removed?'bad':null,g.name+(g.removed?' (removed)':'')),el('td','mut',g.invite||''),el('td',null,String(g.posts)),el('td','mut',when(g.last_seen)));
+    const td=el('td');const b=el('button','btn red',g.removed?'Let back in':'Remove');
+    if(g.removed)b.onclick=async()=>{await api('guest_remove',{body:{id:g.id,undo:1}});load()};else confirmBtn(b,'Yes, remove',()=>api('guest_remove',{body:{id:g.id}}));
+    td.append(b);tr.append(td);tg.append(tr)});
+  const p=$('posts');p.innerHTML='';const items=(ps.items||[]).slice().reverse();
+  items.forEach(it=>{const d=el('div','it'+(it.hidden?' h':''));
+    if(it.kind!=='text'){const im=new Image();im.loading='lazy';im.alt='';im.src=it.thumb||it.src||'';if(it.hidden)im.style.visibility='hidden';d.append(im)}
+    d.append(el('div','t',it.name+(it.kind==='video'?' · video':'')+(it.text?': '+it.text:'')));
+    const a=el('div','a');const b=el('button','btn '+(it.hidden?'sec':'red'),it.hidden?'Show again':'Hide');
+    b.onclick=async()=>{b.disabled=true;await api('item_hide',{body:{id:it.id,undo:it.hidden?1:0}});load()};a.append(b);d.append(a);p.append(d)});
+  const shown=items.filter(x=>!x.hidden);
+  $('stats').textContent=`${(gs.guests||[]).filter(g=>!g.removed).length} guests · ${shown.filter(x=>x.kind==='text').length} messages · ${shown.filter(x=>x.kind==='photo').length} photos · ${shown.filter(x=>x.kind==='video').length} videos`;
+}
+$('refresh').onclick=load;
+$('expJson').onclick=()=>download('export','','room-export.json');
+$('expCsv').onclick=()=>download('export','&format=csv','room-export.csv');
+$('expDb').onclick=()=>download('db_snapshot','','room.sqlite');
+$('expKey').onclick=async()=>{if(!confirm('Make a new backup key? The old one stops working.'))return;const d=await api('export_key',{body:{}});
+  $('keyOut').classList.remove('hide');$('keyOut').textContent=d.ok?'Backup key (copy it now, it is shown only once):\n'+d.key+'\n\nRoom address for the script:\n'+new URL('./',location.href).href:'Could not make a key.'};
+$('health').onclick=async()=>{const o=$('healthOut');o.classList.remove('hide');o.textContent='Checking…';
+  const h=await api('health');await api('probe',{body:{}});
+  let guarded='unknown';try{const r=await fetch('m/probe.txt?'+Date.now(),{credentials:'omit',cache:'no-store'});guarded=r.status===403?'YES (403 without the room cookie)':'NO, status '+r.status+' (media are NOT protected)'}catch(e){guarded='error '+e.message}
+  o.textContent=JSON.stringify(h,null,2)+'\n\nMedia protected: '+guarded};
+
+(async()=>{if(!org)return;const d=await api('org_check');if(!d.ok){$('locked').querySelector('p').textContent='That organiser code is not right.';return}
+  $('locked').classList.add('hide');$('app').classList.remove('hide');load();setInterval(load,30000)})();
+})();
+</script>
+</body>
+</html>

@@ -34,10 +34,12 @@
 .ix .quote{text-align:center;background:var(--sage);border-radius:var(--r);padding:16px 12px;margin:0 0 12px}.ix .quote .bow{width:90px;margin:0 auto 6px;display:block}.ix .quote p.q{font:400 38px/1.1 "Great Vibes",cursive;color:var(--pine)}.ix .quote p.sub{margin-top:10px;font:600 15px Montserrat,sans-serif;color:var(--gold);letter-spacing:.06em}
 .ix .mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;text-decoration:none}.ix .mem figure{position:relative;margin:0;border-radius:var(--r);overflow:hidden;border:4px solid #fff}.ix .mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ix .mem .big{grid-column:span 2;aspect-ratio:16/9}.ix .mem .sm{aspect-ratio:3/2}.ix .galcta{text-align:center;margin-top:20px}
 .ix .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.ix .wc{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.ix .wc .im{aspect-ratio:1/1;overflow:hidden}.ix .wc .im img{width:100%;height:100%;object-fit:cover;display:block}.ix .wc .cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 10px 8px;color:#fff;background:rgba(13,69,50,.86)}.ix .wc .cap h3{color:#fff;font:700 15px Montserrat,sans-serif;line-height:1.2;margin:0}
+.enter{display:block;margin:12px 0 0;text-align:center;text-decoration:none;background:linear-gradient(180deg,#165c43,#0d4532);color:#fff;font:800 18px Montserrat,sans-serif;border:2px solid #e9c766;border-radius:18px;padding:13px 14px 11px;box-shadow:0 6px 16px rgba(13,69,50,.22)}.enter small{display:block;font:600 13px Inter,sans-serif;color:#f3e3a8;margin-top:2px}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}main{position:relative;z-index:1}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;position:relative;z-index:1}</style></head>
 <body><main>
 <img class="poster" src="img/top-poster-holiday-wide.jpg" alt="Tamils in Railway Holiday Celebration" width="1200" height="675">
+<a class="enter" href="room.html">📸 Enter the Event hall<small>Share your photos and wishes on the big screen</small></a>
 <div class="tiles" id="T">
 <button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Date, time and place</small></button>
 <button class="t" data-p="prog"><span class="chev">▸</span><span class="e">🎶</span><b>Programme</b><small>Songs, games and dinner</small></button>
@@ -67,7 +69,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
  <div class="head"><h2>The <span class="s">programme</span></h2><p>Our MC for the night is Naveenan. Timings may change a little on the night.</p></div>
  <ol class="prog card"><li><time>6:00 PM</time><span>Doors open: cocktails, photos and mingling</span></li><li><time>7:00 PM</time><span>Welcome from our MC Naveenan</span></li><li><time>7:15 PM</time><span>Song 1: a melody by Vinthan</span></li><li><time>7:30 PM</time><span>Game 1 with Niroshini</span></li><li><time>8:00 PM</time><span>Nimal Anna&#8217;s much-awaited speech</span></li><li><time>8:15 PM</time><span>Song 2: beats by Lavan</span></li><li><time>8:30 PM</time><span>Kahoot with Naveenan (bring your phone)</span></li><li><time>8:45 PM</time><span>Song 3: a beats remix by Ramesh</span></li><li><time>9:00 PM</time><span>Blindfold game with Naveenan</span></li><li><time>9:30 PM</time><span>Song 4: beats by Vinthan</span></li><li><time>9:45 PM</time><span>Dinner and dancing</span></li></ol></div>
 
-<div class="pin ix" id="hall"><div class="card"><h3>Share your photos and wishes</h3><p style="margin-top:6px">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><p style="margin-top:14px"><a class="btn pri" href="room.html">Open the Event hall</a></p></div></div>
+<div class="pin ix" id="hall"><div class="card"><h3>Share your photos and wishes</h3><p style="margin-top:6px">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><p style="margin-top:14px"><a class="btn pri" href="room.html">Enter the Event hall</a></p></div></div>
 <div class="pin ix" id="gallery">
  <div class="quote"><img class="bow" src="img/bow.webp" alt=""><p class="q">Different tracks. One journey. Beautiful memories.</p><p class="sub">Celebrate together. Remember forever.</p></div>
  <div class="head"><h2>Last <span class="s">year</span>, together</h2><p>Real moments from our celebration in December 2025.</p></div>
@@ -82,7 +84,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
  function open(t){clear();cur=t;t.classList.add('on','big');t.setAttribute('aria-expanded',true);T.append(pan);T.insertBefore(t,pan);pan.append(document.getElementById(t.dataset.p));pan.classList.add('open');pan.style.maxHeight='none'}
  function close(){clear();pan.classList.remove('open');pan.style.maxHeight='0'}
  tiles.forEach(t=>t.onclick=()=>{if(cur===t){close();scrollTo({top:0,behavior:'smooth'})}else{open(t);T.scrollIntoView({behavior:'smooth',block:'start'})}});
- const want=(new URLSearchParams(location.hash.slice(1))).get('open')||'details';const f=tiles.find(t=>t.dataset.p===want)||tiles[0];open(f);scrollTo(0,0);
+ const want=(new URLSearchParams(location.hash.slice(1))).get('open')||(Date.now()>=Date.UTC(2026,11,12,22,0,0)?'hall':'details');const f=tiles.find(t=>t.dataset.p===want)||tiles[0];open(f);scrollTo(0,0);
 })();
 </script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

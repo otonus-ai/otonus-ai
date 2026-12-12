@@ -100,7 +100,15 @@ if cmd == "fetch":
         gj = os.path.join(src, ".groups.json")
         groups = json.load(open(gj)) if os.path.exists(gj) else {}
         n = 0
+        # "openingArt": pictures kept with the album in the repo (e.g. the current poster) come first;
+        # "openingMatch": only posters from R2 whose file name holds this word (e.g. "holiday") are used
+        for f in cfg.get("openingArt", []):
+            shutil.copy(os.path.join(album_dir, f), os.path.join(src, f"0000-0-{f}"))
+            groups[f"0000-0-{f}".rsplit(".", 1)[0].upper()] = cfg.get("openingTitle", "Posters"); n += 1
+            print(f"::notice title={slug}::Opening picture {n}: {f} (kept with the album)")
         for f in sorted(os.listdir(od)):
+            if cfg.get("openingMatch") and cfg["openingMatch"] not in re.sub(r"[^a-z]", "", o.get(f, f).lower()):
+                continue
             if f.lower().endswith(PHOTO):
                 low = re.sub(r"[^a-z]", "", o.get(f, f).lower())  # the file name counts too (tesseract misses fancy lettering)
                 bad = next((w for w in ("christmas", "xmas", "hitachi") if w in low), "") or ("" if "holiday" in low else old_name(os.path.join(od, f)))  # a name with "Holidays" is trusted

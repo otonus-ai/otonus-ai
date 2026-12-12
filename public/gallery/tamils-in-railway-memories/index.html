@@ -265,7 +265,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
     <h3>Speed <span id="shSpeedLbl"></span></h3><input type="range" id="shSpeed" min="2" max="12" step="1" aria-label="Seconds per photo">
     <h3>Effect</h3><div class="sh-chips" id="shFx"><button type="button" class="chip" data-fx="fade">Fade</button><button type="button" class="chip" data-fx="zoom">Gentle zoom</button><button type="button" class="chip" data-fx="slide">Slide</button></div>
     <h3>Music</h3><p class="sh-hint" id="shMusicFor" style="margin:-4px 0 8px"></p><div id="shMusic"></div>
-    <label class="btn soft" style="width:100%;justify-content:center" for="shFile">♪ Add songs from this device</label><input type="file" id="shFile" accept="audio/*,.mp3,.m4a" multiple hidden>
+    <label class="btn soft" style="width:100%;justify-content:center" for="shFile">♪ Add songs from this device</label><input type="file" id="shFile" accept="audio/*,.mp3,.m4a,.mpeg,.mpga,.mp2,.aac,.wav,.ogg,.opus,.oga,.flac,.weba" multiple hidden>
     <p class="sh-hint">Songs you add here play from your own phone or laptop. They are not uploaded.</p>
     <label class="sh-check"><input type="checkbox" id="shFit"> Fit the photos to the music length</label>
     <label class="sh-check"><input type="checkbox" id="shCards"> Title cards between sections</label>
@@ -830,7 +830,7 @@ img.on{opacity:1}.zoom img.on{animation:z var(--t) linear forwards}@keyframes z{
 #start{cursor:pointer;z-index:2}#start p{color:${show.colors.navy};font-size:clamp(16px,2vw,24px)}#start b{display:inline-block;margin-top:10px;background:${show.colors.navy};color:#fff;border-radius:99px;padding:14px 30px;font-size:clamp(18px,2.2vw,26px)}
 body.idle{cursor:none}</style></head><body>
 <img id="a" alt=""><img id="b" alt=""><div id="card"><div><small id="cs"></small><h2 id="ct"></h2><i></i></div></div>
-<div id="start"><div><h1></h1><p></p><b>▶ Click to start</b><br><label id="pick" style="display:inline-block;margin-top:12px;border:2px solid ${show.colors.navy};color:${show.colors.navy};border-radius:99px;padding:10px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,20px)">♪ Pick songs from the USB<input id="songs" type="file" accept="audio/*,.mp3,.m4a" multiple hidden></label><p style="font-size:15px;opacity:.75">F = full screen · Space = pause · ← → = back / next · M = music</p></div></div>
+<div id="start"><div><h1></h1><p></p><b>▶ Click to start</b><br><label id="pick" style="display:inline-block;margin-top:12px;border:2px solid ${show.colors.navy};color:${show.colors.navy};border-radius:99px;padding:10px 22px;cursor:pointer;font-size:clamp(15px,1.8vw,20px)">♪ Pick songs from the USB<input id="songs" type="file" accept="audio/*,.mp3,.m4a,.mpeg,.mpga,.mp2,.aac,.wav,.ogg,.opus,.oga,.flac,.weba" multiple hidden></label><p style="font-size:15px;opacity:.75">F = full screen · Space = pause · ← → = back / next · M = music</p></div></div>
 <script>
 const S=${data};const $=s=>document.querySelector(s),ms=Math.max(2,Math.min(12,+S.speed||5))*1000,imgs=[$("#a"),$("#b")];
 document.title=S.title;$("#start h1").textContent=S.title;$("#start p").textContent=S.items.filter(x=>x.src).length+" photos"+(S.music.length?" · "+S.music.length+(S.music.length>1?" songs":" song"):"");
@@ -845,7 +845,7 @@ function next(){i=(i+1)%S.items.length;show()}function back(){i=(i-1+S.items.len
 function pause(){paused=!paused;if(paused){clearTimeout(t);au.pause()}else{next();if(S.music.length)au.play().catch(()=>{})}}
 const info=()=>{$("#start p").textContent=S.items.filter(x=>x.src).length+" photos"+(S.music.length?" · "+S.music.length+(S.music.length>1?" songs":" song"):"")};
 $("#pick").onclick=e=>e.stopPropagation();
-$("#songs").onchange=e=>{const fs=[...e.target.files].sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));if(fs.length){S.music=fs.map(f=>URL.createObjectURL(f));m=0;info()}};
+$("#songs").onchange=e=>{const fs=[...e.target.files].sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));if(fs.length){S.music=fs.map(f=>URL.createObjectURL(/\.(mpe?g|mpga|mp2)$/i.test(f.name)?new Blob([f],{type:"audio/mpeg"}):f));m=0;info()}};
 $("#start").onclick=()=>{$("#start").remove();document.documentElement.requestFullscreen?.().catch(()=>{});if(S.music.length){au.src=S.music[0];au.play().catch(()=>{})}next()};
 addEventListener("keydown",e=>{if($("#start")){if(e.key===" "||e.key==="Enter")$("#start").click();return}
  if(e.key===" "){e.preventDefault();pause()}else if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")back();
@@ -965,7 +965,9 @@ async function openSetup() {
     const keys = orderedSongs().map(songKey), i = +b.dataset.i, j = i + +b.dataset.mv; if (j < 0 || j >= keys.length) return;
     [keys[i], keys[j]] = [keys[j], keys[i]]; SS.order = keys; paintAll(); };
   $("#shFile").onchange = e => { for (const f of e.target.files) {
-      const s = { url: URL.createObjectURL(f), title: f.name.replace(/\.[^.]+$/, ""), on: true, lid: localSongs.length + 1 }; localSongs.push(s);
+      // a WhatsApp voice/audio file saved as .mpeg is MP3 inside, but Windows calls it video: tell the browser it is audio
+      const blob = /\.(mpe?g|mpga|mp2)$/i.test(f.name) ? new Blob([f], { type: "audio/mpeg" }) : f;
+      const s = { url: URL.createObjectURL(blob), title: f.name.replace(/\.[^.]+$/, ""), on: true, lid: localSongs.length + 1 }; localSongs.push(s);
       const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => { s.dur = a.duration; }; a.src = s.url; }
     e.target.value = ""; paintAll(); };
   $("#shFit").onchange = e => { SS.fit = e.target.checked; };

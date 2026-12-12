@@ -5,6 +5,7 @@
 // GET  shows.php?a=<slug>&t=<token>[&org=CODE]  -> {"shows": [...], "admin": bool}
 // GET  shows.php?a=<slug>&t=<token>&s=<id>  -> {"link": {...}}   POST {"a","t","op": "link", "show": {name, ids, songs}} -> {"id"}
 // POST shows.php?org=CODE {"a","t","op": "save", "show": {"id"?, "name", "ids": [...]}} | {"a","t","op": "del", "id"}
+//      | {"a","t","op": "hide"|"unhide", "ids": [...]}: remove photos from the album for everyone / put them back (logged)
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -84,6 +85,16 @@ if ($post) {
       if (count($data['shows']) >= 12) { flock($fh, LOCK_UN); reply(['error' => 'At most 12 slideshows'], 400); }
       $data['shows'][] = ['id' => $id, 'name' => $name, 'ids' => $ids, 't' => time()];
     }
+  } elseif ($op === 'hide' || $op === 'unhide') {
+    // remove a photo from the album for everyone (or put it back); originals are never touched, every change is logged
+    $ids = array_slice(clean_ids($in['ids'] ?? []), 0, 200);
+    if (!$ids) { flock($fh, LOCK_UN); reply(['error' => 'bad'], 400); }
+    $h = $data['hidden'] ?? [];
+    $h = $op === 'hide' ? array_values(array_unique(array_merge($h, $ids))) : array_values(array_diff($h, $ids));
+    if (count($h) > 5000) { flock($fh, LOCK_UN); reply(['error' => 'too many'], 400); }
+    $data['hidden'] = $h;
+    $data['hidden_log'][] = ['op' => $op, 'ids' => $ids, 't' => time(), 'by' => substr(hash('sha256', (string)($_GET['org'] ?? '')), 0, 8)];
+    if (count($data['hidden_log']) > 5000) $data['hidden_log'] = array_slice($data['hidden_log'], -5000);
   } elseif ($op === 'del') {
     $id = (string)($in['id'] ?? '');
     $data['shows'] = array_values(array_filter($data['shows'], fn($x) => $x['id'] !== $id));
@@ -94,4 +105,4 @@ if ($post) {
   fflush($fh);
 }
 flock($fh, LOCK_UN); fclose($fh);
-reply(['shows' => $data['shows'], 'admin' => $admin]);
+reply(['shows' => $data['shows'], 'admin' => $admin, 'hidden' => $data['hidden'] ?? []]);

@@ -159,6 +159,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .saved{margin-top:16px}.saved h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.saved-row{display:flex;flex-wrap:wrap;gap:8px}.saved-row .btn{flex-direction:column;align-items:flex-start;gap:2px}.saved-row small{font-weight:500;color:var(--muted);font-size:12px}
 .gate-help{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
 .sh-total{margin:0 0 6px;font-weight:700;font-size:1.05rem;color:var(--ink)}
+.lb-del{height:44px;padding:0 12px;font-size:14px;color:#a32020}
+.removed{margin:18px 0;border-top:1px solid var(--line);padding-top:8px}.removed>summary{cursor:pointer;font-weight:700;padding:8px 0}
 .sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
 .pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
@@ -232,7 +234,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-top"><span class="lb-count" id="lbCount"></span>
-    <div class="ib"><button class="icon" id="lbHeart" aria-label="Love this photo">♡</button><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
+    <div class="ib"><button class="icon" id="lbHeart" aria-label="Love this photo">♡</button><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="btn soft lb-del" id="lbDel" hidden>Remove from album</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
   <div class="stage" id="stage"><img id="lbImg" alt=""><button class="nav prev" id="prev" aria-label="Previous photo">‹</button><button class="nav next" id="next" aria-label="Next photo">›</button></div>
   <div class="strip" id="strip"></div>
 </div>
@@ -449,6 +451,7 @@ function show(a, url) {
     ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
     <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button><button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
+    <details class="removed" id="removed" hidden><summary id="removedH"></summary><p class="sh-hint">Removed photos are hidden for everyone but kept safe in the album's backup. Tap one to put it back.</p><div class="pstrip" id="removedRow"></div></details>
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
@@ -556,11 +559,11 @@ function renderGrid(more) {
 // ---------- viewer ----------
 const lb = $("#lb"), lbImg = $("#lbImg");
 let cur = 0;
-function viewer(i) {
+function viewer(i, again) {
   cur = i; lb.classList.add("open"); document.body.style.overflow = "hidden";
   $("#strip").innerHTML = shown.map((p, k) => `<button data-k="${k}" aria-label="Photo ${k + 1}"><img loading="lazy" ${S("thumb", p.id)} alt=""></button>`).join("");
   hydrate($("#strip"));
-  paint(); history.pushState({ lb: 1 }, "");
+  paint(); if (!again) history.pushState({ lb: 1 }, "");
 }
 function paint() {
   const p = shown[cur];
@@ -583,6 +586,12 @@ $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
 $("#lbClose").onclick = () => closeViewer();
 $("#lbHeart").onclick = () => heartToggle(shown[cur].id);
 $("#lbPlay").onclick = () => { closeViewer(); slideshow(cur); };
+$("#lbDel").onclick = async e => { const b = e.currentTarget; if (!confirmInline(b, "Remove?")) return;
+  const id = shown[cur]?.id; if (!id) return; delete b.dataset.sure; b.textContent = "Removing…";
+  try { await hideSend("hide", id); b.textContent = "Remove from album"; if (!shown.length) return closeViewer(); viewer(Math.min(cur, shown.length - 1), true); }
+  catch (err) { b.textContent = err.message; setTimeout(() => b.textContent = "Remove from album", 3000); } };
+document.addEventListener("click", async e => { const t = e.target.closest("#removedRow img"); if (!t) return;
+  t.style.opacity = .4; try { await hideSend("unhide", t.dataset.id); } catch (err) { t.style.opacity = 1; t.title = err.message; } });
 $("#strip").onclick = e => { const b = e.target.closest("button"); if (b) { cur = +b.dataset.k; paint(); } };
 addEventListener("popstate", () => { if (lb.classList.contains("open")) closeViewer(true); if (ss.classList.contains("open")) stopShow(true); });
 addEventListener("keydown", e => {
@@ -852,7 +861,28 @@ const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
   try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}`, { cache: "no-store" });
-    if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; } } catch {}
+    if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; SHOWS.hidden = d.hidden || []; applyHidden(); } } catch {}
+}
+// photos an organiser removed from the album: hidden for everyone (grid, slideshows, USB), originals untouched; Put back undoes it
+function applyHidden() {
+  if (!A) return;
+  if (!A.allPhotos) A.allPhotos = A.photos;
+  const h = new Set(SHOWS.hidden || []), before = A.photos.length;
+  A.photos = A.allPhotos.filter(p => !h.has(p.id));
+  if (A.photos.length !== before) { shown = gridAll(); renderGrid(); }
+  $("#lbDel").hidden = !SHOWS.admin;
+  const box = $("#removed"); if (!box) return;
+  const gone = A.allPhotos.filter(p => h.has(p.id));
+  box.hidden = !SHOWS.admin || !gone.length;
+  $("#removedH").textContent = `Removed photos (${gone.length})`;
+  $("#removedRow").innerHTML = gone.map(p => `<img ${S("thumb", p.id)} data-id="${esc(p.id)}" alt="Put back" title="Put back">`).join("");
+  hydrate($("#removedRow"));
+}
+async function hideSend(op, id) {
+  const r = await fetch(`../shows.php?org=${encodeURIComponent(ORG())}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, op, ids: [id] }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || "Could not save. Please try again.");
+  SHOWS.hidden = d.hidden || []; applyHidden(); paintSaved();
 }
 async function showsSend(body) {
   const r = await fetch(`../shows.php?org=${encodeURIComponent(ORG())}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, ...body }) });

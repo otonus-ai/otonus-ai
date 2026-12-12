@@ -5,7 +5,7 @@
 .poster{display:block;width:100%;height:auto;border-radius:18px;border:3px solid var(--gold);box-shadow:0 6px 18px rgba(15,76,58,.18)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(#fff,var(--cream));border:2px solid #e9d9a6;border-radius:18px;padding:14px 14px 12px;cursor:pointer;font:inherit;color:var(--pine);min-height:104px;transition:background .2s,border-color .2s}
-.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
+.t:last-of-type:nth-of-type(odd){grid-column:1/-1}.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
 .t .chev{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f3ead2;color:var(--pine);font-size:12px;transition:transform .25s}
 .t.on{background:linear-gradient(#f1f8f2,#e3f1e6);border-color:var(--gold);color:var(--pine);box-shadow:0 0 0 3px rgba(201,164,58,.18)}.t.on small{color:#4f6b5c}.t.on b{color:var(--pine)}.t.on .chev{transform:rotate(90deg);background:var(--gold);color:#fff}
 .panel{grid-column:1/-1;overflow:hidden;max-height:0;opacity:0;transition:max-height .35s ease,opacity .25s}.panel.open{opacity:1}
@@ -38,7 +38,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
 <body><main>
 <img class="poster" src="img/top-poster-holidays.jpg" alt="Tamils in Railway Holidays Celebration 2026">
 <div class="tiles" id="T">
-<button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Time, place, programme</small></button>
+<button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Date, time and place</small></button>
+<button class="t" data-p="prog"><span class="chev">▸</span><span class="e">🎶</span><b>Programme</b><small>Songs, games and dinner</small></button>
 <button class="t" data-p="guests"><span class="chev">▸</span><span class="e">👥</span><b>Guests &amp; budget</b><small>Who's coming</small></button>
 <button class="t" data-p="hall"><span class="chev">▸</span><span class="e">📸</span><b>Event hall</b><small>Share photos tonight</small></button>
 <button class="t" data-p="gallery"><span class="chev">▸</span><span class="e">🖼️</span><b>Photo gallery</b><small>Our memories</small></button>
@@ -53,8 +54,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
   <div class="fact"><div class="ic">TIME</div><div><b class="k">Time</b><span class="v">6:00 PM, doors open</span></div></div>
   <div class="fact"><div class="ic">VENUE</div><div><b class="k">Venue</b><span class="v">J &amp; J Swagat Convention Centre</span><span style="display:block;color:var(--mut);font-size:15px">415 Hood Rd #22, Markham, ON L3R 3W2</span><a href="https://www.google.com/maps/search/?api=1&amp;query=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%2C%20Markham%2C%20ON%20L3R%203W2" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--pine);font-weight:700;font-size:15px">Get directions &#8599;</a></div></div>
  </div>
+</div>
+<div class="pin ix" id="prog">
  <div class="head"><h2>The <span class="s">programme</span></h2><p>Our MC for the night is Naveenan. Timings may change a little on the night.</p></div>
  <ol class="prog card"><li><time>6:00 PM</time><span>Doors open: cocktails, photos and mingling</span></li><li><time>7:00 PM</time><span>Welcome from our MC Naveenan</span></li><li><time>7:15 PM</time><span>Song 1: a melody by Vinthan</span></li><li><time>7:30 PM</time><span>Game 1 with Niroshini</span></li><li><time>8:00 PM</time><span>Nimal Anna&#8217;s much-awaited speech</span></li><li><time>8:15 PM</time><span>Song 2: beats by Lavan</span></li><li><time>8:30 PM</time><span>Kahoot with Naveenan (bring your phone)</span></li><li><time>8:45 PM</time><span>Song 3: a beats remix by Ramesh</span></li><li><time>9:00 PM</time><span>Blindfold game with Naveenan</span></li><li><time>9:30 PM</time><span>Song 4: beats by Vinthan</span></li><li><time>9:45 PM</time><span>Dinner and dancing</span></li></ol></div>
+
 <div class="pin ix" id="hall"><div class="card"><h3>Share your photos and wishes</h3><p style="margin-top:6px">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><p style="margin-top:14px"><a class="btn pri" href="room.html">Open the Event hall</a></p></div></div>
 <div class="pin ix" id="gallery">
  <div class="quote"><img class="bow" src="img/bow.webp" alt=""><p class="q">Different tracks. One journey. Beautiful memories.</p><p class="sub">Celebrate together. Remember forever.</p></div>

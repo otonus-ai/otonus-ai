@@ -23,19 +23,20 @@
 .mem{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-decoration:none}.mem img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.12);display:block}.mem .big{grid-column:1/-1;aspect-ratio:16/9}.mem .sm{aspect-ratio:3/2}
 .note{color:var(--mut);font-size:13px;margin:8px 0 0}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}main{position:relative;z-index:1}
-footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;position:relative;z-index:1}</style></head>
+footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;position:relative;z-index:1}.cd{background:var(--pine);border-radius:16px;padding:14px 14px 10px;margin:0 0 14px;color:#fff}.cdh{font:800 13px Montserrat,sans-serif;letter-spacing:.06em;color:#e7c766}.cdt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}.cdt div{background:rgba(255,255,255,.08);border:1px solid rgba(231,199,102,.35);border-radius:12px;text-align:center;padding:8px 0 6px}.cdt b{display:block;font:800 26px Montserrat,sans-serif;color:#e7c766;line-height:1.1}.cdt span{font-size:12px;color:#d9e6df}#cd-n{margin:0;font-size:13px;color:#d9e6df}</style></head>
 <body><main>
 <img class="poster" src="img/top-poster-holidays.jpg" alt="Tamils in Railway Holidays Celebration 2026">
 <div class="tiles" id="T">
-<button class="t" data-p="guests"><span class="chev">▸</span><span class="e">👥</span><b>Guests &amp; budget</b><small>Who's coming</small></button>
 <button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Time, place, programme</small></button>
+<button class="t" data-p="guests"><span class="chev">▸</span><span class="e">👥</span><b>Guests &amp; budget</b><small>Who's coming</small></button>
 <button class="t" data-p="hall"><span class="chev">▸</span><span class="e">📸</span><b>Event hall</b><small>Share photos tonight</small></button>
 <button class="t" data-p="gallery"><span class="chev">▸</span><span class="e">🖼️</span><b>Photo gallery</b><small>Our memories</small></button>
 </div>
 <div hidden id="store">
 <div class="pin" id="guests"><div class="stats" id="st"></div><div id="G"><div class="card empty">Loading…</div></div>
  <div class="sub2">Budget</div><div class="card empty" style="margin-top:4px">Budget details coming soon.<br>You'll see what was spent on the hall, food and drinks here.</div></div>
-<div class="pin" id="details"><h3>Saturday, December 12, 2026</h3>
+<div class="pin" id="details"><div class="cd"><div class="cdh">COUNTING DOWN TO OUR HOLIDAYS CELEBRATION</div><div class="cdt"><div><b id="cd-d">0</b><span>days</span></div><div><b id="cd-h">0</b><span>hours</span></div><div><b id="cd-m">0</b><span>minutes</span></div><div><b id="cd-s">0</b><span>seconds</span></div></div><p id="cd-n">Until doors open, Saturday, December 12, 2026 at 6:00 PM.</p></div>
+ <h3>Saturday, December 12, 2026</h3>
  <div class="facts"><div class="fact"><span class="k">TIME</span><span>6:00 PM, doors open</span></div><div class="fact"><span class="k">VENUE</span><span>J &amp; J Swagat Convention Centre<br><span style="color:var(--mut);font-size:14px">415 Hood Rd #22, Markham, ON L3R 3W2</span></span></div></div>
  <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%2C%20Markham%2C%20ON%20L3R%203W2" target="_blank" rel="noopener">📍 Get directions</a>
  <div class="sub2">The programme</div><p class="note" style="margin:0">Our MC is Naveenan. Timings may change a little on the night.</p>
@@ -43,7 +44,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
 <div class="pin" id="hall"><h3>Share your photos and wishes</h3><p style="margin:0">Post your photos and wishes from tonight. They show up on the big screen in the hall. Just your name, no sign-up.</p><a class="btn" href="room.html">📸 Open the Event hall</a></div>
 <div class="pin" id="gallery"><p class="q">Different tracks. One journey.</p><p class="qs">Beautiful memories. Celebrate together, remember forever.</p>
  <a class="mem" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener"><img class="big" src="img/real-floor.jpg" alt="Cheering on the balloon game at last year's party" loading="lazy"><img class="sm" src="img/real-friends.jpg" alt="Together in the hall last year" loading="lazy"><img class="sm" src="img/real-table.jpg" alt="Chatting around a dinner table last year" loading="lazy"></a>
- <a class="btn" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener">🖼️ Open the photo gallery</a><p class="note">All our celebration photos, year by year. The gallery is private: ask for the password in our WhatsApp group.</p></div>
+ <a class="btn" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener">🖼️ Open the photo gallery</a><p class="note" style="background:#f7f1de;border:1px solid #e9d9a6;border-radius:12px;padding:10px 12px;color:var(--pine)">🔒 The gallery is private. Please reach out to our coordinators for the password, and enjoy the memories!</p></div>
 </div>
 </main><footer>Event page by Otonus</footer><canvas id="snow" aria-hidden="true"></canvas><script>
 (()=>{const T=document.getElementById('T'),tiles=[...T.querySelectorAll('.t')],pan=document.createElement('div');pan.className='panel';let cur=null;
@@ -55,7 +56,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
   pan.classList.add('open');pan.style.maxHeight=pan.scrollHeight+'px';setTimeout(()=>{if(cur===t)pan.style.maxHeight='none'},380)}
  function close(){pan.style.maxHeight=pan.scrollHeight+'px';requestAnimationFrame(()=>{pan.style.maxHeight='0';pan.classList.remove('open')});tiles.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded',false)});const t=cur;cur=null;setTimeout(()=>{if(!cur&&pan.firstChild){document.getElementById('store').append(pan.firstChild)}},360)}
  tiles.forEach(t=>t.onclick=()=>cur===t?close():open(t));
- const want=(new URLSearchParams(location.hash.slice(1))).get('open')||'guests';open(tiles.find(t=>t.dataset.p===want)||tiles[0]);
+ const want=(new URLSearchParams(location.hash.slice(1))).get('open')||'details';open(tiles.find(t=>t.dataset.p===want)||tiles[0]);
 })();
 </script><script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -74,4 +75,6 @@ const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,
   for(let i=0;i<Math.min(40,Math.round(innerWidth/12));i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:.3+Math.random()*.6,w:Math.random()*6});
   const tick=()=>{x.clearRect(0,0,W,H);x.fillStyle='rgba(180,200,210,.75)';for(const f of F){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}if(!document.hidden)requestAnimationFrame(tick)};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(tick)});requestAnimationFrame(tick)})();
+// countdown to doors open, Sat 12 Dec 2026 6 PM Toronto (23:00 UTC)
+(()=>{const T=Date.UTC(2026,11,12,23,0,0),q=i=>document.getElementById(i);const tick=()=>{let ms=T-Date.now();if(ms<=0){q('cd-n').textContent='We’re on! Doors opened at 6:00 PM. Enjoy the celebration.';['d','h','m','s'].forEach(k=>q('cd-'+k).textContent=0);return}const S=Math.floor(ms/1000);q('cd-d').textContent=Math.floor(S/86400);q('cd-h').textContent=Math.floor(S%86400/3600);q('cd-m').textContent=Math.floor(S%3600/60);q('cd-s').textContent=S%60;setTimeout(tick,1000)};tick()})();
 </script></body></html>

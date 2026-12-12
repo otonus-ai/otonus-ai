@@ -1,0 +1,802 @@
+{
+ "passwordSecret": "GALLERY_PW_2024",
+ "title": "Tamils in Railway · Picnics",
+ "eyebrow": "Summer picnics · Tamils in Railway",
+ "lockTitle": "Tamils in Railway · Picnics",
+ "theme": {
+  "snow": false,
+  "colors": {
+   "paper": "#f7f2e7",
+   "card": "#fffdf8",
+   "line": "#e6dcc4",
+   "sand": "#efe6d2",
+   "ink": "#1d3a2a",
+   "muted": "#5e6b5f",
+   "navy": "#1f5a3a",
+   "navy-2": "#174a2f",
+   "accent": "#b3262d",
+   "focus": "#b08a3e"
+  }
+ },
+ "closing": "Different tracks. One journey.",
+ "org": "tamils-christmas",
+ "labels": {
+  "Dinner": [
+   "people eating dinner at a banquet table",
+   "a plate of food at a party",
+   "a buffet table with food",
+   "friends sitting at a dinner table"
+  ],
+  "Dancing": [
+   "people dancing on a dance floor at a party",
+   "a crowd dancing under party lights"
+  ],
+  "Stage and speeches": [
+   "a person speaking into a microphone",
+   "a singer performing on stage with a microphone",
+   "an emcee holding a microphone"
+  ],
+  "Games": [
+   "people playing a party game",
+   "a party game with balloons",
+   "people blindfolded playing a game"
+  ],
+  "Group photos": [
+   "a large group of people posing for a photo",
+   "a big group photo at a party"
+  ],
+  "Couples": [
+   "a couple posing together for a photo",
+   "a husband and wife standing together smiling"
+  ],
+  "Friends": [
+   "three or four friends posing together for a photo",
+   "a few friends smiling at the camera"
+  ],
+  "Decorations": [
+   "party decorations in an empty hall",
+   "a decorated stage backdrop with no people",
+   "a christmas tree and decorations"
+  ]
+ },
+ "years": "tamils-in-railway/picnic/",
+ "sectionTitle": "Picnic {year}",
+ "samePasswordAs": "tamils-in-railway-2025",
+ "page": {
+  "hideShowsBefore": 1797068619
+ },
+ "share": {
+  "url": "https://otonus.ai/gallery/tamils-in-railway-picnics/",
+  "title": "Tamils in Railway · Picnic photos",
+  "text": "Our private photo album from our picnics.",
+  "image": "share-picnics.jpg"
+ },
+ "sealedMusic": [
+  "Railway Boys Crown.mp3.sealed"
+ ],
+ "shows": [
+  {
+   "id": "picnic-boys",
+   "name": "Railway Boys Crown · picnics",
+   "songs": [
+    "song1"
+   ],
+   "fx": "cut",
+   "items": [
+    {
+     "card": "Railway Boys Crown",
+     "sub": "Tamils in Railway · picnics and get-togethers",
+     "ms": 4829
+    },
+    {
+     "dh": "309013c3d6f0dfed",
+     "ms": 2414
+    },
+    {
+     "dh": "3d0d07529626559b",
+     "ms": 2414
+    },
+    {
+     "dh": "3157d6179712908f",
+     "ms": 2414
+    },
+    {
+     "dh": "1b5b51c1d3f5e171",
+     "ms": 2414
+    },
+    {
+     "dh": "309013c3d6f0dfed",
+     "ms": 1207
+    },
+    {
+     "dh": "3d0d07529626559b",
+     "ms": 1207
+    },
+    {
+     "dh": "3157d6179712908f",
+     "ms": 1207
+    },
+    {
+     "dh": "249ccd1d0b99f9bc",
+     "ms": 1207
+    },
+    {
+     "dh": "a1a160c8cc63e068",
+     "ms": 1207
+    },
+    {
+     "dh": "1b5b51c1d3f5e171",
+     "ms": 1207
+    },
+    {
+     "dh": "5a1a5b4e4a5a021f",
+     "ms": 1207
+    },
+    {
+     "dh": "040c2c8ac848cc54",
+     "ms": 1207
+    },
+    {
+     "dh": "1e0ec842a2d69e9c",
+     "ms": 1207
+    },
+    {
+     "dh": "9f0d1b33361c1b93",
+     "ms": 1207
+    },
+    {
+     "dh": "b431d32c3c7a7933",
+     "ms": 1207
+    },
+    {
+     "dh": "d992c3e2e16070cf",
+     "ms": 1207
+    },
+    {
+     "dh": "18e7ee4f4ce66470",
+     "ms": 1207
+    },
+    {
+     "dh": "40283333b2c9c944",
+     "ms": 1207
+    },
+    {
+     "dh": "18ccee4eeccbf1e0",
+     "ms": 1207
+    },
+    {
+     "dh": "58581e161d499890",
+     "ms": 1207
+    },
+    {
+     "dh": "43b5353d3921d90d",
+     "ms": 1207
+    },
+    {
+     "dh": "10216bc2d6d6554d",
+     "ms": 1207
+    },
+    {
+     "dh": "e0d49d9d8d906470",
+     "ms": 1207
+    },
+    {
+     "dh": "65676bd2d1f674f0",
+     "ms": 1207
+    },
+    {
+     "dh": "9687436d35315f5d",
+     "ms": 1207
+    },
+    {
+     "dh": "a661492b0b2c2cfc",
+     "ms": 1207
+    },
+    {
+     "dh": "a6dade4e9cbcbc9c",
+     "ms": 1207
+    },
+    {
+     "dh": "4d0d353517256871",
+     "ms": 1207
+    },
+    {
+     "dh": "f626c3c3cf1cffdf",
+     "ms": 1207
+    },
+    {
+     "dh": "d85c565417308ce8",
+     "ms": 1207
+    },
+    {
+     "dh": "d95373f332262b2b",
+     "ms": 1207
+    },
+    {
+     "dh": "2c8ebeaa2425e168",
+     "ms": 1207
+    },
+    {
+     "dh": "6dadb6f4e5a7a7fe",
+     "ms": 1207
+    },
+    {
+     "dh": "e6662233b169f1d5",
+     "ms": 1207
+    },
+    {
+     "dh": "31d9f89c94b4cc9c",
+     "ms": 1207
+    },
+    {
+     "dh": "c9f87474696f78fc",
+     "ms": 1207
+    },
+    {
+     "dh": "c020c4c270646868",
+     "ms": 1207
+    },
+    {
+     "dh": "f1b1edd9d8d8f8f8",
+     "ms": 1207
+    },
+    {
+     "dh": "12c353d0e8ecacee",
+     "ms": 1207
+    },
+    {
+     "dh": "2c382515192d2111",
+     "ms": 1207
+    },
+    {
+     "dh": "70f8705187736373",
+     "ms": 1207
+    },
+    {
+     "dh": "bb3a3030f470f4fc",
+     "ms": 1207
+    },
+    {
+     "dh": "5868b9a998888070",
+     "ms": 1207
+    },
+    {
+     "dh": "6eeadc5470d3c3a0",
+     "ms": 1207
+    },
+    {
+     "dh": "60602469676160f3",
+     "ms": 1207
+    },
+    {
+     "dh": "561b99b179b4393a",
+     "ms": 1207
+    },
+    {
+     "dh": "b0b0b2b1f5cdc9cc",
+     "ms": 1207
+    },
+    {
+     "dh": "91c0c8b9b9777253",
+     "ms": 1207
+    },
+    {
+     "dh": "c684652f2dac2747",
+     "ms": 1207
+    },
+    {
+     "dh": "383abec888202000",
+     "ms": 1207
+    },
+    {
+     "dh": "6c3b8596ccccf4b6",
+     "ms": 1207
+    },
+    {
+     "dh": "e058d979b94d27b7",
+     "ms": 1207
+    },
+    {
+     "dh": "f8f9f8f8f2e2c1e0",
+     "ms": 1207
+    },
+    {
+     "dh": "1b3999cb4b633305",
+     "ms": 1207
+    },
+    {
+     "dh": "65676bd2d1f674f0",
+     "ms": 1207
+    },
+    {
+     "dh": "249ccd1d0b99f9bc",
+     "ms": 1207
+    },
+    {
+     "dh": "1e0ec842a2d69e9c",
+     "ms": 1207
+    },
+    {
+     "dh": "5868b9a998888070",
+     "ms": 1207
+    },
+    {
+     "dh": "d992c3e2e16070cf",
+     "ms": 1207
+    },
+    {
+     "dh": "6c3b8596ccccf4b6",
+     "ms": 1207
+    },
+    {
+     "dh": "a1a160c8cc63e068",
+     "ms": 1207
+    },
+    {
+     "dh": "6eeadc5470d3c3a0",
+     "ms": 1207
+    },
+    {
+     "dh": "d85c565417308ce8",
+     "ms": 1207
+    },
+    {
+     "dh": "40283333b2c9c944",
+     "ms": 1207
+    },
+    {
+     "dh": "9687436d35315f5d",
+     "ms": 1207
+    },
+    {
+     "dh": "70f8705187736373",
+     "ms": 1207
+    },
+    {
+     "dh": "58581e161d499890",
+     "ms": 1207
+    },
+    {
+     "dh": "383abec888202000",
+     "ms": 1207
+    },
+    {
+     "dh": "c684652f2dac2747",
+     "ms": 1207
+    },
+    {
+     "dh": "040c2c8ac848cc54",
+     "ms": 1207
+    },
+    {
+     "dh": "d95373f332262b2b",
+     "ms": 1207
+    },
+    {
+     "dh": "12c353d0e8ecacee",
+     "ms": 1207
+    },
+    {
+     "dh": "c9f87474696f78fc",
+     "ms": 1207
+    },
+    {
+     "dh": "18e7ee4f4ce66470",
+     "ms": 1207
+    },
+    {
+     "dh": "bb3a3030f470f4fc",
+     "ms": 1207
+    },
+    {
+     "dh": "a661492b0b2c2cfc",
+     "ms": 1207
+    },
+    {
+     "dh": "43b5353d3921d90d",
+     "ms": 1207
+    },
+    {
+     "dh": "3157d6179712908f",
+     "ms": 1207
+    },
+    {
+     "dh": "2c8ebeaa2425e168",
+     "ms": 1207
+    },
+    {
+     "dh": "e0d49d9d8d906470",
+     "ms": 1207
+    },
+    {
+     "dh": "3d0d07529626559b",
+     "ms": 1207
+    },
+    {
+     "dh": "5a1a5b4e4a5a021f",
+     "ms": 1207
+    },
+    {
+     "dh": "c020c4c270646868",
+     "ms": 1207
+    },
+    {
+     "dh": "b431d32c3c7a7933",
+     "ms": 1207
+    },
+    {
+     "dh": "1b5b51c1d3f5e171",
+     "ms": 1207
+    },
+    {
+     "dh": "60602469676160f3",
+     "ms": 1207
+    },
+    {
+     "dh": "6dadb6f4e5a7a7fe",
+     "ms": 1207
+    },
+    {
+     "dh": "91c0c8b9b9777253",
+     "ms": 1207
+    },
+    {
+     "dh": "561b99b179b4393a",
+     "ms": 1207
+    },
+    {
+     "dh": "2c382515192d2111",
+     "ms": 1207
+    },
+    {
+     "dh": "18ccee4eeccbf1e0",
+     "ms": 1207
+    },
+    {
+     "dh": "e6662233b169f1d5",
+     "ms": 1207
+    },
+    {
+     "dh": "f8f9f8f8f2e2c1e0",
+     "ms": 1207
+    },
+    {
+     "dh": "1b3999cb4b633305",
+     "ms": 1207
+    },
+    {
+     "dh": "4d0d353517256871",
+     "ms": 1207
+    },
+    {
+     "dh": "309013c3d6f0dfed",
+     "ms": 1207
+    },
+    {
+     "dh": "f626c3c3cf1cffdf",
+     "ms": 1207
+    },
+    {
+     "dh": "9f0d1b33361c1b93",
+     "ms": 1207
+    },
+    {
+     "dh": "a6dade4e9cbcbc9c",
+     "ms": 1207
+    },
+    {
+     "dh": "e058d979b94d27b7",
+     "ms": 1207
+    },
+    {
+     "dh": "f1b1edd9d8d8f8f8",
+     "ms": 1207
+    },
+    {
+     "dh": "b0b0b2b1f5cdc9cc",
+     "ms": 1207
+    },
+    {
+     "dh": "10216bc2d6d6554d",
+     "ms": 1207
+    },
+    {
+     "dh": "31d9f89c94b4cc9c",
+     "ms": 1207
+    },
+    {
+     "dh": "383abec888202000",
+     "ms": 1207
+    },
+    {
+     "dh": "3157d6179712908f",
+     "ms": 1207
+    },
+    {
+     "dh": "65676bd2d1f674f0",
+     "ms": 1207
+    },
+    {
+     "dh": "58581e161d499890",
+     "ms": 1207
+    },
+    {
+     "dh": "e6662233b169f1d5",
+     "ms": 1207
+    },
+    {
+     "dh": "a1a160c8cc63e068",
+     "ms": 1207
+    },
+    {
+     "dh": "18ccee4eeccbf1e0",
+     "ms": 1207
+    },
+    {
+     "dh": "10216bc2d6d6554d",
+     "ms": 1207
+    },
+    {
+     "dh": "1b3999cb4b633305",
+     "ms": 1207
+    },
+    {
+     "dh": "9687436d35315f5d",
+     "ms": 1207
+    },
+    {
+     "dh": "5a1a5b4e4a5a021f",
+     "ms": 1207
+    },
+    {
+     "dh": "e058d979b94d27b7",
+     "ms": 1207
+    },
+    {
+     "dh": "6dadb6f4e5a7a7fe",
+     "ms": 1207
+    },
+    {
+     "dh": "561b99b179b4393a",
+     "ms": 1207
+    },
+    {
+     "dh": "2c8ebeaa2425e168",
+     "ms": 1207
+    },
+    {
+     "dh": "bb3a3030f470f4fc",
+     "ms": 1207
+    },
+    {
+     "dh": "40283333b2c9c944",
+     "ms": 1207
+    },
+    {
+     "dh": "2c382515192d2111",
+     "ms": 1207
+    },
+    {
+     "dh": "309013c3d6f0dfed",
+     "ms": 1207
+    },
+    {
+     "dh": "70f8705187736373",
+     "ms": 1207
+    },
+    {
+     "dh": "f1b1edd9d8d8f8f8",
+     "ms": 1207
+    },
+    {
+     "dh": "e0d49d9d8d906470",
+     "ms": 1207
+    },
+    {
+     "dh": "60602469676160f3",
+     "ms": 1207
+    },
+    {
+     "dh": "c9f87474696f78fc",
+     "ms": 1207
+    },
+    {
+     "dh": "d992c3e2e16070cf",
+     "ms": 2414
+    },
+    {
+     "dh": "e058d979b94d27b7",
+     "ms": 2414
+    },
+    {
+     "dh": "65676bd2d1f674f0",
+     "ms": 2414
+    },
+    {
+     "dh": "9687436d35315f5d",
+     "ms": 2414
+    },
+    {
+     "dh": "e0d49d9d8d906470",
+     "ms": 2414
+    },
+    {
+     "dh": "10216bc2d6d6554d",
+     "ms": 2414
+    },
+    {
+     "dh": "3d0d07529626559b",
+     "ms": 2414
+    },
+    {
+     "dh": "1e0ec842a2d69e9c",
+     "ms": 2414
+    },
+    {
+     "dh": "040c2c8ac848cc54",
+     "ms": 2414
+    },
+    {
+     "dh": "b431d32c3c7a7933",
+     "ms": 2414
+    },
+    {
+     "dh": "58581e161d499890",
+     "ms": 2414
+    },
+    {
+     "dh": "1b5b51c1d3f5e171",
+     "ms": 2414
+    },
+    {
+     "dh": "d992c3e2e16070cf",
+     "ms": 1207
+    },
+    {
+     "dh": "b431d32c3c7a7933",
+     "ms": 1207
+    },
+    {
+     "dh": "040c2c8ac848cc54",
+     "ms": 1207
+    },
+    {
+     "dh": "1e0ec842a2d69e9c",
+     "ms": 1207
+    },
+    {
+     "dh": "249ccd1d0b99f9bc",
+     "ms": 1207
+    },
+    {
+     "dh": "9f0d1b33361c1b93",
+     "ms": 1207
+    },
+    {
+     "dh": "a661492b0b2c2cfc",
+     "ms": 1207
+    },
+    {
+     "dh": "6eeadc5470d3c3a0",
+     "ms": 1207
+    },
+    {
+     "dh": "4d0d353517256871",
+     "ms": 1207
+    },
+    {
+     "dh": "a6dade4e9cbcbc9c",
+     "ms": 1207
+    },
+    {
+     "dh": "43b5353d3921d90d",
+     "ms": 1207
+    },
+    {
+     "dh": "18e7ee4f4ce66470",
+     "ms": 1207
+    },
+    {
+     "dh": "f8f9f8f8f2e2c1e0",
+     "ms": 604
+    },
+    {
+     "dh": "3d0d07529626559b",
+     "ms": 604
+    },
+    {
+     "dh": "12c353d0e8ecacee",
+     "ms": 604
+    },
+    {
+     "dh": "f626c3c3cf1cffdf",
+     "ms": 604
+    },
+    {
+     "dh": "91c0c8b9b9777253",
+     "ms": 604
+    },
+    {
+     "dh": "c684652f2dac2747",
+     "ms": 604
+    },
+    {
+     "dh": "31d9f89c94b4cc9c",
+     "ms": 604
+    },
+    {
+     "dh": "6c3b8596ccccf4b6",
+     "ms": 604
+    },
+    {
+     "dh": "b0b0b2b1f5cdc9cc",
+     "ms": 604
+    },
+    {
+     "dh": "d95373f332262b2b",
+     "ms": 604
+    },
+    {
+     "dh": "5868b9a998888070",
+     "ms": 604
+    },
+    {
+     "dh": "d85c565417308ce8",
+     "ms": 604
+    },
+    {
+     "dh": "1b5b51c1d3f5e171",
+     "ms": 604
+    },
+    {
+     "dh": "c020c4c270646868",
+     "ms": 604
+    },
+    {
+     "dh": "a1a160c8cc63e068",
+     "ms": 604
+    },
+    {
+     "dh": "12c353d0e8ecacee",
+     "ms": 604
+    },
+    {
+     "dh": "18e7ee4f4ce66470",
+     "ms": 604
+    },
+    {
+     "dh": "f626c3c3cf1cffdf",
+     "ms": 604
+    },
+    {
+     "dh": "d95373f332262b2b",
+     "ms": 604
+    },
+    {
+     "dh": "43b5353d3921d90d",
+     "ms": 604
+    },
+    {
+     "dh": "70f8705187736373",
+     "ms": 604
+    },
+    {
+     "dh": "e058d979b94d27b7",
+     "ms": 604
+    },
+    {
+     "dh": "6dadb6f4e5a7a7fe",
+     "ms": 604
+    },
+    {
+     "card": "Railway boys spirit",
+     "sub": "Different tracks. One journey.",
+     "ms": 6503
+    }
+   ]
+  }
+ ],
+ "skip": [
+  "2024-20240618_205017"
+ ]
+}

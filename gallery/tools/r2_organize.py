@@ -3,7 +3,7 @@
 Photos go to <year>/ by the date the camera wrote (EXIF), else a year in their folder or file name,
 else undated/. Songs go to music/, videos to videos/, anything else to other/. Names that would clash
 get the inbox folder name in front. Nothing here looks at who is in a photo."""
-import os, re, sys
+import os, re, subprocess, sys, tempfile
 from PIL import Image
 
 PHOTO = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif")
@@ -68,6 +68,59 @@ def plan(inbox, existing, events=None):
     return out
 
 
+def taken_day(head, name):
+    """YYYY-MM-DD from the camera date in the first bytes of a photo, else from a date in the file name, else "" """
+    import io
+    try:
+        ex = Image.open(io.BytesIO(head)).getexif()
+        d = (ex.get_ifd(0x8769).get(36867) or ex.get(306) or "").strip()
+        if re.match(r"(19|20)\d\d:\d\d:\d\d", d):
+            return d[:10].replace(":", "-")
+    except Exception:
+        pass
+    m = re.search(r"(?<!\d)(20[0-4]\d)(0[1-9]|1[0-2])([0-3]\d)(?!\d)", name)
+    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else ""
+
+
+def split_out(bucket, g, so):
+    import datetime, time
+    to, log, touched = so["to"].strip("/"), [], set()
+    years = [d.strip("/") for d in rclone("lsf", "--dirs-only", f"{bucket}/{g}/", check=False).split() if re.fullmatch(r"(19|20)\d\d/", d)]
+    for y in years:
+        if int(y) <= int(so["upToYear"]):
+            for f in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/{y}/", check=False).splitlines():
+                log.append((f"{g}/{y}/{f}", f"{g}/{to}/{y}/{f}"))
+            rclone("move", f"{bucket}/{g}/{y}/", f"{bucket}/{g}/{to}/{y}/", "--transfers", "16", "--fast-list")
+            touched |= {y, to}
+    for y in so.get("partyYears", []):
+        files = [f for f in rclone("lsf", "-R", "--files-only", f"{bucket}/{g}/{y}/", check=False).splitlines() if f.lower().endswith(PHOTO)]
+        days = {}
+        for f in files:
+            head = subprocess.run(["rclone", "cat", "--count", "196608", f"{bucket}/{g}/{y}/{f}"], capture_output=True).stdout
+            days[f] = taken_day(head, os.path.basename(f))
+        count = {}
+        for d in days.values():
+            if d: count[d] = count.get(d, 0) + 1
+        if not count:
+            continue
+        party = max(count, key=count.get)
+        p0 = datetime.date.fromisoformat(party)
+        keep = {(p0 + datetime.timedelta(days=k)).isoformat() for k in range(-1, 8)}  # photos shared in the week after the party stay
+        go = [f for f, d in days.items() if d and d not in keep]
+        print(f"::notice title={g} {y}::Party night {party} ({count[party]} photos) and the week after stay in {y}/; {len(go)} photos from other days move to {to}/{y}/; {sum(1 for d in days.values() if not d)} without a date stay")
+        for f in go:
+            rclone("moveto", f"{bucket}/{g}/{y}/{f}", f"{bucket}/{g}/{to}/{y}/{f}")
+            log.append((f"{g}/{y}/{f}", f"{g}/{to}/{y}/{f}"))
+        if go: touched |= {y, to}
+    stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+    old = rclone("cat", f"{bucket}/{g}/{to}/moved-in.txt", check=False)
+    with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as fh:
+        fh.write(old + "".join(f"{stamp}\t{a}\t->\t{b}\n" for a, b in log)); tmpf = fh.name
+    rclone("copyto", tmpf, f"{bucket}/{g}/{to}/moved-in.txt")
+    print(f"::notice title={g}::Moved {len(log)} picnic photos into {g}/{to}/ (nothing deleted; list in {to}/moved-in.txt)")
+    return touched
+
+
 def rclone(*args, check=True):
     import subprocess
     r = subprocess.run(["rclone", *args, "--retries", "2"], capture_output=True, text=True)
@@ -94,6 +147,13 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
                 rclone("move", f"{bucket}/{g}/{folder}", f"{bucket}/{g}/inbox/{folder}", "--transfers", "16", "--fast-list")
                 rclone("touch", mark)
                 print(f"::notice title={g}::Re-sorting {folder} by date taken")
+        # one-time split (r2-groups "splitOut"): picnic photos that were sorted into year folders move to <to>/<year>/.
+        # Years up to "upToYear" move whole; in each "partyYears" folder the busiest day (the party night), the day before
+        # and the week after stay, other dated photos move, undated ones stay. Every move is logged in <to>/moved-in.txt.
+        so = opt.get("splitOut")
+        if so and not rclone("lsf", f"{bucket}/{g}/{so['marker']}", check=False).strip():
+            touched |= split_out(bucket, g, so); moved += 1
+            rclone("touch", f"{bucket}/{g}/{so['marker']}")
         # things dropped in the wrong place go through the inbox too (moved, never deleted):
         # "adoptRoot": files and folders at the top of the bucket (not a group, not a legacy folder),
         # and loose files or unknown folders at the top of the group (e.g. tamils-in-railway/IMG_1.jpg, tamils-in-railway/Posters/)

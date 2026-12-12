@@ -78,6 +78,7 @@ jobs:
             if [ ${#pw} -lt 10 ]; then
               echo "::warning title=$slug::Album not built: secret $sec is missing, shorter than 10 characters (length ${#pw}), or not listed in this workflow's env"; continue; fi
             echo "::add-mask::$pw"
+            if ! GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py pwcheck "$dir" -; then rm -rf "$src"; continue; fi
             work="/tmp/work/$slug"
             GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py prepare "$dir" "$src" "$work"
             out="public/gallery/$slug"

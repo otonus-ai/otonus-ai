@@ -5,7 +5,7 @@
 .poster{display:block;width:100%;height:auto;border-radius:18px;border:3px solid var(--gold);box-shadow:0 6px 18px rgba(15,76,58,.18)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(#fff,var(--cream));border:2px solid #e9d9a6;border-radius:18px;padding:14px 14px 12px;cursor:pointer;font:inherit;color:var(--pine);min-height:104px;transition:background .2s,border-color .2s}
-.t.big{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:12px;margin-top:6px}.t.big .e{font-size:26px}.t.big b{margin-top:0}.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
+.t.wide{grid-column:1/-1}.t.big{grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center;gap:12px;margin-top:6px}.t.big .e{font-size:26px}.t.big b{margin-top:0}.t .e{font-size:28px;line-height:1}.t b{font:800 16px Montserrat,sans-serif;margin-top:6px}.t small{font-size:12.5px;color:var(--mut);line-height:1.3}
 .t .chev{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f3ead2;color:var(--pine);font-size:12px;transition:transform .25s}
 .t.on{background:linear-gradient(#f1f8f2,#e3f1e6);border-color:var(--gold);color:var(--pine);box-shadow:0 0 0 3px rgba(201,164,58,.18)}.t.on small{color:#4f6b5c}.t.on b{color:var(--pine)}.t.on .chev{transform:rotate(90deg);background:var(--gold);color:#fff}
 .panel{grid-column:1/-1;overflow:hidden;max-height:0;opacity:0;transition:max-height .35s ease,opacity .25s}.panel.open{opacity:1}
@@ -32,7 +32,7 @@
 .ix .head{margin:8px 0 12px}.ix .head p{color:var(--mut);font-size:16px;margin-top:4px}
 .ix .prog{list-style:none;padding:8px 14px;margin:0 0 12px}.ix .prog li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:9px 0;align-items:start;border-bottom:1px solid var(--line)}.ix .prog li:last-child{border-bottom:0}.ix .prog time{justify-self:start;background:var(--red);color:#fff;font:700 12.5px Montserrat,sans-serif;padding:4px 9px;margin-top:2px;min-width:78px;text-align:center;border-radius:999px;white-space:nowrap}.ix .prog span{font-size:15.5px;line-height:1.35}
 .ix .quote{text-align:center;background:var(--sage);border-radius:var(--r);padding:16px 12px;margin:0 0 12px}.ix .quote .bow{width:90px;margin:0 auto 6px;display:block}.ix .quote p.q{font:400 38px/1.1 "Great Vibes",cursive;color:var(--pine)}.ix .quote p.sub{margin-top:10px;font:600 15px Montserrat,sans-serif;color:var(--gold);letter-spacing:.06em}
-.ix .mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;text-decoration:none}.ix .mem figure{position:relative;margin:0;border-radius:var(--r);overflow:hidden;border:4px solid #fff}.ix .mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ix .mem .big{grid-column:span 2;aspect-ratio:16/9}.ix .mem .sm{aspect-ratio:3/2}.ix .galcta{text-align:center;margin-top:20px}
+.ix .mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;text-decoration:none}.ix .mem figure{position:relative;margin:0;border-radius:var(--r);overflow:hidden;border:4px solid #fff}.ix .mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s ease}.ix .mem .big{grid-column:span 2;aspect-ratio:16/9}.ix .mem .sm{aspect-ratio:3/2}.ix .galcta{text-align:center;margin-top:20px}
 .ix .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.ix .wc{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.ix .wc .im{aspect-ratio:1/1;overflow:hidden}.ix .wc .im img{width:100%;height:100%;object-fit:cover;display:block}.ix .wc .cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:7px 10px 8px;color:#fff;background:rgba(13,69,50,.86)}.ix .wc .cap h3{color:#fff;font:700 15px Montserrat,sans-serif;line-height:1.2;margin:0}
 .enter{display:block;margin:12px 0 0;text-align:center;text-decoration:none;background:linear-gradient(180deg,#165c43,#0d4532);color:#fff;font:800 18px Montserrat,sans-serif;border:2px solid #e9c766;border-radius:18px;padding:13px 14px 11px;box-shadow:0 6px 16px rgba(13,69,50,.22)}.enter small{display:block;font:600 13px Inter,sans-serif;color:#f3e3a8;margin-top:2px}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}main{position:relative;z-index:1}
@@ -42,6 +42,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
 <a class="enter" href="room.html">📸 Enter the Event hall<small>Share your photos and wishes on the big screen</small></a>
 <div class="tiles" id="T">
 <button class="t" data-p="details"><span class="chev">▸</span><span class="e">🎄</span><b>Event details</b><small>Date, time and place</small></button>
+<button class="t" data-p="whatson"><span class="chev">▸</span><span class="e">🎨</span><b>What's on</b><small>Games, music, dinner, dancing</small></button>
 <button class="t" data-p="prog"><span class="chev">▸</span><span class="e">🎶</span><b>Programme</b><small>Songs, games and dinner</small></button>
 <button class="t" data-p="guests"><span class="chev">▸</span><span class="e">👥</span><b>Guests &amp; budget</b><small>Who's coming</small></button>
 <button class="t" data-p="hall"><span class="chev">▸</span><span class="e">📸</span><b>Event hall</b><small>Share photos tonight</small></button>
@@ -58,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
   <div class="fact"><div class="ic">VENUE</div><div><b class="k">Venue</b><span class="v">J &amp; J Swagat Convention Centre</span><span style="display:block;color:var(--mut);font-size:15px">415 Hood Rd #22, Markham, ON L3R 3W2</span><a href="https://www.google.com/maps/search/?api=1&amp;query=J%20%26%20J%20Swagat%20Convention%20Centre%2C%20415%20Hood%20Rd%2C%20Markham%2C%20ON%20L3R%203W2" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:var(--pine);font-weight:700;font-size:15px">Get directions &#8599;</a></div></div>
  </div>
 </div>
-<div class="pin ix" id="prog">
+<div class="pin ix" id="whatson">
 <div class="head"><h2>What's <span class="s">on</span></h2></div>
  <div class="cards">
   <article class="wc"><div class="im"><img src="img/sketch-games.jpg" alt="Pencil sketch of the balloon game at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Games</h3></div></article>
@@ -66,6 +67,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
   <article class="wc"><div class="im"><img src="img/sketch-food.jpg" alt="Pencil sketch of a dinner table at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Dinner together</h3></div></article>
   <article class="wc"><div class="im"><img src="img/games-1181.jpg" alt="Dancing in balloon hats at last year&#8217;s party" loading="lazy"></div><div class="cap"><h3>Dancing</h3></div></article>
  </div>
+</div>
+<div class="pin ix" id="prog">
  <div class="head"><h2>The <span class="s">programme</span></h2><p>Our MC for the night is Naveenan. Timings may change a little on the night.</p></div>
  <ol class="prog card"><li><time>6:00 PM</time><span>Doors open: cocktails, photos and mingling</span></li><li><time>7:00 PM</time><span>Welcome from our MC Naveenan</span></li><li><time>7:15 PM</time><span>Song 1: a melody by Vinthan</span></li><li><time>7:30 PM</time><span>Game 1 with Niroshini</span></li><li><time>8:00 PM</time><span>Nimal Anna&#8217;s much-awaited speech</span></li><li><time>8:15 PM</time><span>Song 2: beats by Lavan</span></li><li><time>8:30 PM</time><span>Kahoot with Naveenan (bring your phone)</span></li><li><time>8:45 PM</time><span>Song 3: a beats remix by Ramesh</span></li><li><time>9:00 PM</time><span>Blindfold game with Naveenan</span></li><li><time>9:30 PM</time><span>Song 4: beats by Vinthan</span></li><li><time>9:45 PM</time><span>Dinner and dancing</span></li></ol></div>
 
@@ -73,16 +76,17 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:6px 14px 28px;p
 <div class="pin ix" id="gallery">
  <div class="quote"><img class="bow" src="img/bow.webp" alt=""><p class="q">Different tracks. One journey. Beautiful memories.</p><p class="sub">Celebrate together. Remember forever.</p></div>
  <div class="head"><h2>Last <span class="s">year</span>, together</h2><p>Real moments from our celebration in December 2025.</p></div>
- <a class="mem" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener"><figure class="big"><img src="img/real-floor.jpg" alt="Cheering on the balloon game at last year's party" loading="lazy"></figure><figure class="sm"><img src="img/real-friends.jpg" alt="Together in the hall last year" loading="lazy"></figure><figure class="sm"><img src="img/real-table.jpg" alt="Chatting around a dinner table last year" loading="lazy"></figure></a>
+ <a class="mem" id="memg" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener"><figure class="big"><img alt="" loading="lazy"></figure><figure class="sm"><img alt="" loading="lazy"></figure><figure class="sm"><img alt="" loading="lazy"></figure><figure class="sm"><img alt="" loading="lazy"></figure><figure class="sm"><img alt="" loading="lazy"></figure></a>
  <div class="galcta"><a class="btn pri" href="https://otonus.ai/gallery/tamils-in-railway-memories/" target="_blank" rel="noopener">Open the photo gallery</a><p style="margin-top:14px;font-size:14px;color:var(--mut)">The gallery is private. Please reach out to our coordinators for the password, and enjoy the memories!</p></div></div>
 </div>
 </main><footer>Event page by Otonus</footer><canvas id="snow" aria-hidden="true"></canvas><script>
 // All tiles stay together at the top. The tapped tile moves down, full width, as the heading of its open section; tap it again to close and it goes back.
 (()=>{const T=document.getElementById('T'),store=document.getElementById('store'),tiles=[...T.querySelectorAll('.t')],pan=document.createElement('div');pan.className='panel';let cur=null;
  const home=t=>{const i=tiles.indexOf(t);const next=tiles.slice(i+1).find(x=>x.parentNode===T);next?T.insertBefore(t,next):(T.querySelector('.panel')?T.insertBefore(t,T.querySelector('.panel')):T.append(t))};
+ const fix=()=>{const L=tiles.filter(x=>x.parentNode===T&&!x.classList.contains('big'));tiles.forEach(x=>x.classList.remove('wide'));if(L.length%2)L[L.length-1].classList.add('wide')};
  function clear(){if(!cur)return;store.append(document.getElementById(cur.dataset.p));cur.classList.remove('on','big');cur.setAttribute('aria-expanded',false);home(cur);cur=null}
- function open(t){clear();cur=t;t.classList.add('on','big');t.setAttribute('aria-expanded',true);T.append(pan);T.insertBefore(t,pan);pan.append(document.getElementById(t.dataset.p));pan.classList.add('open');pan.style.maxHeight='none'}
- function close(){clear();pan.classList.remove('open');pan.style.maxHeight='0'}
+ function open(t){clear();cur=t;t.classList.add('on','big');t.setAttribute('aria-expanded',true);T.append(pan);T.insertBefore(t,pan);pan.append(document.getElementById(t.dataset.p));pan.classList.add('open');pan.style.maxHeight='none';fix()}
+ function close(){clear();fix();pan.classList.remove('open');pan.style.maxHeight='0'}
  tiles.forEach(t=>t.onclick=()=>{if(cur===t){close();scrollTo({top:0,behavior:'smooth'})}else{open(t);T.scrollIntoView({behavior:'smooth',block:'start'})}});
  const want=(new URLSearchParams(location.hash.slice(1))).get('open')||(Date.now()>=Date.UTC(2026,11,12,22,0,0)?'hall':'details');const f=tiles.find(t=>t.dataset.p===want)||tiles[0];open(f);scrollTo(0,0);
 })();
@@ -105,4 +109,10 @@ const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\S)/g,(m,
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(tick)});requestAnimationFrame(tick)})();
 // countdown to doors open, Sat 12 Dec 2026 6 PM Toronto (23:00 UTC)
 (()=>{const T=Date.UTC(2026,11,12,23,0,0),q=i=>document.getElementById(i);const tick=()=>{let ms=T-Date.now();if(ms<=0){q('cd-n').textContent='We’re on! Doors opened at 6:00 PM. Enjoy the celebration.';['d','h','m','s'].forEach(k=>q('cd-'+k).textContent=0);return}const S=Math.floor(ms/1000);q('cd-d').textContent=Math.floor(S/86400);q('cd-h').textContent=Math.floor(S%86400/3600);q('cd-m').textContent=Math.floor(S%3600/60);q('cd-s').textContent=S%60;setTimeout(tick,1000)};tick()})();
+// Gallery: last year's real photos, a new mix on every visit, one picture changing every few seconds.
+(()=>{const P=['real-floor','real-friends','real-table','mem-big-1080','mem-big-1132','games-1177','games-1110','games-1181','carols-1163','carols-1153','carols-1159','food-1087','food-1086','food-1089','mem-a-1157','mem-a-1143','mem-b-1085','mem-b-1091'].map(n=>'img/'+n+'.jpg');
+ for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+ const I=[...document.querySelectorAll('#memg img')];I.forEach((im,k)=>{im.src=P[k];im.alt='A moment from last year’s celebration'});let next=I.length,slot=0;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ setInterval(()=>{const g=document.getElementById('gallery');if(document.hidden||!g||!g.offsetParent)return;const im=I[slot];slot=(slot+1)%I.length;const src=P[next%P.length];next++;const pre=new Image();pre.onload=()=>{im.style.opacity=0;setTimeout(()=>{im.src=src;im.style.opacity=1},900)};pre.src=src},3500)})();
 </script></body></html>

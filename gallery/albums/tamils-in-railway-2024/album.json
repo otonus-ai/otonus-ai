@@ -77,5 +77,11 @@
   "labels": [
    "Decorations"
   ]
+ },
+ "page": {
+  "hideTags": [
+   "Kids"
+  ],
+  "hideShowsBefore": 1797068619
  }
 }

@@ -178,9 +178,10 @@ def main():
     with open(state_path, "w") as fh:
         json.dump(state, fh)
     # the page: the shared gallery page, switched to locked mode, assets from ../assets/
+    # album.json "page": settings for the page itself (hideTags, hideShowsBefore ...)
     here = os.path.dirname(os.path.abspath(__file__))
     page = open(os.path.join(here, "..", "web", "index.html")).read()
-    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {})}) + ";</script>\n<script>", 1)
+    page = page.replace('src="assets/', 'src="../assets/').replace("<script>", "<script>window.GALLERY=" + json.dumps({"locked": True, **({"files": a.files} if a.files else {}), **cfg.get("page", {})}) + ";</script>\n<script>", 1)
     page = page.replace("<title>Otonus Gallery</title>", f"<title>{cfg.get('lockTitle', 'Private album')} · Otonus</title>", 1)
     # link preview for WhatsApp etc.: a picture that is NOT private (the album's poster, never a guest photo)
     share = cfg.get("share")

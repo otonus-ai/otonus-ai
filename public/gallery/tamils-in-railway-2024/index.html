@@ -164,6 +164,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .pk-cats .chip small{margin-left:5px;opacity:.7}
 .strip-h{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 0}
 .pstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
+.saved{margin-top:16px}.saved h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.saved-row{display:flex;flex-wrap:wrap;gap:8px}.saved-row .btn{flex-direction:column;align-items:flex-start;gap:2px}.saved-row small{font-weight:500;color:var(--muted);font-size:12px}
 .sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
 .pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
@@ -253,7 +254,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <div class="sheet" id="sheet" hidden>
   <form class="sheet-card" id="shForm" role="dialog" aria-modal="true" aria-labelledby="shTitle">
     <div class="sh-head"><h2 id="shTitle">Slideshow</h2><button type="button" class="icon" id="shClose" aria-label="Close">✕</button></div>
-    <h3>Which slideshow</h3><div class="sh-chips" id="shShows"></div>
+    <h3>Saved slideshows</h3><div class="sh-chips" id="shShows"></div>
     <p class="strip-h" id="shSelH" hidden></p><div class="pstrip" id="shSel" hidden></div><div class="sh-row" id="shShowBtns"></div><p class="sh-hint" id="shShowHint" hidden></p>
     <button class="btn main sh-go">Start slideshow</button>
     <button type="button" class="btn soft" id="shTvBtn" style="width:100%;justify-content:center;margin-top:12px">📺 How to show this on a TV</button>
@@ -442,6 +443,9 @@ function show(a, url) {
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
+      </div>
+      <div class="saved" id="saved" hidden><h3>Saved slideshows</h3><div class="saved-row" id="savedRow"></div></div>
+      <div class="actions" style="margin-top:0">
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
       </div>
     </div>
@@ -460,6 +464,7 @@ function show(a, url) {
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
+  paintSaved(); showsLoad().then(paintSaved);
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
     shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g)) : gridAll();
@@ -702,6 +707,14 @@ async function openSharedIn() {
     SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
     playCard(x.name, ids.length, !!(x.songs || []).length);
   } catch {}
+}
+// the album's saved slideshows (made for the group, e.g. Railway Boys Crown): one tap plays it with its music
+function paintSaved() {
+  const list = allShows().filter(x => x.shared || x.baked), box = $("#saved"); if (!box) return;
+  box.hidden = !list.length;
+  $("#savedRow").innerHTML = list.map(x => `<button type="button" class="btn soft" data-s="${esc(x.id)}">▶ ${esc(x.name)}<small>${x.ids.length} photos${x.songs?.length ? " · music" : ""}</small></button>`).join("");
+  $("#savedRow").onclick = e => { const b = e.target.closest("[data-s]"); if (!b) return; const x = allShows().find(y => y.id === b.dataset.s); if (!x) return;
+    SS.show = x.id; if (x.songs?.length) { SS.songs = [...x.songs]; SS.seen = (A.music || []).map(m => m.id); } saveSS(); slideshow(0, buildDeck()); };
 }
 // straight to the slideshow: one big Play (browsers need one tap before music and full screen can start)
 function playCard(name, n, withMusic) {

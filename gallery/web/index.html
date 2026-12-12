@@ -157,6 +157,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .strip-h{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 0}
 .pstrip{display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;min-height:60px;align-items:center}
 .saved{margin-top:16px}.saved h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}.saved-row{display:flex;flex-wrap:wrap;gap:8px}.saved-row .btn{flex-direction:column;align-items:flex-start;gap:2px}.saved-row small{font-weight:500;color:var(--muted);font-size:12px}
+.gate-help{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
 .sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
 .pstrip em{font-style:normal;font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
@@ -341,7 +342,7 @@ async function loadLocked() {
   gate(lock.title, async pw => {
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
     const k = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: B64(lock.salt), iterations: lock.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    let raw; try { raw = new Uint8Array(await openBox(k, B64(lock.key))); } catch { throw new Error("That password didn't match. Please check it and try again."); }
+    let raw; try { raw = new Uint8Array(await openBox(k, B64(lock.key))); } catch { throw new Error("That password didn't match. Please check it, or ask the event organisers for the password."); }
     return openAlbum(raw, true);
   }, true);
 }
@@ -398,7 +399,8 @@ function gate(title, check, password) {
     <div class="pin${password ? " pw" : ""}">${password
       ? `<input id="pin" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Album password" required>`
       : `<input id="pin" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" aria-label="Album PIN" required>`}</div>
-    <div class="err" id="err" role="alert"></div><button class="btn main" style="width:100%;justify-content:center">Open album</button></form>`;
+    <div class="err" id="err" role="alert"></div><button class="btn main" style="width:100%;justify-content:center">Open album</button>
+    <p class="gate-help">Don't have the password, or it doesn't work? Please ask the event organisers (admins) for it.</p></form>`;
   const f = $("#gate"), inp = $("#pin");
   inp.focus();
   f.onsubmit = async e => {

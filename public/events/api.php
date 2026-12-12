@@ -11,8 +11,8 @@ $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 
 // Events SURESH ran before the platform; listed on his screen, managed with their own admin links.
 const EARLIER = [
-  ['title' => "Tamils in Railway Christmas Celebration", 'date' => '2026-12-12', 'url' => '/tamils-christmas/', 'note' => 'Manage with your Tamils Christmas admin link'],
-  ['title' => "Bala's 50th birthday", 'date' => '2026-12-06', 'url' => '/bala-birthday/', 'note' => 'Manage with your party desk link'],
+  ['key' => 'tamils-xmas26', 'title' => "Tamils in Railway Christmas Celebration", 'date' => '2026-12-12', 'url' => '/tamils-christmas/', 'note' => 'Manage with your Tamils Christmas admin link'],
+  ['key' => 'bala50-auagyg', 'title' => "Bala's 50th birthday", 'date' => '2026-12-06', 'url' => '/bala-birthday/', 'note' => 'Manage with your party desk link'],
 ];
 
 function user_out($u) { return ['id' => $u['id'], 'name' => $u['name'] ?? '', 'email' => $u['email'] ?? '', 'phone' => $u['phone'] ?? '', 'role' => $u['role'] ?? 'organiser',
@@ -78,14 +78,36 @@ if ($a === 'google' && $post) {
   with_db(function (&$db) use ($g) { $uid = user_for($db, 'email', $g['email'], $g['name']); start_session($db, $uid); });
   out(['ok' => true]);
 }
-// SURESH's existing private organiser link (?org=CODE) signs him in as the owner.
+// Carry-over from the private links people already have (?org=CODE):
+//  - SURESH's owner code signs him in as the owner;
+//  - a helper link from an earlier event's admin page (only its hash is kept there) signs that helper in,
+//    with the name and email the owner gave them, and links them to that event. Nothing on the old page changes.
+const LEGACY = ['tamils-xmas26'];
 if ($a === 'link' && $post) {
   $given = strtolower(preg_replace('/[^a-fA-F0-9]/', '', str_in($in, 'org', 200)));
   $ok = with_db(function (&$db) use ($ip) { return rate_ok($db, "link|$ip", 20); });
   if (!$ok) fail('slow', 429);
-  if (strlen($given) < 24 || !hash_equals(OWNER_LINK_HASH, hash('sha256', $given))) fail('link', 401);
-  with_db(function (&$db) { start_session($db, owner_id($db)); });
-  out(['ok' => true]);
+  if (strlen($given) < 24) fail('link', 401);
+  $h = hash('sha256', $given);
+  if (hash_equals(OWNER_LINK_HASH, $h)) { with_db(function (&$db) { start_session($db, owner_id($db)); }); out(['ok' => true, 'as' => 'owner']); }
+  foreach (LEGACY as $slug) {
+    $f = dirname(data_dir()) . "/$slug/admins.json";
+    $list = is_file($f) ? json_decode(file_get_contents($f), true) : [];
+    foreach (is_array($list) ? $list : [] as $x) {
+      if (empty($x['hash']) || !hash_equals($x['hash'], $h)) continue;
+      $name = mb_substr(trim((string)($x['name'] ?? '')), 0, 60);
+      $email = email_key($x['email'] ?? '');
+      with_db(function (&$db) use ($slug, $x, $name, $email) {
+        $uid = filter_var($email, FILTER_VALIDATE_EMAIL) ? user_for($db, 'email', $email, $name) : user_for($db, 'legacy', "$slug:" . $x['id'], $name);
+        $l = $db['users'][$uid]['linked'] ?? [];
+        if (!in_array($slug, $l, true)) $l[] = $slug;
+        $db['users'][$uid]['linked'] = $l;
+        start_session($db, $uid);
+      });
+      out(['ok' => true, 'as' => 'helper']);
+    }
+  }
+  fail('link', 401);
 }
 if ($a === 'signout' && $post) { end_session(); out(['ok' => true]); }
 
@@ -97,7 +119,7 @@ if ($a === 'me') {
   $events = [];
   foreach ($db['events'] as $ev) if (can_manage($u, $ev)) $events[] = event_card($ev, $u);
   usort($events, function ($x, $y) { return strcmp($x['date'], $y['date']); });
-  out(['ok' => true, 'user' => user_out($u), 'events' => $events, 'earlier' => ($u['role'] === 'owner') ? EARLIER : []]);
+  out(['ok' => true, 'user' => user_out($u), 'events' => $events, 'earlier' => array_values(array_filter(EARLIER, function ($e) use ($u) { return $u['role'] === 'owner' || in_array($e['key'], $u['linked'] ?? [], true); }))]);
 }
 if ($a === 'name' && $post) {
   $u = need_user(); $name = str_in($in, 'name', 60);

@@ -96,5 +96,12 @@
  "openingArt": [
   "holiday-celebration.jpg"
  ],
- "openingMatch": "holiday"
+ "openingMatch": "holiday",
+ "moreYears": [
+  {
+   "root": "tamils-in-railway/picnic/",
+   "title": "Picnic {year}",
+   "tag": "p"
+  }
+ ]
 }

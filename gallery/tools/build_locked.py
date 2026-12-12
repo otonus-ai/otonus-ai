@@ -115,7 +115,7 @@ def main():
             music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
 
     # a years album: files are named <year>-..., keep each year together (a phone photo without a date must not jump ahead)
-    photos.sort(key=lambda x: (x[1][:4] if cfg.get("years") else "", x[0], x[1]))
+    photos.sort(key=lambda x: (x[1][:4] if cfg.get("years") else "", 0 if x[1][4:7] == "-p-" else 1, x[0], x[1]))  # in a year: picnics ("<year>-p-") before the party
     # repeat shots of one moment (same pose seconds apart): keep the sharpest in the slideshow by default.
     # Judged only by time taken and picture likeness, never by who is in the photo.
     reps = 0 if cfg.get("repeats") is False else mark_repeats([(t, p, r) for t, _, r, p in photos])
@@ -137,7 +137,7 @@ def main():
     if lo:
         kept = []
         for t, n, r, p in photos:
-            if n.startswith("0000-"):  # opening pictures (posters) always stay
+            if n.startswith("0000-") or n[4:7] == "-p-":  # opening pictures (posters) and photos shown from another album's folder always stay
                 r.pop("alt", None); kept.append((t, n, r, p)); continue
             kind = "repeat shots" if lo.get("repeats") and r.get("alt") else \
                    "decorations and empty hall" if r.get("tags") and r["tags"][0] in lo.get("labels", []) and "_empty" in r["tags"] else ""
@@ -157,6 +157,25 @@ def main():
             if not x[2]["tags"]: del x[2]["tags"]
     tag_order = [g for g in tag_order if g != "_empty"]
     photos = [(t, n, r) for t, n, r, _ in photos]
+    # show items may name a photo by its picture ("dh": 64-bit difference hash) instead of its id, so a show made
+    # from one copy of the photos (e.g. Google Drive) still finds them after they are re-uploaded under other names
+    if any("dh" in i for sh in cfg.get("shows", []) for i in sh.get("items", [])):
+        def dh(path):
+            im = Image.open(path); im.draft("L", (160, 160)); im = im.convert("L").resize((9, 8))
+            px = list(im.getdata()); return sum(1 << k for k in range(64) if px[(k // 8) * 9 + k % 8] > px[(k // 8) * 9 + k % 8 + 1])
+        hs = []
+        for _, n, r in photos:
+            try: hs.append((dh(os.path.join(a.src, n)), r["id"]))
+            except Exception: pass
+        miss = 0
+        for sh in cfg["shows"]:
+            for i in sh["items"]:
+                if "dh" in i:
+                    h = int(i.pop("dh"), 16); best = min(hs, key=lambda x: bin(x[0] ^ h).count("1")) if hs else None
+                    if best and bin(best[0] ^ h).count("1") <= 8: i["id"] = best[1]
+                    else: miss += 1
+            sh["items"] = [i for i in sh["items"] if "id" in i or "card" in i]
+        print(f"::notice title=Slideshows::matched show pictures by look; {miss} not found")
     album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil", "shows") if k in cfg}
     album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})
     with open(f"{a.out}/e/album.bin", "wb") as fh:

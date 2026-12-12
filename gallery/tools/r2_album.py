@@ -77,17 +77,24 @@ if cmd == "fetch":
         flatten(src, origin, cfg["originals"])
     if cfg.get("years"):
         groups = {}
-        years = sorted(d.strip("/") for d in rclone("lsf", "--dirs-only", B + cfg["years"]).split() if re.fullmatch(r"(19|20)\d\d/", d))
-        for y in years:
-            yd = os.path.join(src, "_y", y)
-            rclone("copy", B + cfg["years"] + y + "/", yd, "--transfers", "16", "--fast-list")
-            o = {}; flatten(yd, o, cfg["years"] + y + "/")
-            n = 0
-            for f in sorted(os.listdir(yd)):
-                if f.lower().endswith(PHOTO):
-                    os.replace(os.path.join(yd, f), os.path.join(src, f"{y}-{f}")); origin[f"{y}-{f}"] = o.get(f, cfg["years"] + y + "/" + f)
-                    groups[f"{y}-{f}".rsplit(".", 1)[0].upper()] = year_title(cfg, y); n += 1
-            print(f"::notice title={slug}::{y}: {n} photos")
+        # "years": "<group>/" plus "moreYears": [{"root": "<group>/picnic/", "title": "Picnic {year}", "tag": "p"}]:
+        # every <year>/ folder of each root becomes a section; file names get "<year>-" (+ "<tag>-") in front
+        roots = [{"root": cfg["years"], "title": None, "tag": ""}] + cfg.get("moreYears", [])
+        for R in roots:
+            root, tag = R["root"], (R.get("tag") + "-") if R.get("tag") else ""
+            years = sorted(d.strip("/") for d in rclone("lsf", "--dirs-only", B + root).split() if re.fullmatch(r"(19|20)\d\d/", d))
+            for y in years:
+                yd = os.path.join(src, "_y", tag + y)
+                rclone("copy", B + root + y + "/", yd, "--transfers", "16", "--fast-list")
+                os.makedirs(yd, exist_ok=True)
+                o = {}; flatten(yd, o, root + y + "/")
+                n = 0
+                for f in sorted(os.listdir(yd)):
+                    if f.lower().endswith(PHOTO):
+                        nm = f"{y}-{tag}{f}"
+                        os.replace(os.path.join(yd, f), os.path.join(src, nm)); origin[nm] = o.get(f, root + y + "/" + f)
+                        groups[nm.rsplit(".", 1)[0].upper()] = R["title"].format(year=y) if R["title"] else year_title(cfg, y); n += 1
+                print(f"::notice title={slug}::{root}{y}: {n} photos")
         shutil.rmtree(os.path.join(src, "_y"), ignore_errors=True)
         json.dump(groups, open(os.path.join(src, ".groups.json"), "w"))
     if cfg.get("opening"):
@@ -152,6 +159,26 @@ elif cmd == "backup":
         open(old, "a").write("\n".join(log) + "\n")
         rclone("copyto", old, B + group + "/backup/moved.txt")
     print(f"::notice title={slug}::Moved {n} left-out photos to backup/ in Cloudflare (nothing deleted; list in backup/moved.txt)")
+elif cmd == "pwcheck":
+    # "samePasswordAs": "<other album slug>": build only if this password opens that album too (one password for all)
+    cfg = json.load(open(os.path.join(album_dir, "album.json")))
+    other = cfg.get("samePasswordAs")
+    if other:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        L = json.load(open(os.path.join("public/gallery", other, "lock.json")))
+        k = hashlib.pbkdf2_hmac("sha256", os.environ["GALLERY_PASSWORD"].encode(), base64.b64decode(L["salt"]), L["iter"], 32)
+        w = base64.b64decode(L["key"])
+        try:
+            AESGCM(k).decrypt(w[:12], w[12:], None)
+        except Exception:
+            print(f"::warning title={slug}::Not built: its password secret does not open {other} yet (one password for all albums). Set the secret to that album's password first.")
+            sys.exit(1)
+elif cmd == "seal":
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    song = sys.argv[3]
+    k = hashlib.pbkdf2_hmac("sha256", os.environ["GALLERY_PASSWORD"].encode(), f"otonus-song:{slug}".encode(), 310_000, 32)
+    iv = os.urandom(12)
+    open(os.path.join(album_dir, os.path.basename(song) + ".sealed"), "wb").write(iv + AESGCM(k).encrypt(iv, open(song, "rb").read(), None))
 elif cmd == "prepare":
     work = sys.argv[4]
     cfg = json.load(open(os.path.join(album_dir, "album.json")))
@@ -170,7 +197,18 @@ elif cmd == "prepare":
         for f in sorted(os.listdir(mdir)):
             shutil.move(os.path.join(mdir, f), os.path.join(work, f))
         cfg["music"] = sorted(f for f in os.listdir(work) if f.lower().endswith((".mp3", ".m4a")))
-    json.dump(cfg, open(os.path.join(work, "album.json"), "w"), ensure_ascii=False)
     pw = os.environ["GALLERY_PASSWORD"]
+    # "sealedMusic": songs kept in the (public) repo locked with the album password (AES-GCM, key from
+    # PBKDF2(password, "otonus-song:<slug>")); they play first. Made with: r2_album.py seal <album_dir> <song>
+    sealed = []
+    for f in cfg.get("sealedMusic", []):
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        k = hashlib.pbkdf2_hmac("sha256", pw.encode(), f"otonus-song:{slug}".encode(), 310_000, 32)
+        b = open(os.path.join(album_dir, f), "rb").read()
+        name = f[:-len(".sealed")] if f.endswith(".sealed") else f
+        open(os.path.join(work, name), "wb").write(AESGCM(k).decrypt(b[:12], b[12:], None)); sealed.append(name)
+    if sealed:
+        cfg["music"] = sealed + [m for m in cfg.get("music", []) if m not in sealed]
+    json.dump(cfg, open(os.path.join(work, "album.json"), "w"), ensure_ascii=False)
     key = hashlib.pbkdf2_hmac("sha256", pw.encode(), f"otonus-album:{slug}".encode(), 310_000, 32)
     open(os.path.join(work, "album.key"), "w").write(base64.b64encode(key).decode())

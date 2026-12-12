@@ -96,6 +96,12 @@
   "holiday-celebration.jpg"
  ],
  "openingMatch": "holiday",
+ "autoShows": [
+  {
+   "id": "every-year-clear",
+   "name": "Every year · clear photos, no repeats"
+  }
+ ],
  "moreYears": [
   {
    "root": "tamils-in-railway/picnic/",

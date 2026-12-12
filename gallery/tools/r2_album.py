@@ -102,7 +102,8 @@ if cmd == "fetch":
         n = 0
         for f in sorted(os.listdir(od)):
             if f.lower().endswith(PHOTO):
-                bad = old_name(os.path.join(od, f))
+                low = re.sub(r"[^a-z]", "", o.get(f, f).lower())  # the file name counts too (tesseract misses fancy lettering)
+                bad = next((w for w in ("christmas", "xmas", "hitachi") if w in low), "") or old_name(os.path.join(od, f))
                 if bad:  # an old poster (says "Christmas" or the old company name): never opens an album
                     print(f"::warning title={slug}::Poster {o.get(f, f)} left out: it says {bad}"); continue
                 print(f"::notice title={slug}::Opening picture {n + 1}: {o.get(f, f)}")

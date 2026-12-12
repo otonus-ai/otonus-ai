@@ -857,10 +857,12 @@ function buildDeck() {
   const cs = curShow();
   if (cs?.items) { const have = new Map(A.photos.map(p => [p.id, p]));
     return cs.items.map(i => i.card ? { card: i.card, sub: i.sub || "", ms: i.ms } : have.has(i.id) ? { ...have.get(i.id), ms: i.ms } : null).filter(Boolean); }
-  if (!SS.cards) return pickDeck();
+  // the album's opening pictures (its posters) always come first, before the title card
+  const op = A.photos.filter(p => p.opening);
+  if (!SS.cards) return [...op, ...pickDeck().filter(p => !p.opening)];
   const pool = new Set(pickDeck().map(p => p.id)), show = curShow();
   const order = SS.groups.length && !show ? SS.groups : [...new Set(A.photos.map(p => p.group).filter(Boolean))];
-  const out = [{ card: show ? show.name : A.title, sub: show ? A.title : A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set();
+  const out = [...op, { card: show ? show.name : A.title, sub: show ? A.title : A.date ? fmtDate(A.date) : (A.eyebrow || "") }], used = new Set(op.map(p => p.id));
   for (const g of order) { const ps = groupPhotos(g).filter(p => !used.has(p.id) && pool.has(p.id)); if (!ps.length) continue;
     out.push({ card: GNAME(g), sub: `${ps.length} photos` }); ps.forEach(p => { used.add(p.id); out.push(p); }); }
   if (!SS.groups.length || show) { const rest = A.photos.filter(p => !used.has(p.id) && pool.has(p.id)); if (rest.length) { out.push({ card: "More memories", sub: "" }); out.push(...rest); } }

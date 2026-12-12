@@ -46,7 +46,7 @@ def rclone(*args):
 
 
 def year_title(cfg, y):
-    """section title of a year: "sectionTitleUpTo": {"2023": "Picnic {year}"} gives years up to 2023 their own title"""
+    """section title of a year: "sectionTitleUpTo": {"2023": "Gatherings {year}"} gives years up to 2023 their own title"""
     for up, t in sorted(cfg.get("sectionTitleUpTo", {}).items()):
         if int(y) <= int(up):
             return t.format(year=y)

@@ -129,3 +129,32 @@ def pick_clear(items, same=.86, grid=.16, blur=.4):
             kept.append(n)
         keep.update(kept)
     return [r["id"] for n, r, _ in items if n in keep]
+
+
+def same_picture_groups(paths, bits=5):
+    """Groups of files that are the same picture (re-saved, resized or renamed copies): 256-bit difference hash
+    of the whole picture within `bits` (re-saved copies differ by 0-4; two shots seconds apart by 6+), same
+    orientation. Picture likeness only. Returns lists of indexes."""
+    hs = []
+    for p in paths:
+        try:
+            with Image.open(p) as im:
+                im = ImageOps.exif_transpose(im); w, h = im.size
+                im.draft("L", (256, 256)); g = im.convert("L").resize((17, 16))
+                px = list(g.getdata())
+                hs.append((sum(1 << k for k in range(256) if px[(k // 16) * 17 + k % 16] > px[(k // 16) * 17 + k % 16 + 1]), w >= h))
+        except Exception:
+            hs.append(None)
+    parent = list(range(len(paths)))
+    def root(i):
+        while parent[i] != i: parent[i] = parent[parent[i]]; i = parent[i]
+        return i
+    for i in range(len(hs)):
+        if hs[i] is None: continue
+        for j in range(i + 1, len(hs)):
+            if hs[j] is None or hs[i][1] != hs[j][1]: continue
+            if bin(hs[i][0] ^ hs[j][0]).count("1") <= bits: parent[root(j)] = root(i)
+    out = {}
+    for i in range(len(hs)):
+        if hs[i] is not None: out.setdefault(root(i), []).append(i)
+    return [g for g in out.values() if len(g) > 1]

@@ -1,7 +1,7 @@
 {
  "passwordSecret": "GALLERY_PW_2024",
  "title": "Tamils in Railway · Our photo gallery",
- "eyebrow": "Holiday parties · Tamils in Railway",
+ "eyebrow": "Every party and picnic, folder by year",
  "lockTitle": "Tamils in Railway · Our photo gallery",
  "theme": {
   "snow": false,
@@ -100,6 +100,10 @@
   ],
   "folderTags": [
    "Picnic"
+  ],
+  "navFirst": true,
+  "comingSoon": [
+   "Holidays 2026"
   ]
  },
  "openingArt": [

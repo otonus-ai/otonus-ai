@@ -35,8 +35,8 @@ async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest("SH
 async function who(env, slug, t, org) {
   if (!SLUG_RE.test(slug) || !TOK_RE.test(t || "")) return { member: false, admin: false };
   const u = `${env.SITE}shows.php?a=${slug}&t=${t}` + (org ? `&org=${encodeURIComponent(org)}` : "");
-  const r = await fetch(u, { cf: { cacheTtl: 0 } });
-  if (!r.ok) return { member: false, admin: false };
+  const r = await fetch(u, { cf: { cacheTtl: 0 }, headers: { "user-agent": "Mozilla/5.0 (compatible; OtonusGalleryUpload/1.0)", accept: "application/json" } });
+  if (!r.ok) return { member: false, admin: false, why: r.status };
   const d = await r.json().catch(() => ({}));
   return { member: true, admin: !!d.admin };
 }
@@ -48,9 +48,12 @@ export default {
     const albums = JSON.parse(env.ALBUMS || "{}"), slug = q.get("a") || "", alb = albums[slug];
     if (!alb) return out(req, env, { error: "no uploads for this album" }, 404);
     const base = `${alb.group}/uploads`, pend = `${base}/pending/${slug}/`;
+    if (p === "/ping") { // health check: can this worker reach the album's shows.php? (expects 403 "locked" for a dummy token)
+      try { const r = await fetch(`${env.SITE}shows.php?a=${slug}&t=${"0".repeat(64)}`); return out(req, env, { upstream: r.status, body: (await r.text()).slice(0, 200) }); }
+      catch (e) { return out(req, env, { upstream: 0, body: String(e).slice(0, 200) }); } }
     const closed = async () => !!(await env.ORIG.head(`${base}/closed-${slug}`));
     const id = await who(env, slug, q.get("t"), q.get("org"));
-    if (!id.member) return out(req, env, { error: "locked" }, 403);
+    if (!id.member) return out(req, env, { error: "locked", why: id.why || 0 }, 403);
 
     if (p === "/status") {
       const res = { open: !(await closed()), admin: id.admin, photoMB: +env.PHOTO_MB, videoMB: +env.VIDEO_MB };

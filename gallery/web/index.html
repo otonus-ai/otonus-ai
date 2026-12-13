@@ -80,6 +80,7 @@ body.nobrand .top{display:none}body.nobrand .inbar{top:0}
 .uplist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:14px}.uplist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .uplist li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uplist .ok{color:var(--navy)}.uplist .bad{color:var(--accent)}
 .upin{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0 10px}
+#upAdmin{margin:18px 0 18px;border:2px solid var(--navy)}
 .toolsbox{margin:26px 0 10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.toolsbox h2{margin:0 0 4px;font-size:18px}.toolsbox .actions{margin-top:10px}
 .bar h2{font-family:var(--display);font-size:20px;margin:0 8px 0 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
@@ -574,7 +575,7 @@ async function upInit() {
   try { const r = await fetch(upURL("/status"), { cache: "no-store" }); const d = await r.json().catch(() => ({})); if (r.ok) UP.status = d; else why = `${r.status}${d.why ? "/" + d.why : ""}`; } catch (e) { why = "no connection"; }
   if (!UP.status) UP.status = { error: why };
   if (UP.status.admin) return upAdmin();
-  if (ORG()) { const box = $("#upAdmin"); if (box) { box.hidden = false; $("#upH").textContent = "New from members";
+  if (ORG()) { const box = $("#upAdmin"); if (box) { const first = $(".wrap > .bar"); if (first) first.before(box); box.hidden = false; $("#upH").textContent = "New from members";
     $("#upState").textContent = why ? `The photo service didn't answer (${why}). Please send Claude a screenshot of this.` : "Your organiser code wasn't accepted on this album, so you can't see waiting photos.";
     $("#upToggle").hidden = true; } }
 }
@@ -619,6 +620,8 @@ function upSheet() {
 }
 async function upAdmin() {
   const box = $("#upAdmin"); if (!box) return;
+  // organisers see this box near the top, above the folders (not after hundreds of photos)
+  const first = $(".wrap > .bar"); if (first && box.nextElementSibling !== first) first.before(box);
   let d; try { const r = await fetch(upURL("/pending"), { cache: "no-store" }); if (!r.ok) return; d = await r.json(); } catch { return; }
   box.hidden = false;
   $("#upH").textContent = `New from members (${d.items.length})`;

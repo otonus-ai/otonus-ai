@@ -38,7 +38,9 @@ async function who(env, slug, t, org) {
   const r = await fetch(u, { cf: { cacheTtl: 0 }, headers: { "user-agent": "Mozilla/5.0 (compatible; OtonusGalleryUpload/1.0)", accept: "application/json" } });
   if (!r.ok) return { member: false, admin: false, why: r.status };
   const d = await r.json().catch(() => ({}));
-  return { member: true, admin: !!d.admin };
+  // the owner's code is also checked here against its public fingerprint (same as the event's api.php ADMIN_HASH)
+  const own = org && (env.ORG_HASHES || "").split(",").includes(await sha(org.toLowerCase().replace(/[^0-9a-f]/g, "")));
+  return { member: true, admin: !!d.admin || !!own };
 }
 
 export default {

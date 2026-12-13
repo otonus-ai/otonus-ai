@@ -616,7 +616,7 @@ async function upAdmin() {
   $("#upH").textContent = `New from members (${d.items.length})`;
   $("#upState").textContent = (d.open ? "Members can add photos now." : "Adding photos is closed.") + (d.items.length ? " Tick the ones to add; they show in the album after the next rebuild." : " Nothing waiting.");
   $("#upToggle").textContent = d.open ? "Close adding photos" : "Open adding photos";
-  $("#upToggle").onclick = async () => { await fetch(upURL("/open"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open: !d.open }) }); upAdmin(); };
+  $("#upToggle").onclick = async () => { await fetch(upURL("/open"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open: !d.open }) }); if (UP.status) UP.status.open = !d.open; upAdmin(); };
   $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<video src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" muted preload="metadata"></video>` : `<img loading="lazy" src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" alt="">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}</small></label>`).join("");
   $("#upBtns").hidden = !d.items.length;
   const ticked = () => [...$("#upGrid").querySelectorAll("input:checked")].map(i => i.value);

@@ -15,6 +15,8 @@ ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": 
 PHOTO_MB = "25"
 VIDEO_MB = "95"
 PER_DAY = "300"
+# sha256 of organiser codes accepted directly (the owner code; the same fingerprint is in public/tamils-christmas/api.php)
+ORG_HASHES = "723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c"
 
 [[r2_buckets]]
 binding = "ORIG"

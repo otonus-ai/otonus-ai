@@ -182,6 +182,7 @@ def main():
         # optional filters: "years": ["2024", "2025"]; "picnics": false (party only) or true (picnics only)
         ids = pick_clear([(n, r, p) for _, n, r, p in photos if not r.get("opening")
                           and (not auto.get("years") or n[:4] in auto["years"])
+                          and (not auto.get("tag") or auto["tag"] in r.get("tags", []))
                           and ("picnics" not in auto or (n[4:7] == "-p-" or (n[:4] < "2024")) == bool(auto["picnics"]))])
         cfg.setdefault("shows", []).append({"id": auto["id"], "name": auto["name"], "ids": ids})
         print(f"::notice title=Slideshows::{auto['name']}: {len(ids)} photos (clear, no look-alikes)")

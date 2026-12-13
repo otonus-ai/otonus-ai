@@ -1,0 +1,21 @@
+# "Add your photos" for the Otonus Gallery: members who unlocked an album send photos and videos straight to
+# Cloudflare R2 (bucket otonus-originals), into a holding folder. Nothing shows in any album until an organiser
+# approves it on the album page; approved files move into the group's inbox and the normal build sorts them.
+# Deployed by the otonus-ops workflow (action "worker", recipe gallery-upload) with a one-day token.
+name = "otonus-gallery-upload"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+SITE = "https://otonus.ai/gallery/"
+ALLOWED_ORIGINS = "https://otonus.ai,https://www.otonus.ai"
+# album slug -> group folder in otonus-originals, and the inbox folder approved files go to
+ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": "Holidays 2026"}}'
+PHOTO_MB = "25"
+VIDEO_MB = "95"
+PER_DAY = "300"
+
+[[r2_buckets]]
+binding = "ORIG"
+bucket_name = "otonus-originals"

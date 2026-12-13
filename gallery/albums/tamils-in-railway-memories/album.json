@@ -33,6 +33,12 @@
   "text": "Our private photo album."
  },
  "labels": {
+  "Picnic": [
+   "friends having a picnic in a park",
+   "people at a barbecue outdoors in a park",
+   "a group of people standing on grass in a park",
+   "people sitting at a picnic table outdoors"
+  ],
   "Dinner": [
    "people eating dinner at a banquet table",
    "a plate of food at a party",
@@ -86,11 +92,14 @@
  "opening": "tamils-in-railway/posters/",
  "openingTitle": "Posters",
  "sectionTitleUpTo": {
-  "2023": "Picnic {year}"
+  "2023": "{year}"
  },
  "page": {
   "hideTags": [
    "Kids"
+  ],
+  "folderTags": [
+   "Picnic"
   ]
  },
  "openingArt": [
@@ -110,14 +119,14 @@
   },
   {
    "id": "picnics-clear",
-   "name": "Picnics, all years · clear photos",
-   "picnics": true
+   "name": "Picnic in the park · clear photos",
+   "tag": "Picnic"
   }
  ],
  "moreYears": [
   {
    "root": "tamils-in-railway/picnic/",
-   "title": "Picnic {year}",
+   "title": "{year}",
    "tag": "p"
   }
  ]

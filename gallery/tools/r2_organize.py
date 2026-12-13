@@ -163,7 +163,7 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
             for e in rclone("lsf", f"{bucket}/", check=False).splitlines():
                 if e and e.rstrip("/") not in cfgs and e not in opt.get("legacy", {}) and not e.startswith("."):
                     loose.append((f"{bucket}/{e}", e))
-        known = {"inbox", "music", "videos", "other", "undated", "backup", *opt.get("events", {})}
+        known = {"inbox", "music", "videos", "other", "undated", "backup", "uploads", *opt.get("events", {})}  # uploads/ = members' photos waiting for an organiser (upload worker)
         for e in rclone("lsf", f"{bucket}/{g}/", check=False).splitlines():
             n = e.rstrip("/")
             if e and not e.startswith(".") and n not in known and not re.fullmatch(r"(19|20)\d\d", n):

@@ -80,6 +80,14 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .folders.big .folder.soon b{font-size:18px;padding:10px 12px 0}
 body.nobrand .top{display:none}body.nobrand .inbar{top:0}
 .inbar{position:sticky;top:56px;z-index:5;background:var(--paper);padding:8px 0}
+.upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.upgrid label{position:relative;display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:1/1;cursor:pointer}
+.upgrid img,.upgrid video{width:100%;height:100%;object-fit:cover;display:block}
+.upgrid input{position:absolute;top:6px;left:6px;width:22px;height:22px}
+.upgrid small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uplist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:14px}.uplist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.uplist li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uplist .ok{color:var(--navy)}.uplist .bad{color:var(--accent)}
+.upin{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0 10px}
 .toolsbox{margin:26px 0 10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.toolsbox h2{margin:0 0 4px;font-size:18px}.toolsbox .actions{margin-top:10px}
 .bar h2{font-family:var(--display);font-size:20px;margin:0 8px 0 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
@@ -309,7 +317,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
-<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"], "navFirst": true, "noBrandBar": true, "comingSoon": ["Holidays 2026"]};</script>
+<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"], "navFirst": true, "noBrandBar": true, "upload": "https://otonus-gallery-upload.otonus.workers.dev", "comingSoon": ["Holidays 2026"]};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -490,6 +498,7 @@ function show(a, url) {
       <h1>${esc(a.title)}</h1></div></div>
       <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
       ${nav ? `<p class="navhint">Tap a folder to see its photos. Slideshows and downloads are at the bottom.</p>` : tools}
+      ${CFG.upload ? `<div class="actions"><button class="btn main" id="addPh" hidden>📷 Add your photos</button></div>` : ""}
     </div>
   </section>
   <div class="wrap">
@@ -504,6 +513,10 @@ function show(a, url) {
     ${nav ? `<div class="bar inbar" id="inBar"><h2 id="inName">All photos</h2><button type="button" class="chip" id="toFolders">↑ All folders</button></div>` : ""}
     <div class="grid" id="grid"></div>
     ${nav ? `<section class="toolsbox"><h2>Slideshows and downloads</h2>${tools}</section>` : ""}
+    ${CFG.upload ? `<section class="toolsbox" id="upAdmin" hidden><h2 id="upH">New from members</h2>
+      <p class="sh-hint" id="upState"></p><div class="actions" style="margin-top:6px"><button type="button" class="btn soft" id="upToggle"></button></div>
+      <div class="upgrid" id="upGrid"></div>
+      <div class="actions" id="upBtns" hidden><button type="button" class="btn main" id="upOk">Add the ticked ones to the album</button><button type="button" class="btn soft" id="upAll">Tick all</button><button type="button" class="btn soft" id="upNo">Turn down the ticked ones</button></div></section>` : ""}
     <details class="removed" id="removed" hidden><summary id="removedH"></summary><p class="sh-hint">Removed photos are hidden for everyone but kept safe in the album's backup. Tap one to put it back.</p><div class="pstrip" id="removedRow"></div></details>
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
@@ -513,6 +526,7 @@ function show(a, url) {
   renderGrid();
   if ($("#toFolders")) $("#toFolders").onclick = () => $(".folders").scrollIntoView({ behavior: "smooth", block: "center" });
   heartsLoad();
+  upInit();
   openSharedIn();
   if (th.snow) snow($("#snow"));
   $("#play").onclick = () => openSetup();
@@ -557,6 +571,70 @@ function snow(cv) {
   raf = requestAnimationFrame(frame);
 }
 
+// ---------- "Add your photos": members send photos/videos to the album's upload worker (window.GALLERY.upload).
+// They land in a holding folder; nothing shows in the album until an organiser ticks them here and adds them.
+const UP = { status: null, nameKey: "g-upname" };
+const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}${extra}`;
+async function upInit() {
+  if (!CFG.upload || !H.token) return;
+  try { const r = await fetch(upURL("/status"), { cache: "no-store" }); if (!r.ok) return; UP.status = await r.json(); } catch { return; }
+  const b = $("#addPh"); if (b) { b.hidden = false; b.onclick = upSheet; }
+  if (UP.status.admin) upAdmin();
+}
+function upSheet() {
+  let sh = $("#upSheet");
+  if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "upSheet"; document.body.appendChild(sh); }
+  const st = UP.status || {};
+  sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
+    ${st.open === false ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
+    `<p class="sh-hint">Photos and videos from your phone. The organisers look at them first, then they appear in the album.</p>
+    <label>Your name<input class="upin" id="upName" autocomplete="name" maxlength="40" value="${esc(localStorage.getItem(UP.nameKey) || "")}" placeholder="First and last name"></label>
+    <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
+    <div class="actions" style="margin-top:0"><button class="btn soft" id="upPick">Choose photos and videos</button></div>
+    <ul class="uplist" id="upList"></ul>
+    <div class="actions"><button class="btn main" id="upSend" disabled>Send</button><button class="btn soft" data-x>Close</button></div>
+    <p class="sh-hint">Photos up to ${st.photoMB || 25} MB, videos up to ${st.videoMB || 95} MB each.</p>`}</div>`;
+  sh.hidden = false;
+  sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; };
+  if (st.open === false) return;
+  let files = [];
+  const list = $("#upList"), send = $("#upSend");
+  $("#upPick").onclick = () => $("#upFiles").click();
+  $("#upFiles").onchange = e => { files = [...e.target.files]; list.innerHTML = files.map((f, i) => `<li><b>${esc(f.name)}</b><span id="upS${i}">${(f.size / 1048576).toFixed(1)} MB</span></li>`).join(""); send.disabled = !files.length; };
+  send.onclick = async () => {
+    const name = $("#upName").value.trim();
+    if (name.length < 2) { $("#upName").focus(); $("#upName").placeholder = "Please type your name first"; return; }
+    localStorage.setItem(UP.nameKey, name);
+    send.disabled = true; $("#upPick").disabled = true; let good = 0;
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i], cell = $("#upS" + i); cell.textContent = "sending…"; cell.className = "";
+      try {
+        const r = await fetch(upURL("/up"), { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { good++; cell.textContent = "✓ sent"; cell.className = "ok"; } else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
+      } catch { cell.textContent = "no connection, try again"; cell.className = "bad"; }
+    }
+    send.textContent = good === files.length ? `Thank you! ${good} sent` : `${good} of ${files.length} sent`;
+    $("#upPick").disabled = false; files = [];
+  };
+}
+async function upAdmin() {
+  const box = $("#upAdmin"); if (!box) return;
+  let d; try { const r = await fetch(upURL("/pending"), { cache: "no-store" }); if (!r.ok) return; d = await r.json(); } catch { return; }
+  box.hidden = false;
+  $("#upH").textContent = `New from members (${d.items.length})`;
+  $("#upState").textContent = (d.open ? "Members can add photos now." : "Adding photos is closed.") + (d.items.length ? " Tick the ones to add; they show in the album after the next rebuild." : " Nothing waiting.");
+  $("#upToggle").textContent = d.open ? "Close adding photos" : "Open adding photos";
+  $("#upToggle").onclick = async () => { await fetch(upURL("/open"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open: !d.open }) }); if (UP.status) UP.status.open = !d.open; upAdmin(); };
+  $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<video src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" muted preload="metadata"></video>` : `<img loading="lazy" src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" alt="">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}</small></label>`).join("");
+  $("#upBtns").hidden = !d.items.length;
+  const ticked = () => [...$("#upGrid").querySelectorAll("input:checked")].map(i => i.value);
+  $("#upAll").onclick = () => $("#upGrid").querySelectorAll("input").forEach(i => i.checked = true);
+  const decide = async op => { const keys = ticked(); if (!keys.length) return;
+    await fetch(upURL("/decide"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, keys }) }); upAdmin(); };
+  $("#upOk").onclick = () => decide("approve");
+  $("#upNo").onclick = () => decide("reject");
+}
 // ---------- hearts (favourites): count shared through hearts.php for locked albums, this device only otherwise ----------
 const H = { counts: {}, mine: new Set(), token: null, key: "g-hearts:" + location.pathname };
 try { H.mine = new Set(JSON.parse(localStorage.getItem(H.key) || "[]")); } catch {}

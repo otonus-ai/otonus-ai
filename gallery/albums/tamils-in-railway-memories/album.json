@@ -103,6 +103,7 @@
   ],
   "navFirst": true,
   "noBrandBar": true,
+  "upload": "https://otonus-gallery-upload.otonus.workers.dev",
   "comingSoon": [
    "Holidays 2026"
   ]

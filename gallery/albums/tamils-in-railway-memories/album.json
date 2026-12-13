@@ -1,8 +1,8 @@
 {
  "passwordSecret": "GALLERY_PW_2024",
- "title": "Tamils in Railway · Our holiday memories",
- "eyebrow": "Holiday parties · Tamils in Railway",
- "lockTitle": "Tamils in Railway · Holiday memories",
+ "title": "Tamils in Railway · Our photo gallery",
+ "eyebrow": "Every party and picnic, folder by year",
+ "lockTitle": "Tamils in Railway · Our photo gallery",
  "theme": {
   "snow": false,
   "garland": "theme-garland",
@@ -27,10 +27,10 @@
  "closing": "Different tracks. One journey.",
  "org": "tamils-christmas",
  "share": {
-  "image": "share-holidays.jpg",
+  "image": "share-gallery.jpg",
   "url": "https://otonus.ai/gallery/tamils-in-railway-memories/",
-  "title": "Tamils in Railway · Holiday memories",
-  "text": "Our private photo album."
+  "title": "Tamils in Railway · Our photo gallery",
+  "text": "Every party and picnic, folder by year. Ask in the group for the password."
  },
  "labels": {
   "Picnic": [
@@ -100,6 +100,10 @@
   ],
   "folderTags": [
    "Picnic"
+  ],
+  "navFirst": true,
+  "comingSoon": [
+   "Holidays 2026"
   ]
  },
  "openingArt": [

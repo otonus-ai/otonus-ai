@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tamils in Railway · Holiday memories">
-<meta property="og:description" content="Our private photo album.">
-<meta property="og:image" content="https://otonus.ai/gallery/tamils-in-railway-memories/og.jpg?v=e1c64599">
+<meta property="og:title" content="Tamils in Railway · Our photo gallery">
+<meta property="og:description" content="Every party and picnic, folder by year. Ask in the group for the password.">
+<meta property="og:image" content="https://otonus.ai/gallery/tamils-in-railway-memories/og.jpg?v=c9c8819a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://otonus.ai/gallery/tamils-in-railway-memories/">
 <meta name="twitter:card" content="summary_large_image">
-<title>Tamils in Railway · Holiday memories · Otonus</title>
+<title>Tamils in Railway · Our photo gallery · Otonus</title>
 <link rel="icon" href="/assets/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,19 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .folder img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sand);display:block}
 .folder b{padding:8px 10px 0;font-size:15px}.folder small{padding:0 10px 9px;color:var(--muted);font-size:13px}
 .folder.chip[aria-pressed="true"]{outline:3px solid var(--navy);outline-offset:-3px}
+.navhint{margin:14px 0 0;color:var(--muted);font-size:15px}
+.folders.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.folders.big .folder img,.folders.big .soonpic{aspect-ratio:1/1}
+.folders.big .folder b{font-size:18px;padding:10px 12px 0;font-family:var(--serif,inherit)}.folders.big .folder small{padding:2px 12px 12px;font-size:14px}
+.folders.big .folder.chip[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+.folders.big .folder.chip{box-shadow:0 1px 0 var(--line),0 6px 18px rgba(40,30,10,.08);border:1px solid var(--line)}
+@media (max-width:560px){.folders.big{grid-template-columns:1fr 1fr;gap:10px}.folders.big .folder b{font-size:16px}}
+.folder.soon{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--card);border:1px dashed var(--line)}
+.soonpic{display:flex;align-items:center;justify-content:center;background:var(--sand);color:var(--muted);font-size:14px;text-align:center;padding:10px;aspect-ratio:4/3}
+.folder.soon b{padding:8px 10px 0;font-size:15px}.folder.soon small{padding:0 10px 9px;color:var(--muted);font-size:13px}
+.folders.big .folder.soon b{font-size:18px;padding:10px 12px 0}
+.inbar{position:sticky;top:56px;z-index:5;background:var(--paper);padding:8px 0}
+.toolsbox{margin:26px 0 10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.toolsbox h2{margin:0 0 4px;font-size:18px}.toolsbox .actions{margin-top:10px}
 .bar h2{font-family:var(--display);font-size:20px;margin:0 8px 0 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -295,7 +308,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
-<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"]};</script>
+<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"], "navFirst": true, "comingSoon": ["Holidays 2026"]};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -441,6 +454,8 @@ function show(a, url) {
   if (hide.length) { a.tags = (a.tags || []).filter(t => !hide.includes(t)); a.photos.forEach(p => { if (p.tags) p.tags = p.tags.filter(t => !hide.includes(t)); }); }
   A = a; src = url; shown = gridAll();
   const th = a.theme || {}, root = document.documentElement.style;
+  // folder covers: painted art from album.json theme.folders {"Picnic": art id, "Holidays": ..., "years": ..., "All photos": ...}, else a photo from the folder
+  const fcov = (g, pid) => { const f = th.folders || {}, id = f[g] || f[g.replace(/\s*\d{4}$/, "")] || (/^\d{4}$/.test(g) ? f.years : ""); return id ? S("full", id) : S("thumb", pid); };
   for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
   document.body.classList.toggle("themed", !!th.colors);
   if (th.bannerRatio) root.setProperty("--banner-ratio", th.bannerRatio);
@@ -448,15 +463,9 @@ function show(a, url) {
   document.title = `${a.title} · Otonus`;
   const cover = a.photos.find(p => p.id === a.cover) || a.photos[0];
   const groups = allKinds(a);
-  app.innerHTML = `
-  <section class="hero${th.banner ? " has-banner" : ""}">
-    ${th.banner ? `<div class="banner"><img ${S("full", th.banner)} alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
-      : `<div class="cover">${cover ? `<img ${S("full", cover.id)} alt="" fetchpriority="high">` : ""}</div>`}
-    <div class="card">
-      <div class="head">${a.badge && !th.banner ? `<img class="badge" ${S("full", a.badge)} alt="">` : ""}<div>
-      <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
-      <h1>${esc(a.title)}</h1></div></div>
-      <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
+  // navFirst (album.json page.navFirst): the page opens as a front page of folders; slideshow and download tools move below the photos
+  const nav = !!CFG.navFirst && sections().length > 1;
+  const tools = `
       <div class="actions">
         <button class="btn main" id="play">Play slideshow</button>
         <button class="btn soft" id="usbTop">💾 Download for USB</button>
@@ -466,16 +475,32 @@ function show(a, url) {
         ${a.video ? `<a class="btn soft" href="${esc(a.video)}" target="_blank" rel="noopener">Watch the video</a>` : ""}
         <button class="btn soft" id="share">Copy private link</button>
       </div>
+`;
+  const soon = (CFG.comingSoon || []).filter(g => !sections().includes(g));
+  app.innerHTML = `
+  <section class="hero${th.banner ? " has-banner" : ""}">
+    ${th.banner ? `<div class="banner"><img ${S("full", th.banner)} alt="" fetchpriority="high">${th.snow ? `<canvas id="snow" aria-hidden="true"></canvas>` : ""}</div>`
+      : `<div class="cover">${cover ? `<img ${S("full", cover.id)} alt="" fetchpriority="high">` : ""}</div>`}
+    <div class="card">
+      <div class="head">${a.badge && !th.banner ? `<img class="badge" ${S("full", a.badge)} alt="">` : ""}<div>
+      <div class="eyebrow${th.colors ? " accent" : ""}">${esc(a.eyebrow || "Photo album")}</div>
+      <h1>${esc(a.title)}</h1></div></div>
+      <div class="meta">${a.date ? `<span>${esc(fmtDate(a.date))}</span>` : ""}<span><b>${(a.total || a.count) - a.photos.filter(p => p.opening).length}</b> photos</span>${a.place ? `<span>${esc(a.place)}</span>` : ""}</div>
+      ${nav ? `<p class="navhint">Tap a folder to see its photos. Slideshows and downloads are at the bottom.</p>` : tools}
     </div>
   </section>
   <div class="wrap">
-    ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
-    ${sections().length > 1 ? `<div class="bar"><h2>Folders</h2></div><div class="folders">` +
-      `<button class="folder chip" aria-pressed="true" data-g=""><img ${S("thumb", cover.id)} alt=""><b>All photos</b><small>${gridAll().length} photos</small></button>` +
-      folderTags().map(g => { const ps = a.photos.filter(p => p.tags?.includes(g) && !p.opening); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${S("thumb", (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos · all years</small></button>`; }).join("") +
-      sections().map(g => { const ps = a.photos.filter(p => p.group === g); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${S("thumb", (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos</small></button>`; }).join("") + `</div>` : ""}
+    ${th.garland && !nav ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
+    ${sections().length > 1 ? `<div class="bar${nav ? " navbar" : ""}"><h2>${nav ? "Our folders" : "Folders"}</h2></div><div class="folders${nav ? " big" : ""}">` +
+      `<button class="folder chip" aria-pressed="true" data-g=""><img ${fcov("All photos", cover.id)} alt=""><b>All photos</b><small>${gridAll().length} photos</small></button>` +
+      soon.map(g => `<div class="folder soon"><div class="soonpic"><span>Photos coming soon</span></div><b>${esc(g)}</b><small>Being added now</small></div>`).join("") +
+      folderTags().map(g => { const ps = a.photos.filter(p => p.tags?.includes(g) && !p.opening); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${fcov(g, (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos · all years</small></button>`; }).join("") +
+      sections().map(g => { const ps = a.photos.filter(p => p.group === g); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${fcov(g, (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos</small></button>`; }).join("") + `</div>` : ""}
     <div class="bar"><h2>${sections().length > 1 ? "Kinds of photos" : "All photos"}</h2>${groups.length ? (sections().length > 1 ? "" : `<button class="chip" aria-pressed="true" data-g="">All</button>`) + `<button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.filter(g => (!sections().includes(g) || sections().length < 2) && !folderTags().includes(g)).map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
+    ${th.garland && nav ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
+    ${nav ? `<div class="bar inbar" id="inBar"><h2 id="inName">All photos</h2><button type="button" class="chip" id="toFolders">↑ All folders</button></div>` : ""}
     <div class="grid" id="grid"></div>
+    ${nav ? `<section class="toolsbox"><h2>Slideshows and downloads</h2>${tools}</section>` : ""}
     <details class="removed" id="removed" hidden><summary id="removedH"></summary><p class="sh-hint">Removed photos are hidden for everyone but kept safe in the album's backup. Tap one to put it back.</p><div class="pstrip" id="removedRow"></div></details>
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
@@ -483,6 +508,7 @@ function show(a, url) {
   <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
   hydrate(app);
   renderGrid();
+  if ($("#toFolders")) $("#toFolders").onclick = () => $(".folders").scrollIntoView({ behavior: "smooth", block: "center" });
   heartsLoad();
   openSharedIn();
   if (th.snow) snow($("#snow"));
@@ -496,7 +522,8 @@ function show(a, url) {
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
     shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g) && !p.opening) : gridAll();
-    renderGrid(); if (c.classList.contains("folder")) $("#grid").scrollIntoView({ behavior: "smooth", block: "start" });
+    renderGrid(); if ($("#inName")) $("#inName").textContent = c.dataset.g && c.dataset.g !== "__best" ? c.dataset.g : "All photos";
+    if (c.classList.contains("folder")) ($("#inBar") || $("#grid")).scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 

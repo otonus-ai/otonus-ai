@@ -317,7 +317,7 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   <div class="pk-foot"><label class="sh-check" id="pkShareWrap" style="margin:0"><input type="checkbox" id="pkShare" checked> Share with everyone in the album</label><span class="sh-hint" id="pkWhere" style="margin:0"></span><button type="button" class="btn main" id="pkSave">Save slideshow</button></div>
 </div>
 
-<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"], "navFirst": true, "comingSoon": ["Holidays 2026"]};</script>
+<script>window.GALLERY={"locked": true, "files": "https://pub-4e20e57207aa4499b4835c72000132fb.r2.dev/gallery/tamils-in-railway-memories/", "hideTags": ["Kids"], "folderTags": ["Picnic"], "navFirst": true, "noBrandBar": true, "upload": "https://otonus-gallery-upload.otonus.workers.dev", "comingSoon": ["Holidays 2026"]};</script>
 <script>
 /* Otonus Gallery viewer. One static page; the album code is in the #hash so it never reaches any server log.
    Config: window.GALLERY = { api: "https://otonus-gallery.<account>.workers.dev" }  (live)
@@ -577,14 +577,22 @@ const UP = { status: null, nameKey: "g-upname" };
 const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}${extra}`;
 async function upInit() {
   if (!CFG.upload || !H.token) return;
-  try { const r = await fetch(upURL("/status"), { cache: "no-store" }); if (!r.ok) return; UP.status = await r.json(); } catch { return; }
+  // the button always shows once the album is open; if the upload service can't be reached, the sheet says so
   const b = $("#addPh"); if (b) { b.hidden = false; b.onclick = upSheet; }
-  if (UP.status.admin) upAdmin();
+  let why = "";
+  try { const r = await fetch(upURL("/status"), { cache: "no-store" }); const d = await r.json().catch(() => ({})); if (r.ok) UP.status = d; else why = `${r.status}${d.why ? "/" + d.why : ""}`; } catch (e) { why = "no connection"; }
+  if (!UP.status) UP.status = { error: why };
+  if (UP.status.admin) return upAdmin();
+  if (ORG()) { const box = $("#upAdmin"); if (box) { box.hidden = false; $("#upH").textContent = "New from members";
+    $("#upState").textContent = why ? `The photo service didn't answer (${why}). Please send Claude a screenshot of this.` : "Your organiser code wasn't accepted on this album, so you can't see waiting photos.";
+    $("#upToggle").hidden = true; } }
 }
 function upSheet() {
   let sh = $("#upSheet");
   if (!sh) { sh = document.createElement("div"); sh.className = "sheet"; sh.id = "upSheet"; document.body.appendChild(sh); }
   const st = UP.status || {};
+  if (st.error) { sh.innerHTML = `<div class="sheet-card" role="dialog"><h2 style="margin:0 0 4px">Add your photos</h2><p>Sorry, the photo service isn't answering right now (${esc(st.error)}). Please try again later.</p><div class="actions"><button class="btn soft" data-x>Close</button></div></div>`;
+    sh.hidden = false; sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; }; return; }
   sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
     ${st.open === false ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
     `<p class="sh-hint">Photos and videos from your phone. The organisers look at them first, then they appear in the album.</p>

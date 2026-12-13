@@ -62,6 +62,11 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 
 /* filters + grid */
 .bar{display:flex;align-items:center;gap:8px;margin:28px 0 12px;flex-wrap:wrap}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 8px}
+.folder.chip{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border-radius:14px;overflow:hidden;height:auto;background:var(--card)}
+.folder img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sand);display:block}
+.folder b{padding:8px 10px 0;font-size:15px}.folder small{padding:0 10px 9px;color:var(--muted);font-size:13px}
+.folder.chip[aria-pressed="true"]{outline:3px solid var(--navy);outline-offset:-3px}
 .bar h2{font-family:var(--display);font-size:20px;margin:0 8px 0 0}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:38px}
 .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -305,7 +310,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 let A = null, src = () => "", shown = [];
 // sections (e.g. Christmas 2024) come from p.group; scene labels (Dinner, Couples ...) from p.tags; a photo can have both
 const inG = (p, g) => p.group === g || !!p.tags?.includes(g);
-const gridAll = () => Object.assign(A.photos.filter(p => !p.opening), { all: 1 });  // the album without its posters
+// the album without its posters; on screen the newest section comes first (Holidays 2025, Holidays 2024, Picnic 2024 ...)
+// (sections named with a year, newest first, Holidays before Picnic in one year; sections without a year keep their place at the end)
+const sections = () => { const gs = [...new Set(A.photos.filter(p => !p.opening).map(p => p.group).filter(Boolean))], yr = g => +(g.match(/(19|20)\d\d/) || [0])[0];
+  return [...gs.filter(yr).sort((x, y) => yr(y) - yr(x) || (/picnic/i.test(x) ? 1 : 0) - (/picnic/i.test(y) ? 1 : 0)), ...gs.filter(g => !yr(g))]; };
+const gridAll = () => { const ps = A.photos.filter(p => !p.opening), sec = sections();
+  return Object.assign(sec.length > 1 ? [...sec.flatMap(g => ps.filter(p => p.group === g)), ...ps.filter(p => !p.group)] : ps, { all: 1 }); };
 const allKinds = a => [...new Set(a.photos.filter(p => !p.opening).map(p => p.group).filter(Boolean)), ...(a.tags || [])];
 
 function fmtDate(d) {
@@ -458,7 +468,10 @@ function show(a, url) {
   </section>
   <div class="wrap">
     ${th.garland ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
-    <div class="bar"><h2>All photos</h2>${groups.length ? `<button class="chip" aria-pressed="true" data-g="">All</button><button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
+    ${sections().length > 1 ? `<div class="bar"><h2>Folders</h2></div><div class="folders">` +
+      `<button class="folder chip" aria-pressed="true" data-g=""><img ${S("thumb", cover.id)} alt=""><b>All photos</b><small>${gridAll().length} photos</small></button>` +
+      sections().map(g => { const ps = a.photos.filter(p => p.group === g); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${S("thumb", (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos</small></button>`; }).join("") + `</div>` : ""}
+    <div class="bar"><h2>${sections().length > 1 ? "Kinds of photos" : "All photos"}</h2>${groups.length ? (sections().length > 1 ? "" : `<button class="chip" aria-pressed="true" data-g="">All</button>`) + `<button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.filter(g => !sections().includes(g) || sections().length < 2).map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     <div class="grid" id="grid"></div>
     <details class="removed" id="removed" hidden><summary id="removedH"></summary><p class="sh-hint">Removed photos are hidden for everyone but kept safe in the album's backup. Tap one to put it back.</p><div class="pstrip" id="removedRow"></div></details>
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
@@ -479,8 +492,8 @@ function show(a, url) {
   paintSaved(); showsLoad().then(paintSaved);
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
-    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g)) : gridAll();
-    renderGrid();
+    shown = c.dataset.g === "__best" ? best() : c.dataset.g ? A.photos.filter(p => inG(p, c.dataset.g) && !p.opening) : gridAll();
+    renderGrid(); if (c.classList.contains("folder")) $("#grid").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 

@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--full", type=int, default=1600)
     ap.add_argument("--left-out", default="")
+    ap.add_argument("--dupes-out", default="", help="write the hidden second copies (name -> kept name) here")
     ap.add_argument("--thumb", type=int, default=420)
     ap.add_argument("--files", default="", help="optional https base where the e/ folder is also served (e.g. Cloudflare R2)")
     a = ap.parse_args()
@@ -156,6 +157,24 @@ def main():
             x[2]["tags"] = [g for g in x[2]["tags"] if g != "_empty"]
             if not x[2]["tags"]: del x[2]["tags"]
     tag_order = [g for g in tag_order if g != "_empty"]
+    # album.json "oneCopy": true: the same picture uploaded twice (same photo under two names, or in two sections,
+    # e.g. a party photo that also landed in a picnic year) shows once. Kept: the copy in a Holidays year over a
+    # picnic year, then the bigger file. Nothing is moved or deleted; every hidden copy is listed in the log.
+    if cfg.get("oneCopy"):
+        from photos import same_picture_groups
+        cands = [(n, r, p) for _, n, r, p in photos if not r.get("opening")]
+        drop = {}
+        for grp in same_picture_groups([p for _, _, p in cands]):
+            items = [cands[i] for i in grp]
+            keep = max(items, key=lambda x: (x[0][4:7] != "-p-", os.path.getsize(x[2])))
+            for x in items:
+                if x is not keep: drop[x[0]] = keep[0]
+        photos = [x for x in photos if x[1] not in drop]
+        tag_order = [g for g in tag_order if any(g in x[2].get("tags", []) for x in photos)]
+        print(f"::notice title=Same picture twice::{len(drop)} second copies hidden (originals untouched); {len(photos)} photos shown")
+        for k, (n, kept) in enumerate(sorted(drop.items())):
+            print(f"  hidden {n}  (same as {kept})")
+        if a.dupes_out: json.dump(drop, open(a.dupes_out, "w"), indent=1)
     # album.json "autoShows": [{"id", "name"}]: a ready slideshow of every year with clear photos only, one per
     # look-alike set (the same people in the same spot, e.g. 4 shots of one speaker or one couple at the backdrop)
     for auto in cfg.get("autoShows", []):

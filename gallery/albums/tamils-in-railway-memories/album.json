@@ -76,6 +76,7 @@
  "musicFrom": "tamils-in-railway/music/",
  "live": "../../tamils-christmas/room.php",
  "liveUntil": "2026-12-13T06:00:00-05:00",
+ "oneCopy": true,
  "leaveOut": {
   "repeats": true,
   "labels": [

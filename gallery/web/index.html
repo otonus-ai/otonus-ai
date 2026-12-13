@@ -70,6 +70,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,42px);l
 .soonpic{display:flex;align-items:center;justify-content:center;background:var(--sand);color:var(--muted);font-size:14px;text-align:center;padding:10px;aspect-ratio:4/3}
 .folder.soon b{padding:8px 10px 0;font-size:15px}.folder.soon small{padding:0 10px 9px;color:var(--muted);font-size:13px}
 .folders.big .folder.soon b{font-size:18px;padding:10px 12px 0}
+body.nobrand .top{display:none}body.nobrand .inbar{top:0}
 .inbar{position:sticky;top:56px;z-index:5;background:var(--paper);padding:8px 0}
 .upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
 .upgrid label{position:relative;display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:1/1;cursor:pointer}
@@ -314,6 +315,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
            window.GALLERY = { static: {...album}, base: "img/", demoPin: "1213" } (preview without a backend) */
 (() => {
 const CFG = window.GALLERY || {};
+// page.noBrandBar: no Otonus bar on top, only a small "Powered by Otonus" line at the bottom (group albums)
+if (CFG.noBrandBar) document.body.classList.add("nobrand");
 const API = CFG.api || "";
 const $ = (s, el = document) => el.querySelector(s);
 const app = $("#app");
@@ -509,7 +512,7 @@ function show(a, url) {
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
-  <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>Made with <a href="https://otonus.ai/">Otonus</a></footer>`;
+  <footer>${th.footer ? `<img class="foot-art" loading="lazy" ${S("full", th.footer)} alt="">` : ""}Private album · please don't post this link publicly<br>${CFG.noBrandBar ? "Powered by " : "Made with "}<a href="https://otonus.ai/">Otonus</a></footer>`;
   hydrate(app);
   renderGrid();
   if ($("#toFolders")) $("#toFolders").onclick = () => $(".folders").scrollIntoView({ behavior: "smooth", block: "center" });

@@ -25,7 +25,8 @@ elif cmd == "seal":
     print(b64(pub.encrypt(base64.b64decode(open(sys.argv[3]).read().strip()), OAEP)))
 elif cmd == "apply":
     priv = serialization.load_pem_private_key(open(sys.argv[2], "rb").read(), password=None)
-    pw = os.environ["GALLERY_PASSWORD"].encode()
+    # same as the build and the page: spaces trimmed, lower case (members can type it in any case)
+    pw = os.environ["GALLERY_PASSWORD"].strip().lower().encode()
     for arg in sys.argv[3:]:
         slug, sealed = arg.split("=", 1)
         if not slug.replace("-", "").isalnum():

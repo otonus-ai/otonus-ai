@@ -54,7 +54,7 @@ jobs:
           python3 gallery/tools/rewrap.py apply /tmp/rewrap.pem $ALBUMS
           rm -f /tmp/rewrap.pem
           git config user.name "otonus-gallery-bot"; git config user.email "actions@users.noreply.github.com"
-          git add public/gallery/*/lock.json
+          git add -A public/gallery/*/lock.json gallery/albums
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }
           git commit -qm "Gallery: one password for all albums (lock.json re-locked with GALLERY_PW_2024)"
           for i in 1 2 3 4; do git push -q origin HEAD:main && exit 0; sleep $((i*5)); git fetch -q origin main; git rebase -q origin/main; done

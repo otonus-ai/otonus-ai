@@ -1,0 +1,64 @@
+# Lock built albums with the GALLERY_PW_2024 password (one password for all albums), without anyone seeing a key.
+# Step 1 "keypair": makes a throwaway key pair, keeps the private half only in the private bucket, prints the public half.
+# Step 2 "apply": albums = "<slug>=<album key sealed for that public half> ..." (made offline by Claude with
+#   gallery/tools/rewrap.py seal); locks each album with the password, saves lock.json, deletes the private half.
+name: Gallery one password
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "keypair or apply"
+        required: true
+        type: choice
+        options: [keypair, apply]
+      albums:
+        description: "For apply: <slug>=<sealed key> separated by spaces"
+        required: false
+        default: ""
+concurrency: gallery-r2-build-refs/heads/main
+permissions:
+  contents: write
+env:
+  RCLONE_CONFIG_R2_TYPE: s3
+  RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.GALLERY_R2_ACCESS_KEY_ID }}
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.GALLERY_R2_SECRET_ACCESS_KEY }}
+  RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.GALLERY_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+jobs:
+  rewrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Tools
+        run: |
+          pip install -q cryptography
+          curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
+      - name: Key pair
+        if: ${{ inputs.step == 'keypair' }}
+        run: |
+          python3 gallery/tools/rewrap.py keypair /tmp/rewrap.pem
+          rclone copyto /tmp/rewrap.pem r2:otonus-originals/_private/rewrap.pem
+          rm -f /tmp/rewrap.pem
+      - name: Apply
+        if: ${{ inputs.step == 'apply' }}
+        env:
+          GALLERY_PASSWORD: ${{ secrets.GALLERY_PW_2024 }}
+          ALBUMS: ${{ inputs.albums }}
+        run: |
+          set -e
+          rclone copyto r2:otonus-originals/_private/rewrap.pem /tmp/rewrap.pem
+          python3 gallery/tools/rewrap.py apply /tmp/rewrap.pem $ALBUMS
+          rm -f /tmp/rewrap.pem
+          git config user.name "otonus-gallery-bot"; git config user.email "actions@users.noreply.github.com"
+          git add public/gallery/*/lock.json
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -qm "Gallery: one password for all albums (lock.json re-locked with GALLERY_PW_2024)"
+          for i in 1 2 3 4; do git push -q origin HEAD:main && exit 0; sleep $((i*5)); git fetch -q origin main; git rebase -q origin/main; done
+          echo "::error::could not save"; exit 1
+      - name: Delete the private half (always, even if apply failed)
+        if: ${{ always() && inputs.step == 'apply' }}
+        run: rclone deletefile r2:otonus-originals/_private/rewrap.pem || true; rm -f /tmp/rewrap.pem

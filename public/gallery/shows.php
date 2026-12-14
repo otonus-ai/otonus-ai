@@ -20,6 +20,8 @@ if (!is_array($lock) || empty($lock['heart']) || !hash_equals($lock['heart'], ha
 
 // organiser check: borrow is_org() from the event's api.php (SURESH's code + helper admin codes)
 function admin_ok($lock) {
+  // the organiser code may come in an X-Org header (kept out of addresses and logs) instead of ?org=
+  if (!isset($_GET['org']) && !empty($_SERVER['HTTP_X_ORG'])) $_GET['org'] = (string)$_SERVER['HTTP_X_ORG'];
   $org = (string)($lock['org'] ?? '');
   if (!isset($_GET['org']) || !preg_match('/^[a-z0-9-]{2,60}$/', $org)) return false;
   $api = dirname(__DIR__) . "/$org/api.php";

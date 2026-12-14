@@ -83,6 +83,7 @@ body.nobrand .top{display:none}body.nobrand .inbar{top:0}
 .upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
 .upgrid label{position:relative;display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:1/1;cursor:pointer}
 .upgrid img,.upgrid video{width:100%;height:100%;object-fit:cover;display:block}
+.upvid{width:100%;height:100%;border:0;background:var(--navy);color:#fff;font:inherit;font-size:13px}
 .upgrid input{position:absolute;top:6px;left:6px;width:22px;height:22px}
 .upgrid small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uplist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:14px}.uplist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -575,13 +576,15 @@ function snow(cv) {
 // ---------- "Add your photos": members send photos/videos to the album's upload worker (window.GALLERY.upload).
 // They land in a holding folder; nothing shows in the album until an organiser ticks them here and adds them.
 const UP = { status: null, nameKey: "g-upname" };
-const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}${extra}`;
+const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}&t=${H.token}${extra}`;
+// every call to the photo service; the organiser code goes in a header, never in the address
+const upFetch = (path, opt = {}, extra = "") => fetch(upURL(path, extra), { cache: "no-store", ...opt, headers: { ...(opt.headers || {}), ...(ORG() ? { "x-org": ORG() } : {}) } });
 async function upInit() {
   if (!CFG.upload || !H.token) return;
   // the button always shows once the album is open; if the upload service can't be reached, the sheet says so
   const b = $("#addPh"); if (b) { b.hidden = false; b.onclick = upSheet; }
   let why = "";
-  try { const r = await fetch(upURL("/status"), { cache: "no-store" }); const d = await r.json().catch(() => ({})); if (r.ok) UP.status = d; else why = `${r.status}${d.why ? "/" + d.why : ""}`; } catch (e) { why = "no connection"; }
+  try { const r = await upFetch("/status"); const d = await r.json().catch(() => ({})); if (r.ok) UP.status = d; else why = `${r.status}${d.why ? "/" + d.why : ""}`; } catch (e) { why = "no connection"; }
   if (!UP.status) UP.status = { error: why };
   if (UP.status.admin) return upAdmin();
   if (ORG()) { const box = $("#upAdmin"); if (box) { const first = $(".wrap > .bar"); if (first) first.before(box); box.hidden = false; $("#upH").textContent = "New from members";
@@ -596,7 +599,7 @@ function upSheet() {
     sh.hidden = false; sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; }; return; }
   sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
     ${st.open === false ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
-    `<p class="sh-hint">Photos and videos from your phone. The organisers look at them first, then they appear in the album.</p>
+    `<p class="sh-hint">Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers.</p>
     <label>Your name<input class="upin" id="upName" autocomplete="name" maxlength="40" value="${esc(localStorage.getItem(UP.nameKey) || "")}" placeholder="First and last name"></label>
     <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
     <div class="actions" style="margin-top:0"><button class="btn soft" id="upPick">Choose photos and videos</button></div>
@@ -618,7 +621,7 @@ function upSheet() {
     for (let i = 0; i < files.length; i++) {
       const f = files[i], cell = $("#upS" + i); cell.textContent = "sending…"; cell.className = "";
       try {
-        const r = await fetch(upURL("/up"), { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
+        const r = await upFetch("/up", { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
         const d = await r.json().catch(() => ({}));
         if (r.ok) { good++; cell.textContent = "✓ sent"; cell.className = "ok"; } else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
       } catch { cell.textContent = "no connection, try again"; cell.className = "bad"; }
@@ -631,20 +634,43 @@ async function upAdmin() {
   const box = $("#upAdmin"); if (!box) return;
   // organisers see this box near the top, above the folders (not after hundreds of photos)
   const first = $(".wrap > .bar"); if (first && box.nextElementSibling !== first) first.before(box);
-  let d; try { const r = await fetch(upURL("/pending"), { cache: "no-store" }); if (!r.ok) return; d = await r.json(); } catch { return; }
   box.hidden = false;
+  const say = t => { $("#upState").textContent = t; };
+  let d; try { const r = await upFetch("/pending"); d = await r.json().catch(() => ({})); if (!r.ok) { say(`The photo service didn't answer (${r.status}${d.error ? ": " + d.error : ""}). Nothing was changed. Try again in a minute.`); return; } }
+  catch { say("No connection to the photo service. Nothing was changed. Try again in a minute."); return; }
   $("#upH").textContent = `New from members (${d.items.length})`;
-  $("#upState").textContent = (d.open ? "Members can add photos now." : "Adding photos is closed.") + (d.items.length ? " Tick the ones to add; they show in the album after the next rebuild." : " Nothing waiting.");
-  $("#upToggle").textContent = d.open ? "Close adding photos" : "Open adding photos";
-  $("#upToggle").onclick = async () => { await fetch(upURL("/open"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open: !d.open }) }); if (UP.status) UP.status.open = !d.open; upAdmin(); };
-  $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<video src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" muted preload="metadata"></video>` : `<img loading="lazy" src="${upURL("/file", "&k=" + encodeURIComponent(x.key))}" alt="">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}</small></label>`).join("");
+  say((d.open ? "Members can add photos now." : "Adding photos is closed: members can't send any.") +
+    (d.items.length ? " Tick the ones to add." : " Nothing waiting.") +
+    (d.addedToday ? ` ${d.addedToday} added today to ${d.into || "the album"}: they show after the next rebuild (about 40 minutes).` : ""));
+  const tg = $("#upToggle"); tg.hidden = false; tg.textContent = d.open ? "Close adding photos" : "Open adding photos"; delete tg.dataset.sure;
+  tg.onclick = async () => {
+    if (d.open && !confirmInline(tg, "Close it for everyone?")) return;
+    try { const r = await upFetch("/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ open: !d.open }) });
+      if (!r.ok) { say("That didn't save. Nothing was changed. Try again."); return; } } catch { say("No connection. Nothing was changed."); return; }
+    if (UP.status) UP.status.open = !d.open; upAdmin(); };
+  // thumbnails are fetched with the organiser code in a header, then shown from memory
+  (UP.urls || []).forEach(u => URL.revokeObjectURL(u)); UP.urls = [];
+  // photos load as they scroll into view, at most 4 at a time; a video loads only when tapped (they can be big)
+  $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<button type="button" class="upvid" data-v="${esc(x.key)}">▶ Video · ${(x.size / 1048576).toFixed(0)} MB<br>tap to load</button>` : `<img alt="" data-k="${esc(x.key)}">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}</small></label>`).join("");
+  const q = [], busy = { n: 0 };
+  const load = (k, done) => { q.push([k, done]); pump(); };
+  const pump = () => { while (busy.n < 4 && q.length) { const [k, done] = q.shift(); busy.n++;
+    upFetch("/file", {}, "&k=" + encodeURIComponent(k)).then(r => r.ok ? r.blob() : null).then(b => { if (b) { const u = URL.createObjectURL(b); UP.urls.push(u); done(u); } })
+      .catch(() => {}).finally(() => { busy.n--; pump(); }); } };
+  UP.io?.disconnect();
+  UP.io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; UP.io.unobserve(e.target); load(e.target.dataset.k, u => e.target.src = u); }), { rootMargin: "200px" });
+  $("#upGrid").querySelectorAll("img[data-k]").forEach(el => UP.io.observe(el));
+  $("#upGrid").querySelectorAll("[data-v]").forEach(b => b.onclick = e => { e.preventDefault(); b.textContent = "loading…";
+    load(b.dataset.v, u => { const v = document.createElement("video"); v.src = u; v.controls = true; v.muted = true; b.replaceWith(v); }); });
   $("#upBtns").hidden = !d.items.length;
   const ticked = () => [...$("#upGrid").querySelectorAll("input:checked")].map(i => i.value);
   $("#upAll").onclick = () => $("#upGrid").querySelectorAll("input").forEach(i => i.checked = true);
-  const decide = async op => { const keys = ticked(); if (!keys.length) return;
-    await fetch(upURL("/decide"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, keys }) }); upAdmin(); };
+  const decide = async op => { const keys = ticked(); if (!keys.length) { say("Tick at least one photo first."); return; }
+    try { const r = await upFetch("/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, keys }) }); const x = await r.json().catch(() => ({}));
+      if (!r.ok) { say("That didn't save. Nothing was changed. Try again."); return; }
+      upAdmin(); } catch { say("No connection. Nothing was changed."); } };
   $("#upOk").onclick = () => decide("approve");
-  $("#upNo").onclick = () => decide("reject");
+  $("#upNo").onclick = e => { if (confirmInline(e.currentTarget, "Turn them down?")) decide("reject"); };
 }
 // ---------- hearts (favourites): count shared through hearts.php for locked albums, this device only otherwise ----------
 const H = { counts: {}, mine: new Set(), token: null, key: "g-hearts:" + location.pathname };
@@ -1006,7 +1032,7 @@ const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.i
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
-  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}${ORG() ? "&org=" + encodeURIComponent(ORG()) : ""}`, { cache: "no-store" });
+  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}`, { cache: "no-store", headers: ORG() ? { "x-org": ORG() } : {} });
     if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; SHOWS.hidden = d.hidden || []; applyHidden(); } } catch {}
 }
 // photos an organiser removed from the album: hidden for everyone (grid, slideshows, USB), originals untouched; Put back undoes it
@@ -1025,13 +1051,13 @@ function applyHidden() {
   hydrate($("#removedRow"));
 }
 async function hideSend(op, id) {
-  const r = await fetch(`../shows.php?org=${encodeURIComponent(ORG())}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, op, ids: [id] }) });
+  const r = await fetch(`../shows.php`, { method: "POST", headers: { "content-type": "application/json", "x-org": ORG() }, body: JSON.stringify({ a: SLUG, t: H.token, op, ids: [id] }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Could not save. Please try again.");
   SHOWS.hidden = d.hidden || []; applyHidden(); paintSaved();
 }
 async function showsSend(body) {
-  const r = await fetch(`../shows.php?org=${encodeURIComponent(ORG())}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: SLUG, t: H.token, ...body }) });
+  const r = await fetch(`../shows.php`, { method: "POST", headers: { "content-type": "application/json", "x-org": ORG() }, body: JSON.stringify({ a: SLUG, t: H.token, ...body }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Could not save. Please try again.");
   SHOWS.shared = d.shows || [];

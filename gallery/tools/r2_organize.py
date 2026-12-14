@@ -17,6 +17,11 @@ except ImportError:
 
 
 def year_of(path, rel):
+    # an inbox folder named for a party, like "Holidays 2026" (where approved member photos go), decides the year:
+    # a guest's phone photo taken earlier must still land in that party's year
+    m = re.match(r"(?i)holidays\s+((?:19|20)\d\d)/", rel)
+    if m:
+        return m.group(1)
     try:
         with Image.open(path) as im:
             ex = im.getexif()

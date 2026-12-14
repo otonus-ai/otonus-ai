@@ -9,11 +9,14 @@
 name: Gallery album from Cloudflare R2
 on:
   push:
+    branches: [main]   # a push to a work branch must not start (or cancel) a real build
     paths: ["gallery/albums/**", "gallery/r2-groups.json", ".github/workflows/gallery-r2-build.yml", "gallery/tools/r2_album.py", "gallery/tools/r2_organize.py", "gallery/tools/labels.py"]
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
-concurrency: gallery-r2-build
+concurrency:
+  group: gallery-r2-build-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: write
 env:
@@ -103,6 +106,9 @@ jobs:
             git add public/gallery
             if git diff --cached --quiet; then echo "nothing to commit"; else
               git commit -qm "Gallery: build$built from Cloudflare R2"
-              git push origin main || { echo "::error title=Push failed::the built album pages were not saved"; exit 1; }
+              # someone may merge while we push: take their commit and try again (up to 4 times)
+              ok=; for i in 1 2 3 4; do if git push -q origin main; then ok=1; break; fi
+                sleep $((i * 5)); git fetch -q origin main && git rebase -q origin/main || { git rebase --abort; break; }; done
+              [ -n "$ok" ] || { echo "::error title=Push failed::the built album pages were not saved"; exit 1; }
               echo "::notice title=Saved::album pages for$built"; fi
           fi

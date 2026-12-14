@@ -14,7 +14,8 @@ ALLOWED_ORIGINS = "https://otonus.ai,https://www.otonus.ai"
 ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": "Holidays 2026"}}'
 PHOTO_MB = "25"
 VIDEO_MB = "95"
-PER_DAY = "300"
+PER_DAY = "500"
+MB_PER_DAY = "4000"
 # sha256 of organiser codes accepted directly (the owner code; the same fingerprint is in public/tamils-christmas/api.php)
 ORG_HASHES = "723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c"
 

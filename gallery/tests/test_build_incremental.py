@@ -68,6 +68,15 @@ def main():
         # the added-at-once list: a photo leaves it once the live album shows it or set it aside
         added = {"photos": [{"id": "2026-c"}, {"id": a["gone"][0]}, {"id": "2026-new"}]}
         assert [p["id"] for p in keep_list(added, a)] == ["2026-new"]
+        # a new password (new key) must redo every photo, even though the old files are online
+        all_online = sorted(set(online + made3 + ["full-2026-copy-of-a.bin", "thumb-2026-copy-of-a.bin"]))
+        shutil.rmtree(f"{d}/out/e"); os.makedirs(f"{d}/out/e")
+        made5, out5 = build(d, have=all_online)
+        assert made5 == [], made5
+        open(f"{d}/album.key", "w").write(base64.b64encode(os.urandom(32)).decode())
+        shutil.rmtree(f"{d}/out/e"); os.makedirs(f"{d}/out/e")
+        made6, out6 = build(d, have=all_online)
+        assert len(made6) == 8 and "every photo is made again" in out6, (made6, out6)
         print("build incremental tests passed")
     finally:
         shutil.rmtree(d, ignore_errors=True)

@@ -60,6 +60,13 @@ def main():
     # previous build: reuse encrypted files whose source has not changed
     state_path = a.key + ".state.json"
     state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    # the record only counts for the same key and sizes; a new password or size redoes every photo
+    made_with = hashlib.sha256(key + f"|{a.full}|{a.thumb}".encode()).hexdigest()[:16]
+    if state.get("_made_with") != made_with:
+        if state:
+            print(f"::notice::Key or sizes changed since the last build: every photo is made again")
+        state = {k: v for k, v in state.items() if k.startswith("labels:")}
+        state["_made_with"] = made_with
     keep, photos, skip = set(), [], set(cfg.get("skip", []))
     md5s = {}
     # --have: names of the locked files already online (Cloudflare); the build keeps its record (state) there too

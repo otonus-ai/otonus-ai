@@ -39,6 +39,8 @@ elif cmd == "apply":
             # song:<album slug>:<file>=<sealed K>: gallery/albums/<slug>/<file>.tmp is the song locked with a one-time
             # key K (Claude made it offline); lock it again with the album password as <file>.sealed (r2_album.py format)
             _, a, f = slug.split(":", 2)
+            from urllib.parse import unquote
+            f = unquote(f)  # the workflow splits its input on spaces, so a song name's spaces come as %20
             if not a.replace("-", "").isalnum() or "/" in f or f.startswith("."):
                 sys.exit(f"bad song {slug!r}")
             K = priv.decrypt(base64.b64decode(sealed), OAEP)

@@ -166,9 +166,11 @@ def main():
         drop = {}
         for grp in same_picture_groups([p for _, _, p in cands]):
             items = [cands[i] for i in grp]
-            keep = max(items, key=lambda x: (x[0][4:7] != "-p-", os.path.getsize(x[2])))
+            # (named "best", not "keep": "keep" is the set of encrypted files to keep, and reusing the name made
+            # every new photo's files get deleted before upload, so new photos showed as empty squares)
+            best = max(items, key=lambda x: (x[0][4:7] != "-p-", os.path.getsize(x[2])))
             for x in items:
-                if x is not keep: drop[x[0]] = keep[0]
+                if x is not best: drop[x[0]] = best[0]
         photos = [x for x in photos if x[1] not in drop]
         tag_order = [g for g in tag_order if any(g in x[2].get("tags", []) for x in photos)]
         print(f"::notice title=Same picture twice::{len(drop)} second copies hidden (originals untouched); {len(photos)} photos shown")

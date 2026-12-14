@@ -90,8 +90,9 @@ jobs:
             # one album that can't be prepared (e.g. a locked song that no longer opens) must not stop the others
             if ! GALLERY_PASSWORD="$pw" python3 gallery/tools/r2_album.py prepare "$dir" "$src" "$work"; then
               echo "::warning title=$slug::Not built this time: preparing it failed (see the log above). The other albums carry on."; rm -rf "$src" "$work"; continue; fi
-            # photos an organiser's page added at once: off that list once the live album has them
-            python3 gallery/tools/added.py prune "$slug" "$work/album.key" || echo "::warning title=$slug::Could not check the added-at-once list (photos stay on it; harmless)"
+            # photos shown at once (sent from a page): their records go once the live album has them
+            grp=$(python3 -c "import json,sys;c=json.load(open(sys.argv[1]));r=c.get('years') or c.get('originals') or '';r=r[0] if isinstance(r,list) else r;print(r.split('/')[0])" "$dir/album.json")
+            python3 gallery/tools/added.py prune "$slug" "$work/album.key" "$grp" || echo "::warning title=$slug::Could not check the photos shown at once (they stay shown; harmless)"
             out="public/gallery/$slug"
             GALLERY_PASSWORD="$pw" python3 gallery/tools/build_locked.py --src "$src" --album "$work/album.json" --key "$work/album.key" --have "/tmp/have-$slug" \
               --out "$out" --files "$FILES_URL/gallery/$slug/" --left-out "$work/left-out.json"

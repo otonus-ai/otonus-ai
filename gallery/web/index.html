@@ -386,27 +386,32 @@ async function loadLocked() {
     return openAlbum(raw, true);
   }, true);
 }
-// Photos an organiser added since the last build: a small locked list (added.bin) beside the built files.
-// Merged in by id; the next build makes them properly and takes them off the list.
+// Photos that went straight in since the last build: their sender's page made locked copies and a locked record
+// (e/add/<id>.bin), which the upload service lists. Merged in by id; the build makes them properly and deletes the record.
 async function sealBox(key, data) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)); const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o; }
 async function mergeAdded(a) {
-  if (!CFG.files) return;
+  if (!CFG.upload || !CFG.files || !H.token) return;
   try {
-    const r = await fetch(`${CFG.files}e/added.bin?t=${Date.now()}`, { cache: "no-store" }); if (!r.ok) return;
-    const x = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await r.arrayBuffer())));
-    const have = new Set([...a.photos.map(p => p.id), ...(a.gone || [])]);
-    const add = (x.photos || []).filter(p => p && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(p.id) && !have.has(p.id));
-    if (add.length) { a.photos.push(...add.map(p => ({ id: p.id, w: +p.w || 1600, h: +p.h || 1200, group: String(p.group || ""), tags: [] }))); a.count = a.photos.length; }
+    const r = await upFetch("/added"); if (!r.ok) return;
+    const have = new Set([...a.photos.map(p => p.id), ...(a.gone || [])]), add = [];
+    for (const it of (await r.json()).items || []) {
+      if (have.has(it.id)) continue;
+      // a record that doesn't open with this album's key, or names another photo, is ignored
+      let p; try { p = JSON.parse(new TextDecoder().decode(await openBox(AKEY, Uint8Array.from(atob(it.data), c => c.charCodeAt(0))))); } catch { continue; }
+      if (!p || p.id !== it.id) continue;
+      have.add(p.id); add.push({ id: p.id, w: Math.max(1, +p.w || 1600), h: Math.max(1, +p.h || 1200), group: String(p.group || "").slice(0, 60), tags: [] });
+    }
+    if (add.length) { a.photos.push(...add); a.count = a.photos.length; }
   } catch {}
 }
 async function openAlbum(raw, remember) {
   AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
   const a = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await (await fetch("e/album.bin")).arrayBuffer())));
-  await mergeAdded(a);
   if (remember) localStorage.setItem("g-key:" + location.pathname, btoa(String.fromCharCode(...raw)));
   // proof for hearts.php that this device has the album key (the server only stores a hash of it)
   const tk = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...raw, ...new TextEncoder().encode("otonus-hearts")])));
   H.token = [...tk].map(b => b.toString(16).padStart(2, "0")).join("");
+  await mergeAdded(a);
   show(a, (s, id, ext) => `locked:${s}-${id}`);
   return null;
 }
@@ -608,7 +613,7 @@ function upSheet() {
     sh.hidden = false; sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; }; return; }
   sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
     ${st.open === false && !st.admin ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
-    `<p class="sh-hint">${st.admin ? "Organiser: your photos go straight into the album and show in a minute or two." : "Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers."}</p>
+    `<p class="sh-hint">${st.admin ? "Organiser: your photos go straight into the album and show in a minute." : st.atOnce ? "Photos from your phone show in the album in a minute, with your name. Please only add photos from our events. Videos are kept safe and added later." : "Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers."}</p>
     <label>Your name<input class="upin" id="upName" autocomplete="name" maxlength="40" value="${esc(localStorage.getItem(UP.nameKey) || "")}" placeholder="First and last name"></label>
     <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
     <div class="actions" style="margin-top:0"><button class="btn soft" id="upPick">Choose photos and videos</button></div>
@@ -626,57 +631,47 @@ function upSheet() {
     const name = $("#upName").value.trim();
     if (name.length < 2) { $("#upName").focus(); $("#upName").placeholder = "Please type your name first"; return; }
     localStorage.setItem(UP.nameKey, name);
-    send.disabled = true; $("#upPick").disabled = true; let good = 0; const recs = [];
+    send.disabled = true; $("#upPick").disabled = true; let good = 0, shownN = 0;
     for (let i = 0; i < files.length; i++) {
       const f = files[i], cell = $("#upS" + i); cell.textContent = "sending…"; cell.className = "";
       try {
         const r = await upFetch("/up", { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
         const d = await r.json().catch(() => ({}));
         if (r.ok) { good++; cell.textContent = d.direct ? "✓ saved" : "✓ sent"; cell.className = "ok";
-          // an organiser's photo shows at once: this page makes its locked copies (the build redoes them later)
-          if (d.direct) { cell.textContent = "✓ saved, preparing…"; const rec = await upInstant(f, d).catch(() => null);
-            if (rec) { recs.push(rec); cell.textContent = "✓ added"; } else cell.textContent = "✓ saved (shows after the next update)"; } }
+          // a photo that went straight in shows at once: this page makes its locked copies (the build redoes them later)
+          if (d.direct) { cell.textContent = "✓ saved, preparing…"; const ok = await upInstant(f, d, name).catch(() => false);
+            if (ok) { shownN++; cell.textContent = "✓ added"; } else cell.textContent = "✓ saved (shows after the next update)"; } }
         else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
       } catch { cell.textContent = "no connection, try again"; cell.className = "bad"; }
     }
-    let shown = false;
-    if (recs.length) { send.textContent = "Adding to the album…"; shown = await upAddList(recs).catch(() => false); }
-    send.textContent = good === files.length ? (UP.status.admin ? (shown ? `${recs.length} added. Showing now` : `${good} saved. They show after the next update`) : `Thank you! ${good} sent`) : `${good} of ${files.length} sent`;
-    if (shown) { const b = document.createElement("button"); b.className = "btn main"; b.textContent = "See them"; b.onclick = () => location.reload(); send.after(b); }
+    const direct = UP.status.admin || UP.status.atOnce;
+    send.textContent = good === files.length ? (direct ? (shownN === good ? `Thank you! ${good} added` : shownN ? `${shownN} added now, ${good - shownN} after the next update` : `${good} saved. They show after the next update`) : `Thank you! ${good} sent`) : `${good} of ${files.length} sent`;
+    if (shownN) { const b = document.createElement("button"); b.className = "btn main"; b.textContent = "See them"; b.onclick = () => location.reload(); send.after(b); }
     if (UP.status.admin && good) upAdmin();
     $("#upPick").disabled = false; files = [];
   };
 }
 // same id the gallery build gives the photo: "<year>-<stored name>" made lower case, other characters to "-"
 const photoId = n => n.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "photo";
-async function upInstant(f, d) {
-  const year = (String(d.into || "").match(/(?:19|20)\d\d/) || [])[0];
-  if (!year || !d.stored || !/^image\//.test(f.type || "image/") || !AKEY) return null;
+async function upInstant(f, d, by) {
+  if (!d.id || !d.w || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(d.id) || !/^image\//.test(f.type || "image/") || !AKEY) return false;
   const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });  // fails for files this phone can't show (e.g. some HEIC)
   const copy = async (max, q) => {
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
     const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, w, h);
     let b = await new Promise(r => c.toBlob(r, "image/webp", q));
     if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", q + 0.08));  // phones that can't make WebP
+    if (!b) throw new Error("no copy");
     return { w, h, data: new Uint8Array(await b.arrayBuffer()) };
   };
-  const id = photoId(`${year}-${d.stored}`), full = await copy(1600, 0.8), thumb = await copy(420, 0.72);
-  for (const [k, x] of [["full-" + id, full], ["thumb-" + id, thumb]]) {
-    const r = await upFetch("/enc", { method: "PUT", body: await sealBox(AKEY, x.data), headers: { "content-type": "application/octet-stream" } }, "&k=" + k);
-    if (!r.ok) return null;
+  const full = await copy(1600, 0.8), thumb = await copy(420, 0.72); bmp.close?.();
+  const rec = new TextEncoder().encode(JSON.stringify({ id: d.id, w: full.w, h: full.h, group: d.into, by, added: new Date().toISOString() }));
+  // the record goes last: a page only lists a photo once both copies are online
+  for (const [k, data] of [["full-" + d.id, full.data], ["thumb-" + d.id, thumb.data], ["rec-" + d.id, rec]]) {
+    const r = await upFetch("/enc", { method: "PUT", body: await sealBox(AKEY, data), headers: { "content-type": "application/octet-stream", "x-w": d.w } }, "&k=" + k);
+    if (!r.ok) return false;
   }
-  return { id, w: full.w, h: full.h, group: d.into, src: `${year}-${d.stored}`, added: new Date().toISOString() };
-}
-async function upAddList(recs) {
-  for (let i = 0; i < 4; i++) {  // someone else may save the list at the same moment: read again and retry
-    const r = await upFetch("/added"); if (!r.ok) return false; const cur = await r.json();
-    let list = { photos: [] };
-    if (cur.data) list = JSON.parse(new TextDecoder().decode(await openBox(AKEY, Uint8Array.from(atob(cur.data), ch => ch.charCodeAt(0)))));
-    const have = new Set(list.photos.map(p => p.id)); list.photos.push(...recs.filter(p => !have.has(p.id)));
-    const w = await upFetch("/added", { method: "PUT", body: await sealBox(AKEY, new TextEncoder().encode(JSON.stringify(list))), headers: { "content-type": "application/octet-stream" } }, "&etag=" + encodeURIComponent(cur.etag));
-    if (w.ok) return true; if (w.status !== 409) return false;
-  }
-  return false;
+  return true;
 }
 async function upAdmin() {
   const box = $("#upAdmin"); if (!box) return;
@@ -689,9 +684,9 @@ async function upAdmin() {
   // members can't send photos (closed) and nothing is waiting: keep the page simple, no organiser box at all
   if (!d.open && !d.items.length) { box.hidden = true; return; }
   $("#upH").textContent = `New from members (${d.items.length})`;
-  say((d.open ? "Members can add photos now." : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
+  say((d.open ? (UP.status?.atOnce ? "Members can add photos now; they show at once. To take one out, open it and tap Remove from album." : "Members can add photos now.") : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
     (d.items.length ? " Tick the ones to add." : " Nothing waiting.") +
-    (d.addedToday ? ` ${d.addedToday} added today to ${d.into || "the album"}: they show after the next rebuild (about 40 minutes).` : ""));
+    (d.addedToday ? ` ${d.addedToday} added today to ${d.into || "the album"}.` : ""));
   const tg = $("#upToggle"); tg.hidden = false; tg.textContent = d.open ? "Close adding photos" : "Open adding photos"; delete tg.dataset.sure;
   tg.onclick = async () => {
     if (d.open && !confirmInline(tg, "Close it for everyone?")) return;
@@ -716,9 +711,17 @@ async function upAdmin() {
   const ticked = () => [...$("#upGrid").querySelectorAll("input:checked")].map(i => i.value);
   $("#upAll").onclick = () => $("#upGrid").querySelectorAll("input").forEach(i => i.checked = true);
   const decide = async op => { const keys = ticked(); if (!keys.length) { say("Tick at least one photo first."); return; }
-    try { const r = await upFetch("/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, keys }) }); const x = await r.json().catch(() => ({}));
-      if (!r.ok) { say("That didn't save. Nothing was changed. Try again."); return; }
-      upAdmin(); } catch { say("No connection. Nothing was changed."); } };
+    // photos being added: fetch them now (before they move), so this page can show them at once after
+    const blobs = {};
+    if (op === "approve") for (const k of keys) { if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(k)) continue;
+      try { const r = await upFetch("/file", {}, "&k=" + encodeURIComponent(k)); if (r.ok) blobs[k] = await r.blob(); } catch {} }
+    let x;
+    try { const r = await upFetch("/decide", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op, keys }) }); x = await r.json().catch(() => ({}));
+      if (!r.ok) { say("That didn't save. Nothing was changed. Try again."); return; } } catch { say("No connection. Nothing was changed."); return; }
+    let n = 0; const moved = x.moved || [];
+    for (const m of moved) { say(`Adding to the album… ${n + 1} of ${moved.length}`); const b = blobs[m.k];
+      if (b && await upInstant(b, { ...m, into: d.into }, m.name || "").catch(() => false)) n++; }
+    upAdmin().then(() => { if (moved.length) say(`${n} added and showing now${moved.length > n ? `, ${moved.length - n} after the next update` : ""}. Reload the page to see them.`); }); };
   $("#upOk").onclick = () => decide("approve");
   $("#upNo").onclick = e => { if (confirmInline(e.currentTarget, "Turn them down?")) decide("reject"); };
 }

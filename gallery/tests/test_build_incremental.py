@@ -9,7 +9,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(HERE, "..", "tools")
 sys.path.insert(0, TOOLS)
-from added import keep_list  # noqa: E402
+from added import to_delete  # noqa: E402
+import datetime  # noqa: E402
 
 
 def photo(path, colour, size=(800, 600), dot=None):
@@ -65,9 +66,10 @@ def main():
         a = album(d)
         ids = [p["id"] for p in a["photos"]]
         assert len(ids) == 3 and len(a.get("gone", [])) == 1, (ids, a.get("gone"))
-        # the added-at-once list: a photo leaves it once the live album shows it or set it aside
-        added = {"photos": [{"id": "2026-c"}, {"id": a["gone"][0]}, {"id": "2026-new"}]}
-        assert [p["id"] for p in keep_list(added, a)] == ["2026-new"]
+        # records of photos shown at once: deleted once the live album has them or set them aside; a week-old stray too
+        now = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
+        recs = {"2026-c": now, a["gone"][0]: now, "2026-new": now - datetime.timedelta(days=1), "2026-renamed": now - datetime.timedelta(days=8)}
+        assert to_delete(recs, a, now) == (sorted(["2026-c", a["gone"][0]]), ["2026-renamed"])
         # a new password (new key) must redo every photo, even though the old files are online
         all_online = sorted(set(online + made3 + ["full-2026-copy-of-a.bin", "thumb-2026-copy-of-a.bin"]))
         shutil.rmtree(f"{d}/out/e"); os.makedirs(f"{d}/out/e")

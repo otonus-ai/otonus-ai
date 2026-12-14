@@ -83,6 +83,7 @@ body.nobrand .top{display:none}body.nobrand .inbar{top:0}
 .upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
 .upgrid label{position:relative;display:block;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:1/1;cursor:pointer}
 .upgrid img,.upgrid video{width:100%;height:100%;object-fit:cover;display:block}
+.upvid{width:100%;height:100%;border:0;background:var(--navy);color:#fff;font:inherit;font-size:13px}
 .upgrid input{position:absolute;top:6px;left:6px;width:22px;height:22px}
 .upgrid small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uplist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:14px}.uplist li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -649,10 +650,18 @@ async function upAdmin() {
     if (UP.status) UP.status.open = !d.open; upAdmin(); };
   // thumbnails are fetched with the organiser code in a header, then shown from memory
   (UP.urls || []).forEach(u => URL.revokeObjectURL(u)); UP.urls = [];
-  $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<video muted preload="metadata" data-k="${esc(x.key)}"></video>` : `<img alt="" data-k="${esc(x.key)}">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}${x.kind === "video" ? " · video" : ""}</small></label>`).join("");
-  for (const el of $("#upGrid").querySelectorAll("[data-k]")) {
-    upFetch("/file", {}, "&k=" + encodeURIComponent(el.dataset.k)).then(r => r.ok ? r.blob() : null).then(b => { if (!b) return; const u = URL.createObjectURL(b); UP.urls.push(u); el.src = u; }).catch(() => {});
-  }
+  // photos load as they scroll into view, at most 4 at a time; a video loads only when tapped (they can be big)
+  $("#upGrid").innerHTML = d.items.map(x => `<label title="${esc(x.name || "")}">${x.kind === "video" ? `<button type="button" class="upvid" data-v="${esc(x.key)}">▶ Video · ${(x.size / 1048576).toFixed(0)} MB<br>tap to load</button>` : `<img alt="" data-k="${esc(x.key)}">`}<input type="checkbox" value="${esc(x.key)}"><small>${esc(x.name || "")}</small></label>`).join("");
+  const q = [], busy = { n: 0 };
+  const load = (k, done) => { q.push([k, done]); pump(); };
+  const pump = () => { while (busy.n < 4 && q.length) { const [k, done] = q.shift(); busy.n++;
+    upFetch("/file", {}, "&k=" + encodeURIComponent(k)).then(r => r.ok ? r.blob() : null).then(b => { if (b) { const u = URL.createObjectURL(b); UP.urls.push(u); done(u); } })
+      .catch(() => {}).finally(() => { busy.n--; pump(); }); } };
+  UP.io?.disconnect();
+  UP.io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; UP.io.unobserve(e.target); load(e.target.dataset.k, u => e.target.src = u); }), { rootMargin: "200px" });
+  $("#upGrid").querySelectorAll("img[data-k]").forEach(el => UP.io.observe(el));
+  $("#upGrid").querySelectorAll("[data-v]").forEach(b => b.onclick = e => { e.preventDefault(); b.textContent = "loading…";
+    load(b.dataset.v, u => { const v = document.createElement("video"); v.src = u; v.controls = true; v.muted = true; b.replaceWith(v); }); });
   $("#upBtns").hidden = !d.items.length;
   const ticked = () => [...$("#upGrid").querySelectorAll("input:checked")].map(i => i.value);
   $("#upAll").onclick = () => $("#upGrid").querySelectorAll("input").forEach(i => i.checked = true);

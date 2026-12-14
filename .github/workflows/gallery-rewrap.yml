@@ -52,10 +52,13 @@ jobs:
           set -e
           rclone copyto r2:otonus-originals/_private/rewrap.pem /tmp/rewrap.pem
           python3 gallery/tools/rewrap.py apply /tmp/rewrap.pem $ALBUMS
-          rclone deletefile r2:otonus-originals/_private/rewrap.pem; rm -f /tmp/rewrap.pem
+          rm -f /tmp/rewrap.pem
           git config user.name "otonus-gallery-bot"; git config user.email "actions@users.noreply.github.com"
           git add public/gallery/*/lock.json
           git diff --cached --quiet && { echo "nothing changed"; exit 0; }
           git commit -qm "Gallery: one password for all albums (lock.json re-locked with GALLERY_PW_2024)"
           for i in 1 2 3 4; do git push -q origin HEAD:main && exit 0; sleep $((i*5)); git fetch -q origin main; git rebase -q origin/main; done
           echo "::error::could not save"; exit 1
+      - name: Delete the private half (always, even if apply failed)
+        if: ${{ always() && inputs.step == 'apply' }}
+        run: rclone deletefile r2:otonus-originals/_private/rewrap.pem || true; rm -f /tmp/rewrap.pem

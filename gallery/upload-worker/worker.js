@@ -91,7 +91,8 @@ async function handle(req, env) {
   }
 
   if (p === "/up" && req.method === "PUT") {
-    if (await closed()) return out(req, env, { error: "Adding photos is closed for now." }, 403);
+    // organisers can always add (even while closed for members), and their photos skip the waiting list
+    if (!admin && (await closed())) return out(req, env, { error: "Adding photos is closed for now." }, 403);
     const name = cleanName(decodeURIComponent(req.headers.get("x-name") || ""));
     const fname = cleanName(decodeURIComponent(req.headers.get("x-file") || "")).slice(-40);
     if (name.length < 2) return out(req, env, { error: "Please type your name." }, 400);
@@ -100,16 +101,21 @@ async function handle(req, env) {
     const max = (k.kind === "video" ? +env.VIDEO_MB : +env.PHOTO_MB) * 1048576, len = +(req.headers.get("content-length") || 0);
     if (!len || len > max) return out(req, env, { error: `Too big: ${k.kind}s can be up to ${max / 1048576} MB.` }, 413);
     // per address per day: files and bytes (names are free text, so they don't count)
+    if (!admin) {
     const ip = (await sha((req.headers.get("cf-connecting-ip") || "") + "|" + slug)).slice(0, 16), ck = `${base}/count/${day}/${ip}`;
     const cur = await env.ORIG.get(ck), c = cur ? JSON.parse(await cur.text() || "{}") : {};
     const n = +(c.n || 0), bytes = +(c.b || 0);
     if (n >= +env.PER_DAY || bytes + len > +env.MB_PER_DAY * 1048576) return out(req, env, { error: "That's the most from one place today. Thank you!" }, 429);
     await env.ORIG.put(ck, JSON.stringify({ n: n + 1, b: bytes + len }));  // counted before the upload, so parallel sends see it sooner
-    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14), key = `${pend}${stamp}-${crypto.randomUUID().slice(0, 6)}.${k.ext}`;
+    }
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14), rnd = crypto.randomUUID().slice(0, 6);
+    const key = admin ? `${alb.group}/inbox/${alb.into}/${cleanName(`${name} - ${fname.replace(/\.[^.]+$/, "")}`)}-${rnd}.${k.ext}` : `${pend}${stamp}-${rnd}.${k.ext}`;
     await env.ORIG.put(key, req.body, { httpMetadata: { contentType: k.type }, customMetadata: { name, file: fname, kind: k.kind, when: new Date().toISOString() } });
     const head = await env.ORIG.get(key, { range: { offset: 0, length: 16 } });
     const b = head ? new Uint8Array(await new Response(head.body).arrayBuffer()) : new Uint8Array();
     if (b.length < 12 || !magicOk(k.ext, b)) { await env.ORIG.delete(key); return out(req, env, { error: "That file isn't a real photo or video." }, 415); }
+    if (admin) { const ak = `${base}/added/${slug}/${day}`, a = await env.ORIG.get(ak); await env.ORIG.put(ak, String((a ? +(await a.text()) || 0 : 0) + 1));
+      return out(req, env, { ok: true, direct: true, into: alb.into }); }
     return out(req, env, { ok: true });
   }
 

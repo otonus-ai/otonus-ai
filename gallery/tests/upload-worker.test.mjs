@@ -94,3 +94,17 @@ test("lock.json is cached between calls", async () => {
   const w = world(); await w.call("/status"); const n = w.calls; await w.call("/status"); await w.call("/status");
   assert.ok(w.calls - n <= 0, "no extra calls to otonus.ai for members");
 });
+
+test("while closed, members are refused but the organiser's photos go straight into the album", async () => {
+  const w = world();
+  await w.call("/open", { org: OWNER, method: "POST", body: '{"open":false}' });
+  const s = await w.call("/status"); assert.equal(s.json.open, false); assert.equal(s.json.admin, false);
+  assert.equal((await w.up("IMG_1.jpg")).status, 403);
+  const own = await w.call("/up", { org: OWNER, method: "PUT", body: JPG, headers: { "x-name": "Suresh", "x-file": "IMG_9.jpg", "content-type": "image/jpeg", "content-length": String(JPG.length) } });
+  assert.equal(own.status, 200); assert.equal(own.json.direct, true);
+  assert.ok([...w.store.keys()].some(k => k.startsWith("g/inbox/Holidays 2026/Suresh - IMG_9-") && k.endsWith(".jpg")));
+  assert.equal([...w.store.keys()].filter(k => k.includes("/pending/")).length, 0);
+  const fake = await w.call("/up", { org: OWNER, method: "PUT", body: SVG, headers: { "x-name": "Suresh", "x-file": "x.jpg", "content-length": String(SVG.length) } });
+  assert.equal(fake.status, 415); assert.ok(![...w.store.keys()].some(k => k.includes("x-")));
+  assert.equal((await w.call("/pending", { org: OWNER })).json.addedToday, 1);
+});

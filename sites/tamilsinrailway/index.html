@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Railway Post · Tamils in Railway</title>
-<meta name="description" content="The Railway Post: news for Tamils in Railway colleagues and family."><link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="description" content="The Railway Post: news for Tamils in Railway colleagues and family.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 .logo-top{display:flex;justify-content:center;padding-top:14px}
@@ -147,12 +148,41 @@ button{font:600 14.5px Sora,sans-serif;min-height:44px;border:0;border-radius:10
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 footer{margin-top:30px;background:var(--card);border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--soft);padding:22px 16px 40px}
 footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);margin-bottom:4px}
+.ticker{margin-top:4px;display:flex;align-items:stretch;background:var(--g);color:#e9f2ee;font:600 13.5px Sora,sans-serif;overflow:hidden}
+.ticker>b{flex:none;background:var(--gold);color:#1d2a22;padding:9px 12px;letter-spacing:.08em;font-size:12px;display:flex;align-items:center}
+.tk{overflow:hidden;flex:1;display:flex;align-items:center}
+.tkin{display:flex;flex:none;white-space:nowrap;animation:tk 60s linear infinite}
+.tkin span{flex:none;padding:0 22px;position:relative}.tkin span::before{content:"";position:absolute;left:6px;top:50%;width:5px;height:5px;margin-top:-2px;border-radius:50%;background:var(--gold)}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tkin{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tile{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:44px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--gold);transform:translateY(-2px)}
+.tile b{font:700 14.5px/1.25 Sora,sans-serif;color:var(--gt)}.tile small{font-size:12.5px;color:var(--soft)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gl);margin-bottom:4px;flex:none}
+.ico svg{width:22px;height:22px;fill:none;stroke:var(--g2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.story{margin-top:18px;border-top:4px solid var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.facts div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:linear-gradient(135deg,var(--card),var(--gl))}
+.facts b{display:block;font:800 clamp(20px,4vw,28px)/1.1 Sora,sans-serif;color:var(--gt)}.facts span{font-size:13px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.prog{list-style:none;margin:16px 0 0;padding:0 0 0 14px;border-left:2px solid var(--silver)}
+.prog li{position:relative;padding:6px 0 6px 6px;font-size:14.5px}
+.prog li::before{content:"";position:absolute;left:-21px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--gold)}
+.prog b{display:inline-block;width:52px;font:700 13.5px Sora,sans-serif;color:var(--red)}
+.glink{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);min-height:44px}
+.glink:hover{border-color:var(--gold)}.glink b{display:block;font:700 15px Sora,sans-serif;color:var(--gt)}.glink small{font-size:13px;color:var(--soft)}.glink>span:nth-child(2){flex:1}.glink i{font:700 24px Sora,sans-serif;color:var(--gold);font-style:normal}
+.mono{width:64px;aspect-ratio:1;border-radius:16px;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff;background:linear-gradient(135deg,var(--g2),var(--g));box-shadow:inset 0 0 0 2px rgba(196,160,74,.7)}
+.mono.plus{background:var(--gl);color:var(--gt)}
+.recog{margin:4px 0 12px;padding-left:20px}.recog li{margin:3px 0}
 </style>
 </head>
 <body>
-
 <header class="hero">
- <div class="logo-top"><img src="img/logo.jpg" alt="Tamils in Railway logo"></div>
+ <div class="logo-top"><img src="img/logo2.webp" alt="Tamils in Railway logo"></div>
  <svg id="sc" class="scene2" viewBox="0 0 1200 560" role="img" aria-label="Control centre, zone controller, data network and interlocking talk by radio to four trains on a double track with a crossover. Each train has its own green movement authority, signals turn green ahead and red behind, the points move and one train crosses to the other line while a small control screen shows the same.">
  <defs>
   <linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dfe5e6"/><stop offset="1" stop-color="#b9c3c5"/></linearGradient>
@@ -182,39 +212,42 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
  </div>
 </header>
 
-<nav aria-label="In this issue"><div class="wrap"><a href="#party">Holidays Celebration</a><a href="#people">Rising on the Rails</a><a href="#tech">Tech on the Tracks</a><a href="#news">Rail tech news</a><a href="#coming">Coming up</a></div></nav>
+<div class="ticker" aria-label="Rail tech headlines (samples)"><b>RAIL TECH</b><div class="tk"><div class="tkin"><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span></div></div></div>
 
 <main class="wrap">
-  <article class="card lead" id="party">
-    <div class="pic"><img src="img/h1.jpg" alt="The men of the group together on the night"><span>Saturday 12 December 2026</span></div>
-    <div class="tx">
-      <div class="k">Holidays Celebration 2026</div>
-      <h2>A night to remember</h2>
-      <div class="stat"><div><b>76</b>colleagues and family came together in Markham</div></div>
-      <h3>How did it go?</h3>
-      <p class="ph">Placeholder: a few lines from you on how the evening went.</p>
-      <h3>What happened?</h3>
-      <p class="ph">Placeholder: the songs, the games, the speech, dinner and dancing, and photos shared live on the big screen.</p>
-    </div>
-  </article>
+  <section class="tiles" aria-label="In this issue">
+    <a class="tile" href="#party"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h22v18H5zM5 13h22M11 5v6M21 5v6"/></svg></span><b>Holidays Celebration</b><small>Our night in Markham</small></a>
+    <a class="tile" href="#people"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l3.6 7.6 8.2 1-6 5.7 1.6 8.2L16 22.4 8.6 26.5l1.6-8.2-6-5.7 8.2-1z"/></svg></span><b>Rising on the Rails</b><small>People this season</small></a>
+    <a class="tile" href="#tech"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 10h12v12H10zM13 4v6M19 4v6M13 22v6M19 22v6M4 13h6M4 19h6M22 13h6M22 19h6"/></svg></span><b>Tech on the Tracks</b><small>Member article</small></a>
+    <a class="tile" href="#news"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8v16h-8zM16 20v8M10 28h12"/><circle cx="16" cy="9" r="2"/><circle cx="16" cy="15" r="2"/></svg></span><b>Rail tech news</b><small>CBTC and automation</small></a>
+    <a class="tile" href="#coming"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-9-8-9-15a9 9 0 0118 0c0 7-9 15-9 15z"/><circle cx="16" cy="13" r="3"/></svg></span><b>Coming up</b><small>Dates ahead</small></a>
+    <a class="tile" href="#write"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26l4-1 14-14-3-3L7 22zM18 8l3 3"/></svg></span><b>Write for us</b><small>Your story here</small></a>
+  </section>
 
-  <section class="card sec">
-    <div class="k">From the night</div>
-    <div class="strip" aria-label="Photos from the night, scroll sideways">
-      <img src="img/h2.jpg" alt="The ladies of the group"><img src="img/h3.jpg" alt="A group photo by the hall wall"><img src="img/r3.jpg" alt="A group seated on the floor"><img src="img/r4.jpg" alt="Ladies by the stage"><img src="img/r5.jpg" alt="Men by the stage">
+  <article class="card story" id="party">
+    <div class="k">Top story · Holidays Celebration 2026</div>
+    <h2>A night to remember</h2>
+    <div class="facts"><div><b>12 Dec</b><span>Saturday evening</span></div><div><b>Markham</b><span>J &amp; J Swagat Centre</span></div></div>
+    <div class="story-body">
+        <h3>What happened on the night</h3>
+        <p class="ph">Placeholder: your account of the evening goes here.</p>
+        <h3>Recognised on stage</h3>
+        <p>A few of our colleagues were called up on stage and recognised.</p>
+        <ul class="recog"><li class="ph">Placeholder: name and why they were recognised</li><li class="ph">Placeholder: name and why they were recognised</li><li class="ph">Placeholder: name and why they were recognised</li><li class="ph">More to come</li></ul>
+        <h3>Fun shows and games</h3>
+        <p class="ph">Placeholder: the shows and games, details coming from you.</p>
     </div>
     <div class="thanks"><b>Thank you to our organisers.</b> A night like this takes weeks of quiet work: booking the hall, planning the programme, shopping, decorating and keeping every detail on track. Thank you for giving us an evening to remember.</div>
-    <a class="btn" href="https://otonus.ai/gallery/">See all the photos</a>
-    <p class="small" style="margin-top:8px">The gallery asks for our group password. Ask any organiser.</p>
-  </section>
+    <a class="glink" href="https://otonus.ai/gallery/"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 14h16v13H8zM11 14V10a5 5 0 0110 0v4"/></svg></span><span><b>Photos from the night</b><small>In our private gallery. Ask any organiser for the password.</small></span><i>›</i></a>
+  </article>
 
   <section class="card sec" id="people">
     <div class="k">Rising on the Rails</div>
     <h2>Our people, rising this season</h2>
     <div class="people">
-      <div><div class="av">R</div><div><b>Member name</b><span>Now a Director</span><p class="ph">Placeholder: their story.</p></div></div>
-      <div><div class="av">R</div><div><b>Member name</b><span>Chief Architect at 33</span><p class="ph">Placeholder: their story.</p></div></div>
-      <div><div class="av">+</div><div><b>Your nomination</b><span>Next season</span><p>Know someone who reached a milestone? Tell any organiser.</p></div></div>
+      <div><div class="mono">★</div><div><b>Member name</b><span>Milestone to come</span><p class="ph">Placeholder: their story.</p></div></div>
+      <div><div class="mono">★</div><div><b>Member name</b><span>Milestone to come</span><p class="ph">Placeholder: their story.</p></div></div>
+      <div><div class="mono plus">+</div><div><b>Your nomination</b><span>Next season</span><p>Know someone who reached a milestone? Tell any organiser.</p></div></div>
     </div>
     <p class="small" style="margin-top:10px">Names and spellings to be checked. Each person says yes before anything is shared.</p>
   </section>
@@ -247,16 +280,21 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
         <li><b>March</b><span>Spring issue of The Railway Post</span></li>
         <li><b>Summer</b><span class="ph">Family picnic. Date to be set.</span></li>
       </ul>
-      <p style="margin-top:12px">Got news, a photo or a story? Send it to any organiser on WhatsApp.</p>
     </section>
-    <section class="card share">
-      <div class="k">Share this issue</div>
-<pre id="msg">*📰 The Railway Post · Issue 01*
-Tamils in Railway, Winter 2026. Tap to read:
-https://example-address/</pre>
-      <button id="copy" type="button">Copy message</button> <span id="done" class="small" role="status"></span>
+    <section class="card" id="write">
+      <div class="k">Write for us</div>
+      <h2>Your story belongs here</h2>
+      <p>A promotion, a project you are proud of, a tech idea, or news from your family. Send a few lines to any organiser on WhatsApp.</p>
     </section>
   </div>
+
+  <section class="card share sec">
+    <div class="k">Share this issue</div>
+<pre id="msg">*📰 The Railway Post · Issue 01*
+Tamils in Railway, Winter 2026. Tap to read:
+https://tamilsinrailway.otonus.ai/</pre>
+    <button id="copy" type="button">Copy message</button> <span id="done" class="small" role="status"></span>
+  </section>
 </main>
 <footer><i>Different Tracks. One Journey.</i>Tamils in Railway · Otonus</footer>
 <script>

@@ -460,6 +460,8 @@ function show(a, url) {
   const th = a.theme || {}, root = document.documentElement.style;
   // folder covers: painted art from album.json theme.folders {"Picnic": art id, "Holidays": ..., "years": ..., "All photos": ...}, else a photo from the folder
   const fcov = (g, pid) => { const f = th.folders || {}, id = f[g] || f[g.replace(/\s*\d{4}$/, "")] || (/^\d{4}$/.test(g) ? f.years : ""); return id ? S("full", id) : S("thumb", pid); };
+  // one folder tile per section; the newest one sits right after "All photos"
+  const secTile = g => { const ps = a.photos.filter(p => p.group === g); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${fcov(g, (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos</small></button>`; };
   for (const [k, v] of Object.entries(th.colors || {})) if (/^#[0-9a-f]{3,8}$/i.test(v) && /^[a-z0-9-]+$/.test(k)) root.setProperty("--" + k, v);
   document.body.classList.toggle("themed", !!th.colors);
   if (th.bannerRatio) root.setProperty("--banner-ratio", th.bannerRatio);
@@ -499,8 +501,9 @@ function show(a, url) {
     ${sections().length > 1 ? `<div class="bar${nav ? " navbar" : ""}"><h2>${nav ? "Our folders" : "Folders"}</h2></div><div class="folders${nav ? " big" : ""}">` +
       `<button class="folder chip" aria-pressed="true" data-g=""><img ${fcov("All photos", cover.id)} alt=""><b>All photos</b><small>${gridAll().length} photos</small></button>` +
       soon.map(g => `<div class="folder soon"><div class="soonpic"><span>Photos coming soon</span></div><b>${esc(g)}</b><small>Being added now</small></div>`).join("") +
+      sections().slice(0, 1).map(secTile).join("") +
       folderTags().map(g => { const ps = a.photos.filter(p => p.tags?.includes(g) && !p.opening); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${fcov(g, (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos · all years</small></button>`; }).join("") +
-      sections().map(g => { const ps = a.photos.filter(p => p.group === g); return `<button class="folder chip" aria-pressed="false" data-g="${esc(g)}"><img ${fcov(g, (ps[Math.floor(ps.length / 3)] || ps[0]).id)} alt=""><b>${esc(g)}</b><small>${ps.length} photos</small></button>`; }).join("") + `</div>` : ""}
+      sections().slice(1).map(secTile).join("") + `</div>` : ""}
     <div class="bar"><h2>${sections().length > 1 ? "Kinds of photos" : "All photos"}</h2>${groups.length ? (sections().length > 1 ? "" : `<button class="chip" aria-pressed="true" data-g="">All</button>`) + `<button class="chip" id="bestChip" aria-pressed="false" data-g="__best" hidden>♥ Best of</button>` + groups.filter(g => (!sections().includes(g) || sections().length < 2) && !folderTags().includes(g)).map(g => `<button class="chip" aria-pressed="false" data-g="${esc(g)}">${esc(g)}</button>`).join("") : ""}</div>
     ${th.garland && nav ? `<img class="garland" loading="lazy" ${S("full", th.garland)} alt="">` : ""}
     ${nav ? `<div class="bar inbar" id="inBar"><h2 id="inName">All photos</h2><button type="button" class="chip" id="toFolders">↑ All folders</button></div>` : ""}
@@ -631,6 +634,8 @@ async function upAdmin() {
   const say = t => { $("#upState").textContent = t; };
   let d; try { const r = await upFetch("/pending"); d = await r.json().catch(() => ({})); if (!r.ok) { say(`The photo service didn't answer (${r.status}${d.error ? ": " + d.error : ""}). Nothing was changed. Try again in a minute.`); return; } }
   catch { say("No connection to the photo service. Nothing was changed. Try again in a minute."); return; }
+  // members can't send photos (closed) and nothing is waiting: keep the page simple, no organiser box at all
+  if (!d.open && !d.items.length) { box.hidden = true; return; }
   $("#upH").textContent = `New from members (${d.items.length})`;
   say((d.open ? "Members can add photos now." : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
     (d.items.length ? " Tick the ones to add." : " Nothing waiting.") +

@@ -14,7 +14,11 @@
 //   <group>/uploads/count/<day>/<ip hash>     per-address daily files and bytes (approximate under heavy parallel use)
 //   <group>/uploads/added/<slug>/<day>        how many an organiser added that day (shown in the box)
 //   <group>/inbox/<into>/<name> - <file>      approved: the gallery build sorts it like any other drop
+// Bucket otonus-gallery (public, binding PUB), organisers only:
+//   gallery/<slug>/e/thumb-<id>.bin, full-<id>.bin   locked copies made on the organiser's page (same names as the build's)
+//   gallery/<slug>/e/added.bin                       locked list of those photos; the build removes the ones it has made
 
+const ENC_RE = /^(thumb|full)-[a-z0-9][a-z0-9_-]{0,79}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}$/, TOK_RE = /^[0-9a-f]{64}$/, KEY_RE = /^[0-9]{14}-[0-9a-f]{6}\.[a-z0-9]{2,5}$/;
 // the type of a file comes from its extension only (the sender's own type is ignored), then its first bytes are checked
 export const TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif",
@@ -115,11 +119,43 @@ async function handle(req, env) {
     const b = head ? new Uint8Array(await new Response(head.body).arrayBuffer()) : new Uint8Array();
     if (b.length < 12 || !magicOk(k.ext, b)) { await env.ORIG.delete(key); return out(req, env, { error: "That file isn't a real photo or video." }, 415); }
     if (admin) { const ak = `${base}/added/${slug}/${day}`, a = await env.ORIG.get(ak); await env.ORIG.put(ak, String((a ? +(await a.text()) || 0 : 0) + 1));
-      return out(req, env, { ok: true, direct: true, into: alb.into }); }
+      return out(req, env, { ok: true, direct: true, into: alb.into, stored: key.slice(key.lastIndexOf("/") + 1) }); }
     return out(req, env, { ok: true });
   }
 
   if (!admin) return out(req, env, { error: "organisers only" }, 403);
+
+  // ---- show an organiser's photos at once (no rebuild): the organiser's page makes the small and large copies,
+  // locks them with the album key (which only unlocked devices hold) and sends them here; they go to the public
+  // bucket beside the built ones. The page also keeps "added.bin", a locked list of these photos that every
+  // member's page merges in. The next gallery build makes them properly and takes them off that list.
+  if (p === "/enc" && req.method === "PUT") {
+    const k = q.get("k") || ""; if (!ENC_RE.test(k)) return out(req, env, { error: "bad" }, 400);
+    const len = +(req.headers.get("content-length") || 0);
+    if (!len || len > 8 * 1048576) return out(req, env, { error: "too big" }, 413);
+    const b = new Uint8Array(await req.arrayBuffer()); if (b.length !== len) return out(req, env, { error: "bad" }, 400);
+    await env.PUB.put(`gallery/${slug}/e/${k}.bin`, b, { httpMetadata: { contentType: "application/octet-stream", cacheControl: "public, max-age=604800" } });
+    return out(req, env, { ok: true });
+  }
+  if (p === "/added" && req.method === "GET") {
+    const o = await env.PUB.get(`gallery/${slug}/e/added.bin`);
+    if (!o) return out(req, env, { etag: "none", data: "" });
+    const b = new Uint8Array(await new Response(o.body).arrayBuffer());
+    let bin = ""; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode(...b.subarray(i, i + 32768));
+    return out(req, env, { etag: o.etag, data: btoa(bin) });
+  }
+  if (p === "/added" && req.method === "PUT") {
+    // only if nobody changed it since this page read it (two organisers at once can't lose each other's photos)
+    const want = q.get("etag") || "", len = +(req.headers.get("content-length") || 0);
+    if (!len || len > 2 * 1048576) return out(req, env, { error: "too big" }, 413);
+    const b = new Uint8Array(await req.arrayBuffer());
+    const cur = await env.PUB.head(`gallery/${slug}/e/added.bin`);
+    if ((cur ? cur.etag : "none") !== want) return out(req, env, { error: "changed", etag: cur ? cur.etag : "none" }, 409);
+    const put = await env.PUB.put(`gallery/${slug}/e/added.bin`, b, { httpMetadata: { contentType: "application/octet-stream", cacheControl: "no-cache" },
+      ...(cur ? { onlyIf: { etagMatches: cur.etag } } : {}) });
+    if (!put) return out(req, env, { error: "changed" }, 409);
+    return out(req, env, { ok: true, etag: put.etag });
+  }
 
   if (p === "/pending") {
     const items = []; let cur;

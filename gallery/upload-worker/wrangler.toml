@@ -22,3 +22,8 @@ ORG_HASHES = "723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c"
 [[r2_buckets]]
 binding = "ORIG"
 bucket_name = "otonus-originals"
+
+# the built albums' public bucket: organisers' pages put locked copies of their new photos here (shown at once)
+[[r2_buckets]]
+binding = "PUB"
+bucket_name = "otonus-gallery"

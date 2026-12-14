@@ -20,13 +20,20 @@ function world() {
     async delete(k) { store.delete(k); },
     async list({ prefix }) { return { objects: [...store].filter(([k]) => k.startsWith(prefix)).map(([k, x]) => ({ key: k, size: x.body.length, customMetadata: x.m })), truncated: false }; },
   };
+  const pub = new Map(); let ver = 0;
+  const PUB = {
+    async head(k) { const x = pub.get(k); return x ? { etag: x.etag } : null; },
+    async get(k) { const x = pub.get(k); return x ? { body: new Response(x.body).body, etag: x.etag } : null; },
+    async put(k, b, o = {}) { const x = pub.get(k); if (o.onlyIf?.etagMatches && (!x || x.etag !== o.onlyIf.etagMatches)) return null;
+      const buf = b instanceof Uint8Array ? b : new Uint8Array(await new Response(b).arrayBuffer()); const etag = "e" + (++ver); pub.set(k, { body: buf, etag, h: o.httpMetadata }); return { etag }; },
+  };
   globalThis.fetch = async (u, o = {}) => { calls++; u = String(u);
     if (site === "down") throw new Error("timeout");
     if (site === "html") return new Response("<html>maintenance</html>", { status: 200 });
     if (u.endsWith("/lock.json")) return new Response(JSON.stringify({ heart: sha(T) }), { status: 200 });
     if (u.includes("shows.php")) return new Response(JSON.stringify({ shows: [], admin: (o.headers || {})["x-org"] === HELPER }), { status: 200 });
     return new Response("?", { status: 404 }); };
-  const env = { ORIG: R2, SITE: "https://otonus.ai/gallery/", ALLOWED_ORIGINS: "https://otonus.ai", ALBUMS: '{"alb-one":{"group":"g","into":"Holidays 2026"}}',
+  const env = { ORIG: R2, PUB, SITE: "https://otonus.ai/gallery/", ALLOWED_ORIGINS: "https://otonus.ai", ALBUMS: '{"alb-one":{"group":"g","into":"Holidays 2026"}}',
     PHOTO_MB: "25", VIDEO_MB: "95", PER_DAY: "3", MB_PER_DAY: "4000", ORG_HASHES: sha(OWNER) };
   const call = async (path, { t = T, org, method = "GET", body, headers = {} } = {}) => {
     const r = await W.fetch(new Request(`https://w.dev${path}${path.includes("?") ? "&" : "?"}a=alb-one&t=${t}`, { method, body, duplex: "half",
@@ -35,7 +42,7 @@ function world() {
     return { status: r.status, json, text, h: r.headers };
   };
   const up = (file, data = JPG, ip = "1.1.1.1", name = "Ann Lee") => call("/up", { method: "PUT", body: data, headers: { "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(file), "content-type": "image/jpeg", "content-length": String(data.length), "cf-connecting-ip": ip } });
-  return { store, call, up, env, set site(v) { site = v; }, get calls() { return calls; } };
+  return { store, pub, call, up, env, set site(v) { site = v; }, get calls() { return calls; } };
 }
 
 test("strangers and broken pages are refused (fails closed)", async () => {
@@ -107,4 +114,28 @@ test("while closed, members are refused but the organiser's photos go straight i
   const fake = await w.call("/up", { org: OWNER, method: "PUT", body: SVG, headers: { "x-name": "Suresh", "x-file": "x.jpg", "content-length": String(SVG.length) } });
   assert.equal(fake.status, 415); assert.ok(![...w.store.keys()].some(k => k.includes("x-")));
   assert.equal((await w.call("/pending", { org: OWNER })).json.addedToday, 1);
+});
+
+test("organiser's page: locked copies and the added list (members can't; a stale list save is refused)", async () => {
+  const w = world(); const B = new Uint8Array([1, 2, 3, 4, 5]);
+  const enc = (k, org) => w.call("/enc?k=" + k, { org, method: "PUT", body: B, headers: { "content-length": "5" } });
+  assert.equal((await enc("thumb-2026-a", undefined)).status, 403);
+  assert.equal((await enc("../x", OWNER)).status, 400);
+  assert.equal((await enc("thumb-2026-a", OWNER)).status, 200);
+  assert.ok(w.pub.has("gallery/alb-one/e/thumb-2026-a.bin"));
+  assert.equal((await w.call("/added")).status, 403);
+  const g = await w.call("/added", { org: OWNER }); assert.equal(g.json.etag, "none");
+  const put = (etag, org = OWNER) => w.call("/added?etag=" + etag, { org, method: "PUT", body: B, headers: { "content-length": "5" } });
+  const p1 = await put("none"); assert.equal(p1.status, 200);
+  assert.equal((await put("none")).status, 409);                 // someone saved since this page read it
+  const g2 = await w.call("/added", { org: HELPER }); assert.equal(g2.json.etag, p1.json.etag); assert.equal(g2.json.data, Buffer.from(B).toString("base64"));
+  assert.equal((await put(p1.json.etag)).status, 200);
+  assert.equal(w.pub.get("gallery/alb-one/e/added.bin").h.cacheControl, "no-cache");
+});
+
+test("organiser upload says where the file was stored (for the page's instant copy)", async () => {
+  const w = world();
+  const own = await w.call("/up", { org: OWNER, method: "PUT", body: JPG, headers: { "x-name": "Suresh", "x-file": "IMG_9.jpg", "content-type": "image/jpeg", "content-length": String(JPG.length) } });
+  assert.match(own.json.stored, /^Suresh - IMG_9-[0-9a-f]{6}\.jpg$/); assert.equal(own.json.into, "Holidays 2026");
+  assert.ok(w.store.has("g/inbox/Holidays 2026/" + own.json.stored));
 });

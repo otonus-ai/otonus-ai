@@ -386,9 +386,23 @@ async function loadLocked() {
     return openAlbum(raw, true);
   }, true);
 }
+// Photos an organiser added since the last build: a small locked list (added.bin) beside the built files.
+// Merged in by id; the next build makes them properly and takes them off the list.
+async function sealBox(key, data) { const iv = crypto.getRandomValues(new Uint8Array(12)); const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data)); const o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o; }
+async function mergeAdded(a) {
+  if (!CFG.files) return;
+  try {
+    const r = await fetch(`${CFG.files}e/added.bin?t=${Date.now()}`, { cache: "no-store" }); if (!r.ok) return;
+    const x = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await r.arrayBuffer())));
+    const have = new Set([...a.photos.map(p => p.id), ...(a.gone || [])]);
+    const add = (x.photos || []).filter(p => p && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(p.id) && !have.has(p.id));
+    if (add.length) { a.photos.push(...add.map(p => ({ id: p.id, w: +p.w || 1600, h: +p.h || 1200, group: String(p.group || ""), tags: [] }))); a.count = a.photos.length; }
+  } catch {}
+}
 async function openAlbum(raw, remember) {
-  AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  AKEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
   const a = JSON.parse(new TextDecoder().decode(await openBox(AKEY, await (await fetch("e/album.bin")).arrayBuffer())));
+  await mergeAdded(a);
   if (remember) localStorage.setItem("g-key:" + location.pathname, btoa(String.fromCharCode(...raw)));
   // proof for hearts.php that this device has the album key (the server only stores a hash of it)
   const tk = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...raw, ...new TextEncoder().encode("otonus-hearts")])));
@@ -594,7 +608,7 @@ function upSheet() {
     sh.hidden = false; sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; }; return; }
   sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
     ${st.open === false && !st.admin ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
-    `<p class="sh-hint">${st.admin ? "Organiser: your photos go straight into the album (no waiting list). They show after the next rebuild, about 40 minutes." : "Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers."}</p>
+    `<p class="sh-hint">${st.admin ? "Organiser: your photos go straight into the album and show in a minute or two." : "Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers."}</p>
     <label>Your name<input class="upin" id="upName" autocomplete="name" maxlength="40" value="${esc(localStorage.getItem(UP.nameKey) || "")}" placeholder="First and last name"></label>
     <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
     <div class="actions" style="margin-top:0"><button class="btn soft" id="upPick">Choose photos and videos</button></div>
@@ -612,19 +626,57 @@ function upSheet() {
     const name = $("#upName").value.trim();
     if (name.length < 2) { $("#upName").focus(); $("#upName").placeholder = "Please type your name first"; return; }
     localStorage.setItem(UP.nameKey, name);
-    send.disabled = true; $("#upPick").disabled = true; let good = 0;
+    send.disabled = true; $("#upPick").disabled = true; let good = 0; const recs = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i], cell = $("#upS" + i); cell.textContent = "sending…"; cell.className = "";
       try {
         const r = await upFetch("/up", { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
         const d = await r.json().catch(() => ({}));
-        if (r.ok) { good++; cell.textContent = d.direct ? "✓ added" : "✓ sent"; cell.className = "ok"; } else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
+        if (r.ok) { good++; cell.textContent = d.direct ? "✓ saved" : "✓ sent"; cell.className = "ok";
+          // an organiser's photo shows at once: this page makes its locked copies (the build redoes them later)
+          if (d.direct) { cell.textContent = "✓ saved, preparing…"; const rec = await upInstant(f, d).catch(() => null);
+            if (rec) { recs.push(rec); cell.textContent = "✓ added"; } else cell.textContent = "✓ saved (shows after the next update)"; } }
+        else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
       } catch { cell.textContent = "no connection, try again"; cell.className = "bad"; }
     }
-    send.textContent = good === files.length ? (UP.status.admin ? `${good} added. They show in about 40 minutes` : `Thank you! ${good} sent`) : `${good} of ${files.length} sent`;
+    let shown = false;
+    if (recs.length) { send.textContent = "Adding to the album…"; shown = await upAddList(recs).catch(() => false); }
+    send.textContent = good === files.length ? (UP.status.admin ? (shown ? `${recs.length} added. Showing now` : `${good} saved. They show after the next update`) : `Thank you! ${good} sent`) : `${good} of ${files.length} sent`;
+    if (shown) { const b = document.createElement("button"); b.className = "btn main"; b.textContent = "See them"; b.onclick = () => location.reload(); send.after(b); }
     if (UP.status.admin && good) upAdmin();
     $("#upPick").disabled = false; files = [];
   };
+}
+// same id the gallery build gives the photo: "<year>-<stored name>" made lower case, other characters to "-"
+const photoId = n => n.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "photo";
+async function upInstant(f, d) {
+  const year = (String(d.into || "").match(/(?:19|20)\d\d/) || [])[0];
+  if (!year || !d.stored || !/^image\//.test(f.type || "image/") || !AKEY) return null;
+  const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });  // fails for files this phone can't show (e.g. some HEIC)
+  const copy = async (max, q) => {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    let b = await new Promise(r => c.toBlob(r, "image/webp", q));
+    if (!b || b.type !== "image/webp") b = await new Promise(r => c.toBlob(r, "image/jpeg", q + 0.08));  // phones that can't make WebP
+    return { w, h, data: new Uint8Array(await b.arrayBuffer()) };
+  };
+  const id = photoId(`${year}-${d.stored}`), full = await copy(1600, 0.8), thumb = await copy(420, 0.72);
+  for (const [k, x] of [["full-" + id, full], ["thumb-" + id, thumb]]) {
+    const r = await upFetch("/enc", { method: "PUT", body: await sealBox(AKEY, x.data), headers: { "content-type": "application/octet-stream" } }, "&k=" + k);
+    if (!r.ok) return null;
+  }
+  return { id, w: full.w, h: full.h, group: d.into, src: `${year}-${d.stored}`, added: new Date().toISOString() };
+}
+async function upAddList(recs) {
+  for (let i = 0; i < 4; i++) {  // someone else may save the list at the same moment: read again and retry
+    const r = await upFetch("/added"); if (!r.ok) return false; const cur = await r.json();
+    let list = { photos: [] };
+    if (cur.data) list = JSON.parse(new TextDecoder().decode(await openBox(AKEY, Uint8Array.from(atob(cur.data), ch => ch.charCodeAt(0)))));
+    const have = new Set(list.photos.map(p => p.id)); list.photos.push(...recs.filter(p => !have.has(p.id)));
+    const w = await upFetch("/added", { method: "PUT", body: await sealBox(AKEY, new TextEncoder().encode(JSON.stringify(list))), headers: { "content-type": "application/octet-stream" } }, "&etag=" + encodeURIComponent(cur.etag));
+    if (w.ok) return true; if (w.status !== 409) return false;
+  }
+  return false;
 }
 async function upAdmin() {
   const box = $("#upAdmin"); if (!box) return;

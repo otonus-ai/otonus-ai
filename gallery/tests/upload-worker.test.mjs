@@ -22,10 +22,10 @@ function world() {
   };
   const pub = new Map(); let ver = 0;
   const PUB = {
-    async head(k) { const x = pub.get(k); return x ? { etag: x.etag } : null; },
+    async head(k) { const x = pub.get(k); return x ? { etag: x.etag, customMetadata: x.m || {} } : null; },
     async get(k) { const x = pub.get(k); return x ? { body: new Response(x.body).body, etag: x.etag } : null; },
     async put(k, b, o = {}) { const x = pub.get(k); if (o.onlyIf?.etagMatches && (!x || x.etag !== o.onlyIf.etagMatches)) return null;
-      const buf = b instanceof Uint8Array ? b : new Uint8Array(await new Response(b).arrayBuffer()); const etag = "e" + (++ver); pub.set(k, { body: buf, etag, h: o.httpMetadata }); return { etag }; },
+      const buf = b instanceof Uint8Array ? b : new Uint8Array(await new Response(b).arrayBuffer()); const etag = "e" + (++ver); pub.set(k, { body: buf, etag, h: o.httpMetadata, m: o.customMetadata }); return { etag }; },
   };
   globalThis.fetch = async (u, o = {}) => { calls++; u = String(u);
     if (site === "down") throw new Error("timeout");
@@ -122,6 +122,9 @@ test("organiser's page: locked copies and the added list (members can't; a stale
   assert.equal((await enc("thumb-2026-a", undefined)).status, 403);
   assert.equal((await enc("../x", OWNER)).status, 400);
   assert.equal((await enc("thumb-2026-a", OWNER)).status, 200);
+  assert.equal((await enc("thumb-2026-a", OWNER)).status, 200);   // a retry of its own copy is fine
+  w.pub.set("gallery/alb-one/e/full-2025-built.bin", { body: B, etag: "b1" });   // made by the build
+  assert.equal((await enc("full-2025-built", OWNER)).status, 409);
   assert.ok(w.pub.has("gallery/alb-one/e/thumb-2026-a.bin"));
   assert.equal((await w.call("/added")).status, 403);
   const g = await w.call("/added", { org: OWNER }); assert.equal(g.json.etag, "none");

@@ -134,7 +134,11 @@ async function handle(req, env) {
     const len = +(req.headers.get("content-length") || 0);
     if (!len || len > 8 * 1048576) return out(req, env, { error: "too big" }, 413);
     const b = new Uint8Array(await req.arrayBuffer()); if (b.length !== len) return out(req, env, { error: "bad" }, 400);
-    await env.PUB.put(`gallery/${slug}/e/${k}.bin`, b, { httpMetadata: { contentType: "application/octet-stream", cacheControl: "public, max-age=604800" } });
+    // never replace a copy the build made (a leaked organiser code must not be able to swap album photos);
+    // a copy this endpoint made itself may be sent again (a retry)
+    const was = await env.PUB.head(`gallery/${slug}/e/${k}.bin`);
+    if (was && was.customMetadata?.by !== "enc") return out(req, env, { error: "exists" }, 409);
+    await env.PUB.put(`gallery/${slug}/e/${k}.bin`, b, { httpMetadata: { contentType: "application/octet-stream", cacheControl: "public, max-age=604800" }, customMetadata: { by: "enc" } });
     return out(req, env, { ok: true });
   }
   if (p === "/added" && req.method === "GET") {

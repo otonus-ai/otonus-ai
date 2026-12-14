@@ -581,11 +581,12 @@ const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent
 const upFetch = (path, opt = {}, extra = "") => fetch(upURL(path, extra), { cache: "no-store", ...opt, headers: { ...(opt.headers || {}), ...(ORG() ? { "x-org": ORG() } : {}) } });
 async function upInit() {
   if (!CFG.upload || !H.token) return;
-  // the button always shows once the album is open; if the upload service can't be reached, the sheet says so
-  const b = $("#addPh"); if (b) { b.hidden = false; b.onclick = upSheet; }
+  // members see the button only while adding is open; organisers always see it (their photos go straight in)
   let why = "";
   try { const r = await upFetch("/status"); const d = await r.json().catch(() => ({})); if (r.ok) UP.status = d; else why = `${r.status}${d.why ? "/" + d.why : ""}`; } catch (e) { why = "no connection"; }
   if (!UP.status) UP.status = { error: why };
+  const b = $("#addPh");
+  if (b && (UP.status.admin || UP.status.open === true)) { b.hidden = false; b.onclick = upSheet; if (UP.status.admin) b.textContent = "📷 Add photos"; }
   if (UP.status.admin) return upAdmin();
   if (ORG()) { const box = $("#upAdmin"); if (box) { const first = $(".wrap > .bar"); if (first) first.before(box); box.hidden = false; $("#upH").textContent = "New from members";
     $("#upState").textContent = why ? `The photo service didn't answer (${why}). Please send Claude a screenshot of this.` : "Your organiser code wasn't accepted on this album, so you can't see waiting photos.";
@@ -598,8 +599,8 @@ function upSheet() {
   if (st.error) { sh.innerHTML = `<div class="sheet-card" role="dialog"><h2 style="margin:0 0 4px">Add your photos</h2><p>Sorry, the photo service isn't answering right now (${esc(st.error)}). Please try again later.</p><div class="actions"><button class="btn soft" data-x>Close</button></div></div>`;
     sh.hidden = false; sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; }; return; }
   sh.innerHTML = `<div class="sheet-card" role="dialog" aria-label="Add your photos"><h2 style="margin:0 0 4px">Add your photos</h2>
-    ${st.open === false ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
-    `<p class="sh-hint">Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers.</p>
+    ${st.open === false && !st.admin ? `<p>Adding photos is closed for now. Please ask the organisers.</p><div class="actions"><button class="btn soft" data-x>Close</button></div>` :
+    `<p class="sh-hint">${st.admin ? "Organiser: your photos go straight into the album (no waiting list). They show after the next rebuild, about 40 minutes." : "Photos and videos from your phone. The organisers look at them first, then photos appear in the album. Videos are kept safe for the organisers."}</p>
     <label>Your name<input class="upin" id="upName" autocomplete="name" maxlength="40" value="${esc(localStorage.getItem(UP.nameKey) || "")}" placeholder="First and last name"></label>
     <input type="file" id="upFiles" accept="image/*,video/*" multiple hidden>
     <div class="actions" style="margin-top:0"><button class="btn soft" id="upPick">Choose photos and videos</button></div>
@@ -608,7 +609,7 @@ function upSheet() {
     <p class="sh-hint">Photos up to ${st.photoMB || 25} MB, videos up to ${st.videoMB || 95} MB each.</p>`}</div>`;
   sh.hidden = false;
   sh.onclick = e => { if (e.target === sh || e.target.closest("[data-x]")) sh.hidden = true; };
-  if (st.open === false) return;
+  if (st.open === false && !st.admin) return;
   let files = [];
   const list = $("#upList"), send = $("#upSend");
   $("#upPick").onclick = () => $("#upFiles").click();
@@ -623,10 +624,11 @@ function upSheet() {
       try {
         const r = await upFetch("/up", { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
         const d = await r.json().catch(() => ({}));
-        if (r.ok) { good++; cell.textContent = "✓ sent"; cell.className = "ok"; } else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
+        if (r.ok) { good++; cell.textContent = d.direct ? "✓ added" : "✓ sent"; cell.className = "ok"; } else { cell.textContent = d.error || "didn't send"; cell.className = "bad"; }
       } catch { cell.textContent = "no connection, try again"; cell.className = "bad"; }
     }
-    send.textContent = good === files.length ? `Thank you! ${good} sent` : `${good} of ${files.length} sent`;
+    send.textContent = good === files.length ? (UP.status.admin ? `${good} added. They show in about 40 minutes` : `Thank you! ${good} sent`) : `${good} of ${files.length} sent`;
+    if (UP.status.admin && good) upAdmin();
     $("#upPick").disabled = false; files = [];
   };
 }
@@ -639,7 +641,7 @@ async function upAdmin() {
   let d; try { const r = await upFetch("/pending"); d = await r.json().catch(() => ({})); if (!r.ok) { say(`The photo service didn't answer (${r.status}${d.error ? ": " + d.error : ""}). Nothing was changed. Try again in a minute.`); return; } }
   catch { say("No connection to the photo service. Nothing was changed. Try again in a minute."); return; }
   $("#upH").textContent = `New from members (${d.items.length})`;
-  say((d.open ? "Members can add photos now." : "Adding photos is closed: members can't send any.") +
+  say((d.open ? "Members can add photos now." : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
     (d.items.length ? " Tick the ones to add." : " Nothing waiting.") +
     (d.addedToday ? ` ${d.addedToday} added today to ${d.into || "the album"}: they show after the next rebuild (about 40 minutes).` : ""));
   const tg = $("#upToggle"); tg.hidden = false; tg.textContent = d.open ? "Close adding photos" : "Open adding photos"; delete tg.dataset.sure;

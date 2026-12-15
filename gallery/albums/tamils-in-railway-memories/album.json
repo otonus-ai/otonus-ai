@@ -1,153 +1,141 @@
 {
-  "passwordSecret": "GALLERY_PW_2024",
+ "skip": ["2024-RED-1315", "2024-RED-1312", "2024-RED-1109"],
+ "skipWhy": "SURESH asked 2026-12-15 to take these out (stage game x2, couple by the tree). Originals stay in R2; remove from skip to bring back.",
+ "passwordSecret": "GALLERY_PW_2024",
+ "title": "Tamils in Railway · Our photo gallery",
+ "eyebrow": "Every party and picnic, folder by year",
+ "lockTitle": "Tamils in Railway · Our photo gallery",
+ "theme": {
+  "snow": false,
+  "garland": "theme-garland",
+  "footer": "theme-gifts",
+  "colors": {
+   "paper": "#f7f2e7",
+   "card": "#fffdf8",
+   "line": "#e6dcc4",
+   "sand": "#efe6d2",
+   "ink": "#1d3a2a",
+   "muted": "#5e6b5f",
+   "navy": "#1f5a3a",
+   "navy-2": "#174a2f",
+   "accent": "#b3262d",
+   "focus": "#b08a3e"
+  }
+ },
+ "art": {
+  "theme-garland": "garland.webp",
+  "theme-gifts": "gifts.webp"
+ },
+ "closing": "Different tracks. One journey.",
+ "org": "tamils-christmas",
+ "share": {
+  "image": "share-gallery.jpg",
+  "url": "https://otonus.ai/gallery/tamils-in-railway-memories/",
   "title": "Tamils in Railway · Our photo gallery",
-  "eyebrow": "Every party and picnic, folder by year",
-  "lockTitle": "Tamils in Railway · Our photo gallery",
-  "theme": {
-    "snow": false,
-    "garland": "theme-garland",
-    "footer": "theme-gifts",
-    "colors": {
-      "paper": "#f7f2e7",
-      "card": "#fffdf8",
-      "line": "#e6dcc4",
-      "sand": "#efe6d2",
-      "ink": "#1d3a2a",
-      "muted": "#5e6b5f",
-      "navy": "#1f5a3a",
-      "navy-2": "#174a2f",
-      "accent": "#b3262d",
-      "focus": "#b08a3e"
-    }
-  },
-  "art": {
-    "theme-garland": "garland.webp",
-    "theme-gifts": "gifts.webp"
-  },
-  "closing": "Different tracks. One journey.",
-  "org": "tamils-christmas",
-  "share": {
-    "image": "share-gallery.jpg",
-    "url": "https://otonus.ai/gallery/tamils-in-railway-memories/",
-    "title": "Tamils in Railway · Our photo gallery",
-    "text": "Every party and picnic, folder by year. Ask in the group for the password."
-  },
-  "labels": {
-    "Picnic": [
-      "friends having a picnic in a park",
-      "people at a barbecue outdoors in a park",
-      "a group of people standing on grass in a park",
-      "people sitting at a picnic table outdoors"
-    ],
-    "Dinner": [
-      "people eating dinner at a banquet table",
-      "a plate of food at a party",
-      "a buffet table with food",
-      "friends sitting at a dinner table"
-    ],
-    "Dancing": [
-      "people dancing on a dance floor at a party",
-      "a crowd dancing under party lights"
-    ],
-    "Stage and speeches": [
-      "a person speaking into a microphone",
-      "a singer performing on stage with a microphone",
-      "an emcee holding a microphone"
-    ],
-    "Games": [
-      "people playing a party game",
-      "a party game with balloons",
-      "people blindfolded playing a game"
-    ],
-    "Group photos": [
-      "a large group of people posing for a photo",
-      "a big group photo at a party"
-    ],
-    "Couples": [
-      "a couple posing together for a photo",
-      "a husband and wife standing together smiling"
-    ],
-    "Friends": [
-      "three or four friends posing together for a photo",
-      "a few friends smiling at the camera"
-    ],
-    "Decorations": [
-      "party decorations in an empty hall",
-      "a decorated stage backdrop with no people",
-      "a christmas tree and decorations"
-    ]
-  },
-  "years": "tamils-in-railway/",
-  "sectionTitle": "Holidays {year}",
-  "musicFrom": "tamils-in-railway/music/",
-  "live": "../../tamils-christmas/room.php",
-  "liveUntil": "2026-12-13T06:00:00-05:00",
-  "oneCopy": true,
-  "leaveOut": {
-    "repeats": true,
-    "labels": [
-      "Decorations"
-    ]
-  },
-  "opening": "tamils-in-railway/posters/",
-  "openingTitle": "Posters",
-  "sectionTitleUpTo": {
-    "2023": "{year}"
-  },
-  "page": {
-    "hideTags": [
-      "Kids"
-    ],
-    "folderTags": [
-      "Picnic"
-    ],
-    "navFirst": true,
-    "noBrandBar": true,
-    "upload": "https://otonus-gallery-upload.otonus.workers.dev",
-    "comingSoon": [
-      "Holidays 2026"
-    ]
-  },
-  "openingArt": [
-    "holiday-celebration.jpg"
+  "text": "Every party and picnic, folder by year. Ask in the group for the password."
+ },
+ "labels": {
+  "Picnic": [
+   "friends having a picnic in a park",
+   "people at a barbecue outdoors in a park",
+   "a group of people standing on grass in a park",
+   "people sitting at a picnic table outdoors"
   ],
-  "openingMatch": [
-    "holiday",
-    "futuristiclogo",
-    "festiveinnovation",
-    "festivetechjourney"
+  "Dinner": [
+   "people eating dinner at a banquet table",
+   "a plate of food at a party",
+   "a buffet table with food",
+   "friends sitting at a dinner table"
   ],
-  "autoShows": [
-    {
-      "id": "every-year-clear",
-      "name": "Every year mixed · clear photos"
-    },
-    {
-      "id": "holidays-2024-2025",
-      "name": "Holidays 2024 and 2025 · clear photos",
-      "years": [
-        "2024",
-        "2025"
-      ],
-      "picnics": false
-    },
-    {
-      "id": "picnics-clear",
-      "name": "Picnic in the park · clear photos",
-      "tag": "Picnic"
-    }
+  "Dancing": [
+   "people dancing on a dance floor at a party",
+   "a crowd dancing under party lights"
   ],
-  "moreYears": [
-    {
-      "root": "tamils-in-railway/picnic/",
-      "title": "{year}",
-      "tag": "p"
-    }
+  "Stage and speeches": [
+   "a person speaking into a microphone",
+   "a singer performing on stage with a microphone",
+   "an emcee holding a microphone"
   ],
-  "skip": [
-    "2024-RED-1315",
-    "2024-RED-1312",
-    "2024-RED-1109"
+  "Games": [
+   "people playing a party game",
+   "a party game with balloons",
+   "people blindfolded playing a game"
   ],
-  "skipWhy": "SURESH asked 2026-12-15 to take these out (stage game x2, couple by the tree). Originals stay in R2; remove from skip to bring back."
+  "Group photos": [
+   "a large group of people posing for a photo",
+   "a big group photo at a party"
+  ],
+  "Couples": [
+   "a couple posing together for a photo",
+   "a husband and wife standing together smiling"
+  ],
+  "Friends": [
+   "three or four friends posing together for a photo",
+   "a few friends smiling at the camera"
+  ],
+  "Decorations": [
+   "party decorations in an empty hall",
+   "a decorated stage backdrop with no people",
+   "a christmas tree and decorations"
+  ]
+ },
+ "years": "tamils-in-railway/",
+ "sectionTitle": "Holidays {year}",
+ "musicFrom": "tamils-in-railway/music/",
+ "live": "../../tamils-christmas/room.php",
+ "liveUntil": "2026-12-13T06:00:00-05:00",
+ "oneCopy": true,
+ "leaveOut": {
+  "repeats": true,
+  "labels": [
+   "Decorations"
+  ]
+ },
+ "opening": "tamils-in-railway/posters/",
+ "openingTitle": "Posters",
+ "sectionTitleUpTo": {
+  "2023": "{year}"
+ },
+ "page": {
+  "hideTags": [
+   "Kids"
+  ],
+  "folderTags": [
+   "Picnic"
+  ],
+  "navFirst": true,
+  "noBrandBar": true,
+  "upload": "https://otonus-gallery-upload.otonus.workers.dev",
+  "comingSoon": [
+   "Holidays 2026"
+  ]
+ },
+ "openingArt": [
+  "holiday-celebration.jpg"
+ ],
+ "openingMatch": ["holiday", "futuristiclogo", "festiveinnovation", "festivetechjourney"],
+ "autoShows": [
+  {
+   "id": "every-year-clear",
+   "name": "Every year mixed · clear photos"
+  },
+  {
+   "id": "holidays-2024-2025",
+   "name": "Holidays 2024 and 2025 · clear photos",
+   "years": ["2024", "2025"],
+   "picnics": false
+  },
+  {
+   "id": "picnics-clear",
+   "name": "Picnic in the park · clear photos",
+   "tag": "Picnic"
+  }
+ ],
+ "moreYears": [
+  {
+   "root": "tamils-in-railway/picnic/",
+   "title": "{year}",
+   "tag": "p"
+  }
+ ]
 }

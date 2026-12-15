@@ -46,5 +46,5 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           for slug in tamils-in-railway-memories tamils-in-railway-2024 tamils-in-railway-picnics; do
-            GALLERY_PASSWORD="$GALLERY_PW_2024" python3 gallery/tools/find_like.py $slug 533866d14a1b4b594b694e694e6b0f731b331b331b301b385f307732b7c848e2 5b684b0489268f262d062d8a2cd33cd915c113c1198119827dc2b1e2b74e69d6 76494a494f090b692b292b296b394f333b3b1b331b391b300b300bb86b302313 || echo "::warning::$slug failed"
+            GALLERY_PASSWORD="$GALLERY_PW_2024" python3 gallery/tools/find_like.py $slug 533866d14a1b4b594b694e694e6b0f731b331b331b301b385f307732b7c848e2 5b684b0489268f262d062d8a2cd33cd915c113c1198119827dc2b1e2b74e69d6 76494a494f090b692b292b296b394f333b3b1b331b391b300b300bb86b302313 dd03d9878f110cd70cd18cdd8cde8dd29dd29d631d6708e54d6d5cdcfccc74cc || echo "::warning::$slug failed"
           done

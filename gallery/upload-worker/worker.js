@@ -14,7 +14,20 @@
 //   <group>/uploads/count/<day>/<ip hash>     per-address daily files and bytes (approximate under heavy parallel use)
 //   <group>/uploads/added/<slug>/<day>        how many an organiser added that day (shown in the box)
 //   <group>/inbox/<into>/<name> - <file>      approved: the gallery build sorts it like any other drop
+//   <group>/uploads/fast/<slug>/<id>          write ticket for one photo that shows at once (secret w, time); kept 2 days
+// Photos that show at once (no rebuild): every album's "show" setting in ALBUMS says whose photos go straight in:
+//   "after-ok" (default): members' photos wait for an organiser; organisers' own photos go straight in
+//   "at-once": members' photos go straight into the inbox too; organisers can take any photo out on the page
+// A photo that goes straight in gets a write ticket. With it, the sender's page (which holds the album key, since only
+// unlocked devices do) sends a locked small copy, large copy and record to bucket otonus-gallery (binding PUB):
+//   gallery/<slug>/e/thumb-<id>.bin, full-<id>.bin   same names as the build's; never replaces a file the build made
+//   gallery/<slug>/e/add/<id>.bin                    locked record {id,w,h,group,by}; every page merges these in;
+//                                                    the build deletes a record once the live album has that photo
 
+const ENC_RE = /^(thumb|full|rec)-([a-z0-9][a-z0-9_-]{0,79})$/, ID_RE = /^[a-z0-9][a-z0-9_-]{0,79}$/;
+const FAST_KINDS = new Set(["jpg", "jpeg", "png", "webp", "heic", "heif"]), TICKET_MS = 6 * 3600000;
+// the id the gallery build gives a photo: "<year>-<stored name>" lower case, other characters to "-" (same as build_locked.photo_id)
+export const photoId = n => n.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "photo";
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}$/, TOK_RE = /^[0-9a-f]{64}$/, KEY_RE = /^[0-9]{14}-[0-9a-f]{6}\.[a-z0-9]{2,5}$/;
 // the type of a file comes from its extension only (the sender's own type is ignored), then its first bytes are checked
 export const TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif",
@@ -39,7 +52,7 @@ async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest("SH
 function cors(req, env) {
   const o = req.headers.get("origin") || "", ok = env.ALLOWED_ORIGINS.split(",").includes(o);
   return ok ? { "access-control-allow-origin": o, "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
-    "access-control-allow-headers": "content-type,x-name,x-file,x-org", "access-control-max-age": "86400", vary: "origin" } : {};
+    "access-control-allow-headers": "content-type,x-name,x-file,x-org,x-w", "access-control-max-age": "86400", vary: "origin" } : {};
 }
 const out = (req, env, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...cors(req, env) } });
 
@@ -85,7 +98,7 @@ async function handle(req, env) {
   const admin = await orgOk(env, slug, t, req.headers.get("x-org"));
 
   if (p === "/status") {
-    const res = { open: !(await closed()), admin, photoMB: +env.PHOTO_MB, videoMB: +env.VIDEO_MB };
+    const res = { open: !(await closed()), admin, atOnce: alb.show === "at-once", photoMB: +env.PHOTO_MB, videoMB: +env.VIDEO_MB };
     if (admin) Object.assign(res, await counts(env, pend, base, slug, day));
     return out(req, env, res);
   }
@@ -109,14 +122,43 @@ async function handle(req, env) {
     await env.ORIG.put(ck, JSON.stringify({ n: n + 1, b: bytes + len }));  // counted before the upload, so parallel sends see it sooner
     }
     const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14), rnd = crypto.randomUUID().slice(0, 6);
-    const key = admin ? `${alb.group}/inbox/${alb.into}/${cleanName(`${name} - ${fname.replace(/\.[^.]+$/, "")}`)}-${rnd}.${k.ext}` : `${pend}${stamp}-${rnd}.${k.ext}`;
+    const direct = admin || alb.show === "at-once";
+    const key = direct ? `${alb.group}/inbox/${alb.into}/${cleanName(`${name} - ${fname.replace(/\.[^.]+$/, "")}`)}-${rnd}.${k.ext}` : `${pend}${stamp}-${rnd}.${k.ext}`;
     await env.ORIG.put(key, req.body, { httpMetadata: { contentType: k.type }, customMetadata: { name, file: fname, kind: k.kind, when: new Date().toISOString() } });
     const head = await env.ORIG.get(key, { range: { offset: 0, length: 16 } });
     const b = head ? new Uint8Array(await new Response(head.body).arrayBuffer()) : new Uint8Array();
     if (b.length < 12 || !magicOk(k.ext, b)) { await env.ORIG.delete(key); return out(req, env, { error: "That file isn't a real photo or video." }, 415); }
-    if (admin) { const ak = `${base}/added/${slug}/${day}`, a = await env.ORIG.get(ak); await env.ORIG.put(ak, String((a ? +(await a.text()) || 0 : 0) + 1));
-      return out(req, env, { ok: true, direct: true, into: alb.into }); }
+    if (direct) { const ak = `${base}/added/${slug}/${day}`, a = await env.ORIG.get(ak); await env.ORIG.put(ak, String((a ? +(await a.text()) || 0 : 0) + 1));
+      const stored = key.slice(key.lastIndexOf("/") + 1);
+      return out(req, env, { ok: true, direct: true, into: alb.into, stored, ...(await ticket(env, base, slug, alb, stored, k.ext, name)) }); }
     return out(req, env, { ok: true });
+  }
+
+  // ---- a photo that went straight in: its sender's page sends the locked copies and record (see the top of this file)
+  if (p === "/enc" && req.method === "PUT") {
+    const m = ENC_RE.exec(q.get("k") || ""); if (!m) return out(req, env, { error: "bad" }, 400);
+    const [, part, id] = m, len = +(req.headers.get("content-length") || 0);
+    if (!len || len > (part === "rec" ? 4096 : 8 * 1048576)) return out(req, env, { error: "too big" }, 413);
+    // only the device that sent this photo, within a few hours (the ticket's secret came back only to it)
+    const tk = await env.ORIG.get(`${base}/fast/${slug}/${id}`), tj = tk ? JSON.parse(await tk.text() || "{}") : {};
+    const w = req.headers.get("x-w") || "";
+    if (!tj.w || tj.w !== w || Date.now() - Date.parse(tj.when) > TICKET_MS) return out(req, env, { error: "not yours" }, 403);
+    const b = new Uint8Array(await req.arrayBuffer()); if (b.length !== len) return out(req, env, { error: "bad" }, 400);
+    const path = part === "rec" ? `gallery/${slug}/e/add/${id}.bin` : `gallery/${slug}/e/${part}-${id}.bin`;
+    // never replace a copy the build made; a copy sent with this ticket may be sent again (a retry)
+    const was = await env.PUB.head(path);
+    if (was && was.customMetadata?.by !== "enc") return out(req, env, { error: "exists" }, 409);
+    await env.PUB.put(path, b, { httpMetadata: { contentType: "application/octet-stream", cacheControl: part === "rec" ? "no-cache" : "public, max-age=604800" }, customMetadata: { by: "enc" } });
+    return out(req, env, { ok: true });
+  }
+  // ---- the records of photos shown at once, for every unlocked page (they are locked; only the ids are readable)
+  if (p === "/added" && req.method === "GET") {
+    const pre = `gallery/${slug}/e/add/`, items = []; let cur;
+    do { const l = await env.PUB.list({ prefix: pre, cursor: cur });
+      for (const o of l.objects) { if (items.length >= 400) break; const id = o.key.slice(pre.length, -4); if (!ID_RE.test(id)) continue;
+        const g = await env.PUB.get(o.key); if (g) items.push({ id, data: b64(new Uint8Array(await new Response(g.body).arrayBuffer())) }); }
+      cur = l.truncated && items.length < 400 ? l.cursor : null; } while (cur);
+    return out(req, env, { items });
   }
 
   if (!admin) return out(req, env, { error: "organisers only" }, 403);
@@ -139,7 +181,7 @@ async function handle(req, env) {
   if (p === "/decide" && req.method === "POST") {
     const d = await req.json().catch(() => ({})), keys = Array.isArray(d.keys) ? d.keys.slice(0, 200) : [];
     if (d.op !== "approve" && d.op !== "reject") return out(req, env, { error: "bad" }, 400);
-    const approve = d.op === "approve"; let done = 0;
+    const approve = d.op === "approve", moved = []; let done = 0;
     for (const k of keys) {
       if (!KEY_RE.test(k)) continue;
       const o = await env.ORIG.get(pend + k); if (!o) continue;
@@ -148,9 +190,11 @@ async function handle(req, env) {
       const to = approve ? `${alb.group}/inbox/${alb.into}/${nice}` : `${base}/rejected/${slug}/${k}`;
       await env.ORIG.put(to, o.body, { httpMetadata: o.httpMetadata, customMetadata: { ...m, decided: new Date().toISOString(), op: d.op } });
       await env.ORIG.delete(pend + k); done++;
+      // the organiser's page already holds the photo (it showed it for ticking), so it can show it at once too
+      if (approve) moved.push({ k, stored: nice, name: m.name || "Member", ...(await ticket(env, base, slug, alb, nice, k.split(".").pop(), m.name || "Member")) });
     }
     if (approve && done) { const ak = `${base}/added/${slug}/${day}`, a = await env.ORIG.get(ak); await env.ORIG.put(ak, String((a ? +(await a.text()) || 0 : 0) + done)); }
-    return out(req, env, { ok: true, done });
+    return out(req, env, { ok: true, done, moved });
   }
   if (p === "/open" && req.method === "POST") {
     const d = await req.json().catch(() => ({}));
@@ -166,4 +210,14 @@ async function counts(env, pend, base, slug, day) {
   let n = 0, c; do { const l = await env.ORIG.list({ prefix: pend, cursor: c }); n += l.objects.length; c = l.truncated ? l.cursor : null; } while (c);
   const a = await env.ORIG.get(`${base}/added/${slug}/${day}`);
   return { pending: n, addedToday: a ? +(await a.text()) || 0 : 0 };
+}
+
+function b64(b) { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
+// a write ticket for one photo that went straight into the inbox (photos only; videos show after the next build)
+async function ticket(env, base, slug, alb, stored, ext, name) {
+  const year = (String(alb.into).match(/(?:19|20)\d\d/) || [])[0];
+  if (!year || !FAST_KINDS.has(String(ext).toLowerCase())) return {};
+  const id = photoId(`${year}-${stored}`), w = crypto.randomUUID().replace(/-/g, "");
+  await env.ORIG.put(`${base}/fast/${slug}/${id}`, JSON.stringify({ w, when: new Date().toISOString(), name }));
+  return { id, w };
 }

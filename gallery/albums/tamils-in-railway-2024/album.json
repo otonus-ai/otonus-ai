@@ -1,4 +1,6 @@
 {
+ "skip": ["RED-1315", "RED-1312", "RED-1109"],
+ "skipWhy": "SURESH asked 2026-12-15 to take these out (stage game x2, couple by the tree). Originals stay in R2; remove from skip to bring back.",
  "originals": "tamils-in-railway/2024/",
  "passwordSecret": "GALLERY_PW_2024",
  "title": "Tamils in Railway Holidays 2024",

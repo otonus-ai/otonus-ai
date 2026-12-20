@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Railway Post · Tamils in Railway</title>
-<meta name="description" content="The Railway Post: news for Tamils in Railway colleagues and family.">
+<title>RailwayPost · Tamils in Railway</title>
+<meta name="description" content="RailwayPost: news for Tamils in Railway colleagues and family.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=Cinzel:wght@700&family=Orbitron:wght@900&family=Exo+2:ital,wght@1,900&family=Playfair+Display:ital,wght@1,800;1,900&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>
 .logo-top{display:flex;justify-content:center;padding-top:14px}
 .logo-top img{width:150px;height:150px;object-fit:contain;mix-blend-mode:multiply}
@@ -178,12 +178,73 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
 .mono{width:64px;aspect-ratio:1;border-radius:16px;display:grid;place-items:center;font:800 22px Sora,sans-serif;color:#fff;background:linear-gradient(135deg,var(--g2),var(--g));box-shadow:inset 0 0 0 2px rgba(196,160,74,.7)}
 .mono.plus{background:var(--gl);color:var(--gt)}
 .recog{margin:4px 0 12px;padding-left:20px}.recog li{margin:3px 0}
+
+/* v4 header */
+.top{position:relative;background:
+ radial-gradient(120% 140% at 0% 0%,rgba(196,160,74,.16),transparent 55%),
+ radial-gradient(100% 140% at 100% 0%,rgba(29,92,70,.12),transparent 60%),
+ linear-gradient(180deg,#ffffff,#f1f4f2);border-bottom:1px solid rgba(196,160,74,.45)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,#0f3d2e,#1d5c46 35%,#c4a04a 60%,#e3c77c 75%,#c9d0d2 90%,#b5312a)}
+.topin{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px 12px}
+.tlogo{width:120px;height:120px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 6px rgba(15,61,46,.18))}
+.ttl{min-width:0}
+.ttl h1{margin:0;font:italic 900 clamp(30px,5.6vw,62px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.01em;color:#0f3d2e}
+.ttl .the,.ttl .po{color:#0f3d2e}
+.ttl .rw{background:linear-gradient(180deg,#d9b65c 0,#b08a2e 60%,#8f6d1f);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.slogan2{margin:6px 0 0;font:800 clamp(11.5px,1.6vw,16px)/1.2 Sora,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#1d5c46;display:flex;align-items:center;gap:10px}
+.slogan2::before{content:"";width:28px;height:3px;border-radius:2px;background:linear-gradient(90deg,#c4a04a,#e3c77c);flex:none}
+@media(max-width:560px){.topin{gap:10px;padding:8px 12px 10px}.tlogo{width:68px;height:68px}.slogan2{letter-spacing:.12em}.slogan2::before{width:16px}}
+.ticker{margin-top:0}
+.hero2{background:linear-gradient(180deg,#f7f8f7,#eef2f0);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.issuewrap{text-align:center}
+/* logo colours through the page */
+body{background:
+ radial-gradient(900px 500px at 100% 0,rgba(196,160,74,.07),transparent 70%),
+ radial-gradient(900px 600px at 0 40%,rgba(29,92,70,.06),transparent 70%),
+ var(--bg)}
+.card{border-top:3px solid transparent;border-image:none;background-image:linear-gradient(var(--card),var(--card)),linear-gradient(90deg,#1d5c46,#c4a04a 60%,#c9d0d2);background-origin:border-box;background-clip:padding-box,border-box}
+.story{border-top-width:4px}
+.k{color:#1d5c46}.k::before{background:linear-gradient(90deg,#c4a04a,#e3c77c)}
+h2{color:#0f3d2e}
+/* tiles: coloured high-tech icons */
+.tile{position:relative;overflow:hidden;border:1px solid rgba(196,160,74,.35);background:linear-gradient(160deg,#ffffff 55%,#f4f1e6)}
+.tile::after{content:"";position:absolute;right:-18px;bottom:-18px;width:64px;height:64px;border-radius:50%;border:1.5px solid var(--a,#c4a04a);opacity:.25;box-shadow:0 0 0 8px rgba(255,255,255,.6),0 0 0 9.5px var(--a,#c4a04a)}
+.tile .ico{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,var(--a1),var(--a2));box-shadow:0 4px 12px -4px var(--a2),inset 0 1px 0 rgba(255,255,255,.45);position:relative}
+.tile .ico::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--a1)}
+.tile .ico svg{stroke:#fff;width:24px;height:24px;stroke-width:2.1}
+.tile:hover{border-color:var(--a);transform:translateY(-2px);box-shadow:0 8px 20px -12px var(--a2)}
+.c1{--a1:#2f8a63;--a2:#0f3d2e;--a:#1d5c46}
+.c2{--a1:#e3c77c;--a2:#a8862f;--a:#c4a04a}
+.c3{--a1:#3aa58a;--a2:#16604f;--a:#2a8c74}
+.c4{--a1:#d95b52;--a2:#9b2a24;--a:#b5312a}
+.c5{--a1:#a9b6b9;--a2:#5f6f73;--a:#8d9a9d}
+.c6{--a1:#d4ae55;--a2:#1d5c46;--a:#c4a04a}
+.glink .ico{background:linear-gradient(145deg,#2f8a63,#0f3d2e)}.glink .ico svg{stroke:#fff}
+.mono{background:linear-gradient(145deg,#2f8a63,#0f3d2e)}
+.ttl h1.wmA{font:900 clamp(25px,4.9vw,58px)/1 Orbitron,Sora,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.wmA .a-r{color:#0f3d2e}.wmA .a-p{background:linear-gradient(180deg,#e3c77c,#a8862f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl .slogan2{margin-top:8px}
+.ttl h1.wmB{display:flex;align-items:center;white-space:nowrap;line-height:1}
+.wmB .b-r{font:italic 900 clamp(31px,5.2vw,62px)/1 "Exo 2",Sora,sans-serif;color:#0f3d2e;letter-spacing:-.01em}
+.wmB .b-p{font:900 clamp(17px,2.85vw,34px)/1 Orbitron,Sora,sans-serif;color:#fff;background:linear-gradient(135deg,#d9b65c,#a8862f);border-radius:clamp(6px,.7vw,8px);padding:.2em .3em .18em;margin-left:4px;transform:skewX(-10deg);box-shadow:0 4px 12px -4px rgba(168,134,47,.8),inset 0 1px 0 rgba(255,255,255,.5);letter-spacing:.06em}
+.wmB .b-p{background:linear-gradient(135deg,#7d1828,#4a0c16);color:#f3dfa8;box-shadow:0 0 0 2px #c4a04a,0 5px 14px -4px rgba(74,12,22,.85),inset 0 1px 0 rgba(255,255,255,.2)}
+.top{background:radial-gradient(120% 140% at 0% 0%,rgba(196,160,74,.16),transparent 55%),radial-gradient(90% 160% at 100% 0,rgba(110,20,35,.13),transparent 62%),linear-gradient(180deg,#ffffff,#f4f1ee)}
+.top::after{background:linear-gradient(90deg,#0f3d2e,#1d5c46 35%,#c4a04a 60%,#e3c77c 72%,#8a1c2b 88%,#5a0f1b)}
 </style>
 </head>
 <body>
-<header class="hero">
- <div class="logo-top"><img src="img/logo2.webp" alt="Tamils in Railway logo"></div>
- <svg id="sc" class="scene2" viewBox="0 0 1200 560" role="img" aria-label="Control centre, zone controller, data network and interlocking talk by radio to four trains on a double track with a crossover. Each train has its own green movement authority, signals turn green ahead and red behind, the points move and one train crosses to the other line while a small control screen shows the same.">
+<header class="top">
+ <div class="topin">
+  <img class="tlogo" src="img/logo2.webp" alt="Tamils in Railway logo">
+  <div class="ttl">
+   <h1 class="wmB" aria-label="RailwayPost"><span class="b-r">Railway</span><span class="b-p">POST</span></h1>
+   <p class="slogan2">Different Tracks. One Journey.</p>
+  </div>
+ </div>
+</header>
+<div class="ticker" aria-label="Rail tech headlines (samples)"><b>RAIL TECH</b><div class="tk"><div class="tkin"><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span></div></div></div>
+<section class="hero2" aria-label="Railway signalling animation">
+ <svg id="sc" class="scene2" viewBox="0 0 1200 560" role="img" aria-label="Control centre, wayside controller, data network and interlocking talk by radio to four trains on a double track with a crossover. Each train has its own green movement authority, signals turn green ahead and red behind, the points move and one train crosses to the other line while a small control screen shows the same.">
  <defs>
   <linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dfe5e6"/><stop offset="1" stop-color="#b9c3c5"/></linearGradient>
   <pattern id="sl" width="26" height="14" patternUnits="userSpaceOnUse"><rect x="4" y="0" width="12" height="14" rx="2" fill="#c9d0d2"/></pattern>
@@ -193,7 +254,7 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
   <path class="wire" d="M190 66H1010M300 66V196M600 66V196M900 66V196"/>
   <path class="flow" d="M190 66H1010"/><path class="flow f2" d="M300 66V196M600 66V196M900 66V196"/>
   <g transform="translate(190 66)"><circle r="32" class="node"/><rect x="-16" y="-12" width="32" height="20" rx="3" fill="none" stroke="#0f3d2e" stroke-width="3"/><path d="M-8 14h16" stroke="#0f3d2e" stroke-width="3"/><path class="blip" d="M-10 2l6-6 5 4 7-8" fill="none" stroke="#c4a04a" stroke-width="2.5"/><text y="54">Control centre</text></g>
-  <g transform="translate(463 66)"><circle r="32" class="node"/><rect x="-13" y="-16" width="26" height="9" rx="2" fill="#0f3d2e"/><rect x="-13" y="-4" width="26" height="9" rx="2" fill="#0f3d2e"/><rect x="-13" y="8" width="26" height="9" rx="2" fill="#0f3d2e"/><circle class="led" cx="8" cy="-11" r="2" fill="#7fe0a8"/><circle class="led l2" cx="8" cy="1" r="2" fill="#7fe0a8"/><text y="54">Zone controller</text></g>
+  <g transform="translate(463 66)"><circle r="32" class="node"/><rect x="-13" y="-16" width="26" height="9" rx="2" fill="#0f3d2e"/><rect x="-13" y="-4" width="26" height="9" rx="2" fill="#0f3d2e"/><rect x="-13" y="8" width="26" height="9" rx="2" fill="#0f3d2e"/><circle class="led" cx="8" cy="-11" r="2" fill="#7fe0a8"/><circle class="led l2" cx="8" cy="1" r="2" fill="#7fe0a8"/><text y="54">Wayside controller</text></g>
   <g transform="translate(737 66)"><circle r="32" class="node"/><path d="M-16 6a9 9 0 0 1 3-17a12 12 0 0 1 23 2a8 8 0 0 1 4 15z" fill="#0f3d2e"/><text y="54">Data network</text></g>
   <g transform="translate(1010 66)"><circle r="32" class="node"/><circle r="5" fill="#0f3d2e"/><circle cx="-13" cy="-10" r="4" fill="#0f3d2e"/><circle cx="13" cy="-10" r="4" fill="#0f3d2e"/><circle cx="0" cy="15" r="4" fill="#0f3d2e"/><path d="M0 0L-13-10M0 0L13-10M0 0V15" stroke="#0f3d2e" stroke-width="2.5"/><text y="54">Interlocking</text></g>
   <g class="pulse"><circle cx="190" cy="66" r="32"/><circle cx="463" cy="66" r="32"/><circle cx="737" cy="66" r="32"/><circle cx="1010" cy="66" r="32"/></g>
@@ -205,23 +266,18 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
  <g id="mimic" transform="translate(1040 160)"><rect width="150" height="74" rx="8" fill="#0f3d2e"/><text x="75" y="15" text-anchor="middle" font-size="10.5" font-weight="700" fill="#cfe9dc">Control screen</text><g id="mm"></g></g>
  <g id="tracks"></g><g id="routes"></g><g id="pts"></g><g id="sigs"></g><g id="labels"></g><g id="links"></g><g id="flashes"></g><g id="trains"></g>
 </svg>
- <div class="mast">
-  <h1>The Railway Post</h1>
-  <p class="slogan">Different Tracks. One Journey.</p>
-  <div class="issue"><span class="dot"></span>ISSUE 01 <i>·</i> WINTER 2026 <i>·</i> QUARTERLY</div>
- </div>
-</header>
+</section>
 
-<div class="ticker" aria-label="Rail tech headlines (samples)"><b>RAIL TECH</b><div class="tk"><div class="tkin"><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span><span>Metro line begins CBTC testing ahead of opening</span><span>How digital signalling is cutting delays on busy lines</span><span>City transit agency trials AI track inspection</span><span>New interlocking goes live over a long weekend</span><span>Radio-based train control: what changes for crews</span></div></div></div>
+
 
 <main class="wrap">
   <section class="tiles" aria-label="In this issue">
-    <a class="tile" href="#party"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h22v18H5zM5 13h22M11 5v6M21 5v6"/></svg></span><b>Holidays Celebration</b><small>Our night in Markham</small></a>
-    <a class="tile" href="#people"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l3.6 7.6 8.2 1-6 5.7 1.6 8.2L16 22.4 8.6 26.5l1.6-8.2-6-5.7 8.2-1z"/></svg></span><b>Rising on the Rails</b><small>People this season</small></a>
-    <a class="tile" href="#tech"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 10h12v12H10zM13 4v6M19 4v6M13 22v6M19 22v6M4 13h6M4 19h6M22 13h6M22 19h6"/></svg></span><b>Tech on the Tracks</b><small>Member article</small></a>
-    <a class="tile" href="#news"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8v16h-8zM16 20v8M10 28h12"/><circle cx="16" cy="9" r="2"/><circle cx="16" cy="15" r="2"/></svg></span><b>Rail tech news</b><small>CBTC and automation</small></a>
-    <a class="tile" href="#coming"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-9-8-9-15a9 9 0 0118 0c0 7-9 15-9 15z"/><circle cx="16" cy="13" r="3"/></svg></span><b>Coming up</b><small>Dates ahead</small></a>
-    <a class="tile" href="#write"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26l4-1 14-14-3-3L7 22zM18 8l3 3"/></svg></span><b>Write for us</b><small>Your story here</small></a>
+    <a class="tile c1" href="#party"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h22v18H5zM5 13h22M11 5v6M21 5v6"/></svg></span><b>Holidays Celebration</b><small>Our night in Markham</small></a>
+    <a class="tile c2" href="#people"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l3.6 7.6 8.2 1-6 5.7 1.6 8.2L16 22.4 8.6 26.5l1.6-8.2-6-5.7 8.2-1z"/></svg></span><b>Rising on the Rails</b><small>People this season</small></a>
+    <a class="tile c3" href="#tech"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 10h12v12H10zM13 4v6M19 4v6M13 22v6M19 22v6M4 13h6M4 19h6M22 13h6M22 19h6"/></svg></span><b>Tech on the Tracks</b><small>Member article</small></a>
+    <a class="tile c4" href="#news"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h8v16h-8zM16 20v8M10 28h12"/><circle cx="16" cy="9" r="2"/><circle cx="16" cy="15" r="2"/></svg></span><b>Rail tech news</b><small>CBTC and automation</small></a>
+    <a class="tile c5" href="#coming"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-9-8-9-15a9 9 0 0118 0c0 7-9 15-9 15z"/><circle cx="16" cy="13" r="3"/></svg></span><b>Coming up</b><small>Dates ahead</small></a>
+    <a class="tile c6" href="#write"><span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26l4-1 14-14-3-3L7 22zM18 8l3 3"/></svg></span><b>Write for us</b><small>Your story here</small></a>
   </section>
 
   <article class="card story" id="party">
@@ -277,7 +333,7 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
       <h2>Dates for your calendar</h2>
       <ul class="dates">
         <li><b>January</b><span>Tamil Heritage Month and Thai Pongal</span></li>
-        <li><b>March</b><span>Spring issue of The Railway Post</span></li>
+        <li><b>March</b><span>Spring issue of RailwayPost</span></li>
         <li><b>Summer</b><span class="ph">Family picnic. Date to be set.</span></li>
       </ul>
     </section>
@@ -290,7 +346,7 @@ footer i{display:block;font:italic 700 15px Sora,sans-serif;color:var(--gold);ma
 
   <section class="card share sec">
     <div class="k">Share this issue</div>
-<pre id="msg">*📰 The Railway Post · Issue 01*
+<pre id="msg">*📰 RailwayPost*
 Tamils in Railway, Winter 2026. Tap to read:
 https://tamilsinrailway.otonus.ai/</pre>
     <button id="copy" type="button">Copy message</button> <span id="done" class="small" role="status"></span>

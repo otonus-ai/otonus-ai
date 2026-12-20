@@ -189,6 +189,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 .gate-help{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
 .sh-total{margin:0 0 6px;font-weight:700;font-size:1.05rem;color:var(--ink)}
 .lb-del{height:44px;padding:0 12px;font-size:14px;color:#a32020}
+.lb-by{color:#fff;opacity:.8;font-size:13px;margin-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.tile .retry{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--ink,#333);background:var(--sand);border:0;cursor:pointer}
 .removed{margin:18px 0;border-top:1px solid var(--line);padding-top:8px}.removed>summary{cursor:pointer;font-weight:700;padding:8px 0}
 .sh-more{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}.sh-more>summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:10px 0;list-style:none}.sh-more>summary::after{content:" ▾"}.sh-more[open]>summary::after{content:" ▴"}
 .pstrip img{flex:0 0 auto;width:56px;height:56px;object-fit:cover;border-radius:7px;background:var(--sand);border:0;cursor:pointer}
@@ -262,8 +264,8 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
 <main id="app"><div class="wrap" style="margin-top:20px"><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></main>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
-  <div class="lb-top"><span class="lb-count" id="lbCount"></span>
-    <div class="ib"><button class="icon" id="lbHeart" aria-label="Love this photo">♡</button><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="btn soft lb-del" id="lbDel" hidden>Remove from album</button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
+  <div class="lb-top"><span class="lb-count" id="lbCount"></span><span class="lb-by" id="lbBy"></span>
+    <div class="ib"><button class="icon" id="lbHeart" aria-label="Love this photo">♡</button><a class="icon" id="lbSave" title="Save photo" aria-label="Save photo" download>⤓</a><button class="icon" id="lbPlay" title="Slideshow" aria-label="Play slideshow">▶</button><button class="btn soft lb-del" id="lbDel" hidden>Remove from album</button><button class="btn soft lb-del" id="lbDelBy" hidden></button><button class="icon" id="lbClose" title="Close" aria-label="Close">✕</button></div></div>
   <div class="stage" id="stage"><img id="lbImg" alt=""><button class="nav prev" id="prev" aria-label="Previous photo">‹</button><button class="nav next" id="next" aria-label="Next photo">›</button></div>
   <div class="strip" id="strip"></div>
 </div>
@@ -392,14 +394,15 @@ async function sealBox(key, data) { const iv = crypto.getRandomValues(new Uint8A
 async function mergeAdded(a) {
   if (!CFG.upload || !CFG.files || !H.token) return;
   try {
-    const r = await upFetch("/added"); if (!r.ok) return;
-    const have = new Set([...a.photos.map(p => p.id), ...(a.gone || [])]), add = [];
-    for (const it of (await r.json()).items || []) {
+    const have = new Set([...a.photos.map(p => p.id), ...(a.gone || [])]), add = [], items = [];
+    let cur = null, n = 0;
+    do { const r = await upFetch("/added", {}, cur ? "&cursor=" + encodeURIComponent(cur) : ""); if (!r.ok) break; const d = await r.json(); items.push(...(d.items || [])); cur = d.cursor; } while (cur && ++n < 40);
+    for (const it of items) {
       if (have.has(it.id)) continue;
       // a record that doesn't open with this album's key, or names another photo, is ignored
       let p; try { p = JSON.parse(new TextDecoder().decode(await openBox(AKEY, Uint8Array.from(atob(it.data), c => c.charCodeAt(0))))); } catch { continue; }
       if (!p || p.id !== it.id) continue;
-      have.add(p.id); add.push({ id: p.id, w: Math.max(1, +p.w || 1600), h: Math.max(1, +p.h || 1200), group: String(p.group || "").slice(0, 60), tags: [] });
+      have.add(p.id); add.push({ id: p.id, w: Math.max(1, +p.w || 1600), h: Math.max(1, +p.h || 1200), group: String(p.group || "").slice(0, 60), tags: [], ...(p.by ? { by: String(p.by).slice(0, 40) } : {}) });
     }
     if (add.length) { a.photos.push(...add); a.count = a.photos.length; }
   } catch {}
@@ -419,12 +422,14 @@ async function openAlbum(raw, remember) {
 const getBin = name => (CFG.files ? fetch(`${CFG.files}e/${name}.bin`).then(r => r.ok ? r : Promise.reject()).catch(() => fetch(`e/${name}.bin`)) : fetch(`e/${name}.bin`))
   .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
 const blobs = new Map(), fulls = [];
+// photos are WebP, except from phones that can't make WebP (JPEG): label them by their first bytes
+const sniff = d => { const b = new Uint8Array(d, 0, 4); return b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b[0] === 0x89 && b[1] === 0x50 ? "image/png" : "image/webp"; };
 const MIME = { webp: "image/webp", mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", opus: "audio/ogg" };
 // Decrypted copy of one file as a blob: URL (cached; only the last 40 big photos are kept in memory)
 function unlockUrl(name, ext = "webp") {
   if (!blobs.has(name)) {
     blobs.set(name, getBin(name)
-      .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: MIME[ext] || "application/octet-stream" })))
+      .then(b => openBox(AKEY, b)).then(d => URL.createObjectURL(new Blob([d], { type: ext === "webp" ? sniff(d) : MIME[ext] || "application/octet-stream" })))
       .catch(e => { blobs.delete(name); throw e; }));
     if (name.startsWith("full-")) { fulls.push(name); if (fulls.length > 40) { const old = fulls.shift(); blobs.get(old)?.then(u => setTimeout(() => URL.revokeObjectURL(u), 60000)); blobs.delete(old); } }
   }
@@ -434,7 +439,10 @@ function unlockUrl(name, ext = "webp") {
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const S = (size, id) => { const u = src(size, id); return u.startsWith("locked:") ? `src="${PIXEL}" data-e="${u.slice(7)}"` : `src="${u}"`; };
 const lazyIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); fill(e.target); } }), { rootMargin: "600px" }) : null;
-function fill(img) { const n = img.dataset.e; delete img.dataset.e; unlockUrl(n).then(u => { img.src = u; }).catch(() => {}); }
+function fill(img) { const n = img.dataset.e; delete img.dataset.e; unlockUrl(n).then(u => { img.src = u; }).catch(() => {
+  const t = img.closest(".tile"); if (!t || t.querySelector(".retry")) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "retry"; b.textContent = "Didn't load · tap to retry";
+  b.onclick = e => { e.stopPropagation(); b.remove(); img.dataset.e = n; fill(img); }; t.append(b); }); }
 // a row of small pictures, so people see which photos a slideshow holds
 function strip(el, ps, max = 80) {
   el.innerHTML = ps.slice(0, max).map(p => `<img loading="lazy" ${S("thumb", p.id)} data-id="${esc(p.id)}" alt="">`).join("") + (ps.length > max ? `<em>+ ${ps.length - max} more</em>` : "");
@@ -589,9 +597,11 @@ function snow(cv) {
 // ---------- "Add your photos": members send photos/videos to the album's upload worker (window.GALLERY.upload).
 // They land in a holding folder; nothing shows in the album until an organiser ticks them here and adds them.
 const UP = { status: null, nameKey: "g-upname" };
-const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}&t=${H.token}${extra}`;
+const upURL = (path, extra = "") => `${CFG.upload}${path}?a=${encodeURIComponent(SLUG)}${extra}`;
+// a random name for this device (no personal data), so the daily limit is per phone, not per hall Wi-Fi
+const DEV = (() => { try { let d = localStorage.getItem("g-dev"); if (!/^[0-9a-f]{16,32}$/.test(d || "")) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("g-dev", d); } return d; } catch { return ""; } })();
 // every call to the photo service; the organiser code goes in a header, never in the address
-const upFetch = (path, opt = {}, extra = "") => fetch(upURL(path, extra), { cache: "no-store", ...opt, headers: { ...(opt.headers || {}), ...(ORG() ? { "x-org": ORG() } : {}) } });
+const upFetch = (path, opt = {}, extra = "") => fetch(upURL(path, extra), { cache: "no-store", ...opt, headers: { ...(opt.headers || {}), "x-t": H.token, ...(DEV ? { "x-dev": DEV } : {}), ...(ORG() ? { "x-org": ORG() } : {}) } });
 async function upInit() {
   if (!CFG.upload || !H.token) return;
   // members see the button only while adding is open; organisers always see it (their photos go straight in)
@@ -637,7 +647,8 @@ function upSheet() {
       try {
         const r = await upFetch("/up", { method: "PUT", body: f, headers: { "content-type": f.type || "application/octet-stream", "x-name": encodeURIComponent(name), "x-file": encodeURIComponent(f.name) } });
         const d = await r.json().catch(() => ({}));
-        if (r.ok) { good++; cell.textContent = d.direct ? "✓ saved" : "✓ sent"; cell.className = "ok";
+        if (r.ok) { good++; cell.textContent = d.again ? "✓ already in the album" : d.direct ? "✓ saved" : "✓ sent"; cell.className = "ok";
+          if (d.again && !d.w) { shownN++; continue; }
           // a photo that went straight in shows at once: this page makes its locked copies (the build redoes them later)
           if (d.direct) { cell.textContent = "✓ saved, preparing…"; const ok = await upInstant(f, d, name).catch(() => false);
             if (ok) { shownN++; cell.textContent = "✓ added"; } else cell.textContent = "✓ saved (shows after the next update)"; } }
@@ -655,7 +666,8 @@ function upSheet() {
 const photoId = n => n.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "photo";
 async function upInstant(f, d, by) {
   if (!d.id || !d.w || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(d.id) || !/^image\//.test(f.type || "image/") || !AKEY) return false;
-  const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });  // fails for files this phone can't show (e.g. some HEIC)
+  // big photos are shrunk while decoding, so a phone never holds a 50-megapixel picture in memory; fails for files this phone can't show (e.g. some HEIC)
+  const bmp = await createImageBitmap(f, f.size > 4e6 ? { imageOrientation: "from-image", resizeWidth: 1600, resizeQuality: "high" } : { imageOrientation: "from-image" });
   const copy = async (max, q) => {
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
     const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(bmp, 0, 0, w, h);
@@ -668,8 +680,8 @@ async function upInstant(f, d, by) {
   const rec = new TextEncoder().encode(JSON.stringify({ id: d.id, w: full.w, h: full.h, group: d.into, by, added: new Date().toISOString() }));
   // the record goes last: a page only lists a photo once both copies are online
   for (const [k, data] of [["full-" + d.id, full.data], ["thumb-" + d.id, thumb.data], ["rec-" + d.id, rec]]) {
-    const r = await upFetch("/enc", { method: "PUT", body: await sealBox(AKEY, data), headers: { "content-type": "application/octet-stream", "x-w": d.w } }, "&k=" + k);
-    if (!r.ok) return false;
+    let r; for (let tries = 0; tries < 3; tries++) { r = await upFetch("/enc", { method: "PUT", body: await sealBox(AKEY, data), headers: { "content-type": "application/octet-stream", "x-w": d.w } }, "&k=" + k).catch(() => null); if (r && r.status < 500) break; }
+    if (!r || !r.ok) return false;
   }
   return true;
 }
@@ -681,11 +693,12 @@ async function upAdmin() {
   const say = t => { $("#upState").textContent = t; };
   let d; try { const r = await upFetch("/pending"); d = await r.json().catch(() => ({})); if (!r.ok) { say(`The photo service didn't answer (${r.status}${d.error ? ": " + d.error : ""}). Nothing was changed. Try again in a minute.`); return; } }
   catch { say("No connection to the photo service. Nothing was changed. Try again in a minute."); return; }
-  // members can't send photos (closed) and nothing is waiting: keep the page simple, no organiser box at all
-  if (!d.open && !d.items.length) { box.hidden = true; return; }
-  $("#upH").textContent = `New from members (${d.items.length})`;
-  say((d.open ? (UP.status?.atOnce ? "Members can add photos now; they show at once. To take one out, open it and tap Remove from album." : "Members can add photos now.") : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
-    (d.items.length ? " Tick the ones to add." : " Nothing waiting.") +
+  // closed and nothing waiting: a small box, but the organiser can always open adding photos again from here
+  const seenK = "g-upseen:" + location.pathname, seen = +(localStorage.getItem(seenK) || 0), fresh = Math.max(0, (d.addedTotal || 0) - seen);
+  localStorage.setItem(seenK, String(d.addedTotal || 0));
+  $("#upH").textContent = d.atOnce ? "Photos from members" : `New from members (${d.items.length})`;
+  say((fresh ? `${fresh} new since you last looked. ` : "") + (d.open ? (d.atOnce ? "Members can add photos now; they show at once with their name. To take one out, open it and tap Remove from album (or Remove all from that person)." : "Members can add photos now.") : "Adding photos is closed for members. You can still add your own with \"Add photos\" at the top.") +
+    (d.items.length ? " Tick the ones to add." : d.atOnce ? "" : " Nothing waiting.") +
     (d.addedToday ? ` ${d.addedToday} added today to ${d.into || "the album"}.` : ""));
   const tg = $("#upToggle"); tg.hidden = false; tg.textContent = d.open ? "Close adding photos" : "Open adding photos"; delete tg.dataset.sure;
   tg.onclick = async () => {
@@ -730,7 +743,7 @@ const H = { counts: {}, mine: new Set(), token: null, key: "g-hearts:" + locatio
 try { H.mine = new Set(JSON.parse(localStorage.getItem(H.key) || "[]")); } catch {}
 const SLUG = location.pathname.split("/").filter(Boolean).pop() || "";
 async function heartsLoad() {
-  if (H.token) { try { const r = await fetch(`../hearts.php?a=${encodeURIComponent(SLUG)}&t=${H.token}`, { cache: "no-store" }); if (r.ok) H.counts = (await r.json()).counts || {}; } catch {} }
+  if (H.token) { try { const r = await fetch(`../hearts.php?a=${encodeURIComponent(SLUG)}`, { cache: "no-store", headers: { "x-t": H.token } }); if (r.ok) H.counts = (await r.json()).counts || {}; } catch {} }
   else H.mine.forEach(id => { H.counts[id] = 1; });
   paintHearts();
 }
@@ -797,6 +810,9 @@ function paint() {
   setSrc(im, "full", p.id).catch(() => {});
   if (lbImg.src === "" && !CFG.locked) lbImg.src = src("thumb", p.id);
   $("#lbCount").textContent = `${cur + 1} / ${shown.length}`;
+  $("#lbBy").textContent = p.by ? `Added by ${p.by}` : "";
+  const byN = p.by && SHOWS.admin ? A.photos.filter(x => x.by === p.by).length : 0, bb = $("#lbDelBy");
+  bb.hidden = byN < 2; if (byN > 1) { bb.textContent = `Remove all ${byN} from ${p.by}`; delete bb.dataset.sure; }
   paintHeartBtn();
   const save = $("#lbSave"); save.download = `${p.id}.webp`;
   [-1, 1, 2].forEach(d => { const n = shown[(cur + d + shown.length) % shown.length]; if (n) preload("full", n.id); }); // preload neighbours
@@ -809,6 +825,10 @@ $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
 $("#lbClose").onclick = () => closeViewer();
 $("#lbHeart").onclick = () => heartToggle(shown[cur].id);
 $("#lbPlay").onclick = () => { closeViewer(); slideshow(cur); };
+$("#lbDelBy").onclick = async e => { const b = e.currentTarget, by = shown[cur]?.by; if (!by || !confirmInline(b, "Remove all of them?")) return;
+  const ids = A.photos.filter(x => x.by === by).map(x => x.id); delete b.dataset.sure; b.textContent = "Removing…";
+  try { for (let i = 0; i < ids.length; i += 200) await hideSend("hide", ids.slice(i, i + 200)); if (!shown.length) return closeViewer(); viewer(Math.min(cur, shown.length - 1), true); }
+  catch (err) { b.textContent = err.message; setTimeout(paint, 3000); } };
 $("#lbDel").onclick = async e => { const b = e.currentTarget; if (!confirmInline(b, "Remove?")) return;
   const id = shown[cur]?.id; if (!id) return; delete b.dataset.sure; b.textContent = "Removing…";
   try { await hideSend("hide", id); b.textContent = "Remove from album"; if (!shown.length) return closeViewer(); viewer(Math.min(cur, shown.length - 1), true); }
@@ -933,7 +953,7 @@ async function openSharedIn() {
   const baked = (A.shows || []).find(x => x.id === id);
   if (baked) { SS.show = id; saveSS(); return playCard(baked.name, (baked.items || []).filter(i => i.id).length, !!(baked.songs || []).length); }
   if (!H.token) return;
-  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}&s=${id}`, { cache: "no-store" }); if (!r.ok) return;
+  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&s=${id}`, { cache: "no-store", headers: { "x-t": H.token } }); if (!r.ok) return;
     const x = (await r.json()).link, have = new Set(A.photos.map(p => p.id)), ids = x.ids.filter(i => have.has(i)); if (!ids.length) return;
     SHOWS.mine = [...SHOWS.mine.filter(y => y.id !== "s" + id), { id: "s" + id, name: x.name, ids }]; saveMine();
     SS.show = "s" + id; if (x.songs && x.songs.length) { SS.songs = x.songs; SS.seen = (A.music || []).map(m => m.id); } saveSS();
@@ -1085,16 +1105,25 @@ const allShows = () => [...(A?.shows || []).map(x => ({ ...x, ids: x.ids || (x.i
 const curShow = () => allShows().find(x => x.id === SS.show) || null;
 async function showsLoad() {
   if (!H.token) return;
-  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}&t=${H.token}`, { cache: "no-store", headers: ORG() ? { "x-org": ORG() } : {} });
-    if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; SHOWS.hidden = d.hidden || []; applyHidden(); } } catch {}
+  try { const r = await fetch(`../shows.php?a=${encodeURIComponent(SLUG)}`, { cache: "no-store", headers: { "x-t": H.token, ...(ORG() ? { "x-org": ORG() } : {}) } });
+    if (r.ok) { const d = await r.json(); SHOWS.shared = d.shows || []; SHOWS.admin = !!d.admin; SHOWS.hidden = d.hidden || []; SHOWS.hiddenOk = true;
+      try { localStorage.setItem("g-hidden:" + location.pathname, JSON.stringify(SHOWS.hidden)); } catch {} applyHidden(); return; } } catch {}
+  // the list didn't load: removed photos must stay removed, so use the last list this device saw and the album's own copy
+  if (!SHOWS.hiddenOk) { let last = []; try { last = JSON.parse(localStorage.getItem("g-hidden:" + location.pathname) || "[]"); } catch {}
+    SHOWS.hidden = [...new Set([...(SHOWS.hidden || []), ...last, ...((A && A.hidden) || [])])]; applyHidden(); }
 }
+setInterval(() => { if (!document.hidden && H.token) showsLoad(); }, 120000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && H.token) showsLoad(); });
 // photos an organiser removed from the album: hidden for everyone (grid, slideshows, USB), originals untouched; Put back undoes it
 function applyHidden() {
   if (!A) return;
   if (!A.allPhotos) A.allPhotos = A.photos;
-  const h = new Set(SHOWS.hidden || []), before = A.photos.length;
+  const h = new Set(SHOWS.hiddenOk ? SHOWS.hidden || [] : [...(SHOWS.hidden || []), ...(A.hidden || [])]), before = A.photos.length;
   A.photos = A.allPhotos.filter(p => !h.has(p.id));
   if (A.photos.length !== before) { shown = gridAll(); renderGrid(); }
+  // folder tiles show counts without removed photos
+  document.querySelectorAll(".folders .folder.chip[data-g]").forEach(t => { const g = t.dataset.g, sm = t.querySelector("small"); if (!sm || !/ photos$/.test(sm.textContent) || (g && !A.allPhotos.some(p => p.group === g))) return;
+    sm.textContent = `${g ? A.photos.filter(p => p.group === g).length : gridAll().length} photos`; });
   $("#lbDel").hidden = !SHOWS.admin;
   const box = $("#removed"); if (!box) return;
   const gone = A.allPhotos.filter(p => h.has(p.id));
@@ -1104,7 +1133,7 @@ function applyHidden() {
   hydrate($("#removedRow"));
 }
 async function hideSend(op, id) {
-  const r = await fetch(`../shows.php`, { method: "POST", headers: { "content-type": "application/json", "x-org": ORG() }, body: JSON.stringify({ a: SLUG, t: H.token, op, ids: [id] }) });
+  const r = await fetch(`../shows.php`, { method: "POST", headers: { "content-type": "application/json", "x-org": ORG() }, body: JSON.stringify({ a: SLUG, t: H.token, op, ids: Array.isArray(id) ? id : [id] }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Could not save. Please try again.");
   SHOWS.hidden = d.hidden || []; applyHidden(); paintSaved();

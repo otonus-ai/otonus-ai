@@ -10,7 +10,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(HERE, "..", "tools")
 sys.path.insert(0, TOOLS)
 from added import to_delete  # noqa: E402
-import datetime  # noqa: E402
 
 
 def photo(path, colour, size=(800, 600), dot=None):
@@ -42,6 +41,41 @@ def album(d):
     return json.loads(AESGCM(key).decrypt(b[:12], b[12:], None))
 
 
+def extra_checks(d):
+    """a broken photo and an iPhone HEIC in the album: the build finishes, shows the HEIC, names the broken one;
+    member names ride along; the removed-photos list is baked in; the list of needed files is written"""
+    import http.server, threading
+    import pillow_heif
+    shutil.rmtree(f"{d}/out", ignore_errors=True)
+    open(f"{d}/src/2026-broken.jpg", "wb").write(b"\xff\xd8\xff\xe0 not really a photo")
+    pillow_heif.from_pillow(Image.new("RGB", (640, 480), (200, 120, 40))).save(f"{d}/src/2026-m-0123456789abcdef0123.heic")
+    json.dump({"2026-m-0123456789abcdef0123.heic": "Ann Lee"}, open(f"{d}/src/.by.json", "w"))
+    key = base64.b64decode(open(f"{d}/album.key").read().strip())
+    import hashlib
+    tok = hashlib.sha256(key + b"otonus-hearts").hexdigest()
+    seen = {}
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen["t"] = self.headers.get("x-t"); seen["path"] = self.path
+            body = json.dumps({"hidden": ["2025-a"]}).encode()
+            self.send_response(200); self.send_header("content-type", "application/json"); self.end_headers(); self.wfile.write(body)
+        def log_message(self, *a): pass
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    os.environ["GALLERY_SITE"] = f"http://127.0.0.1:{srv.server_port}/"
+    try:
+        made, log = build(d)
+    finally:
+        srv.shutdown(); os.environ.pop("GALLERY_SITE")
+    a = album(d)
+    ids = {p["id"]: p for p in a["photos"]}
+    assert "2026-m-0123456789abcdef0123" in ids and ids["2026-m-0123456789abcdef0123"].get("by") == "Ann Lee", ids
+    assert "2026-broken" not in ids and "could not be read" in log and "2026-broken.jpg" in log, log
+    assert a.get("hidden") == ["2025-a"] and seen["t"] == tok and "t=" not in seen["path"], (a.get("hidden"), seen)
+    needed = open(f"{d}/album.key.needed").read().split()
+    assert "full-2026-m-0123456789abcdef0123.bin" in needed and len(needed) == 2 * len(a["photos"])
+    os.remove(f"{d}/src/2026-broken.jpg")
+
+
 def main():
     d = tempfile.mkdtemp()
     try:
@@ -66,10 +100,9 @@ def main():
         a = album(d)
         ids = [p["id"] for p in a["photos"]]
         assert len(ids) == 3 and len(a.get("gone", [])) == 1, (ids, a.get("gone"))
-        # records of photos shown at once: deleted once the live album has them or set them aside; a week-old stray too
-        now = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
-        recs = {"2026-c": now, a["gone"][0]: now, "2026-new": now - datetime.timedelta(days=1), "2026-renamed": now - datetime.timedelta(days=8)}
-        assert to_delete(recs, a, now) == (sorted(["2026-c", a["gone"][0]]), ["2026-renamed"])
+        # records of photos shown at once: deleted only once the live album has them or set them aside; never for age
+        recs = ["2026-c", a["gone"][0], "2026-new", "2026-old-but-not-built"]
+        assert to_delete(recs, a) == sorted(["2026-c", a["gone"][0]])
         # a new password (new key) must redo every photo, even though the old files are online
         all_online = sorted(set(online + made3 + ["full-2026-copy-of-a.bin", "thumb-2026-copy-of-a.bin"]))
         shutil.rmtree(f"{d}/out/e"); os.makedirs(f"{d}/out/e")
@@ -79,6 +112,7 @@ def main():
         shutil.rmtree(f"{d}/out/e"); os.makedirs(f"{d}/out/e")
         made6, out6 = build(d, have=all_online)
         assert len(made6) == 8 and "every photo is made again" in out6, (made6, out6)
+        extra_checks(d)
         print("build incremental tests passed")
     finally:
         shutil.rmtree(d, ignore_errors=True)

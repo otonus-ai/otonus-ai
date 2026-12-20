@@ -36,7 +36,8 @@ jobs:
       - name: Tools
         run: |
           curl -fsSL https://rclone.org/install.sh | sudo bash >/dev/null
-          pip install -q pillow cryptography numpy
+          pip install -q pillow pillow-heif cryptography numpy
+          python3 -c "import pillow_heif" || { echo "::error title=HEIC::pillow-heif did not install; iPhone HEIC photos would be left out"; exit 1; }
           sudo apt-get install -y -qq tesseract-ocr >/dev/null 2>&1 || echo "::warning::tesseract not installed: posters are not read for old names"
       - name: Albums
         env:
@@ -44,6 +45,8 @@ jobs:
           GALLERY_PW_2024: ${{ secrets.GALLERY_PW_2024 }}
           ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
           EVENT: ${{ github.event_name }}
+          # where the build reads the organisers' removed-photos list (baked into each album as a fallback)
+          GALLERY_SITE: https://otonus.ai/gallery/
         run: |
           set -e
           # say plainly which settings are missing (names only, never values)
@@ -59,6 +62,9 @@ jobs:
           [ "$ON_MAIN" = "true" ] && python3 gallery/tools/r2_organize.py run gallery/r2-groups.json /tmp/changed
           if [ "$EVENT" = "schedule" ] && [ ! -s /tmp/changed ]; then echo "Nothing new in the inboxes."; exit 0; fi
           built=""; ml=""
+          # "needs a build" marks set by the upload service: remember them now, clear them only once this run has saved the albums
+          mkdir -p /tmp/dirty; for s in $(rclone lsf r2:otonus-originals/_state/ --include 'dirty-*' --retries 2 2>/dev/null); do
+            rclone cat "r2:otonus-originals/_state/$s" > "/tmp/dirty/${s#dirty-}" 2>/dev/null || :; done
           # room for several GB of originals per album
           [ "$ON_MAIN" = "true" ] && sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           for dir in gallery/albums/*/; do
@@ -98,6 +104,10 @@ jobs:
               --out "$out" --files "$FILES_URL/gallery/$slug/" --left-out "$work/left-out.json"
             python3 gallery/tools/r2_album.py backup "$dir" "$src" "$work/left-out.json"
             rclone copy "$out/e" "r2:otonus-gallery/gallery/$slug/e" --header-upload "Cache-Control: public, max-age=604800" --transfers 16 --checksum
+            # every file the album needs must be online before its page goes out
+            rclone lsf "r2:otonus-gallery/gallery/$slug/e/" --files-only --retries 2 | sort > "/tmp/online-$slug"
+            missing=$(sort "$work/album.key.needed" | comm -23 - "/tmp/online-$slug" | wc -l)
+            if [ "$missing" != "0" ]; then echo "::warning title=$slug::$missing photo files did not reach Cloudflare; album page not changed this time"; rm -rf "$src" "$work" "$out"; git checkout -q -- "public/gallery/$slug" 2>/dev/null || :; continue; fi
             rclone copyto "$work/album.key.state.json" "r2:otonus-originals/_state/$slug.json" --retries 3
             # keep only the small page files in git; the photos are served from R2
             find "$out/e" -name '*.bin' ! -name album.bin -delete
@@ -121,4 +131,9 @@ jobs:
                 sleep $((i * 5)); git fetch -q origin main && git rebase -q origin/main || { git rebase --abort; break; }; done
               [ -n "$ok" ] || { echo "::error title=Push failed::the built album pages were not saved"; exit 1; }
               echo "::notice title=Saved::album pages for$built"; fi
+            # clear "needs a build" only for albums saved now, and only if no new photo came in during this run
+            for s in $built; do [ -f "/tmp/dirty/$s" ] || continue
+              now=$(rclone cat "r2:otonus-originals/_state/dirty-$s" 2>/dev/null || :)
+              if [ "$now" = "$(cat "/tmp/dirty/$s")" ]; then rclone deletefile "r2:otonus-originals/_state/dirty-$s" && echo "::notice title=$s::Up to date; no build needed until new photos come in"
+              else echo "::notice title=$s::New photos came in during this build; the next one starts in a few minutes"; fi; done
           fi

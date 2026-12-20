@@ -15,8 +15,17 @@ ALLOWED_ORIGINS = "https://otonus.ai,https://www.otonus.ai"
 ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": "Holidays 2026", "show": "at-once"}}'
 PHOTO_MB = "25"
 VIDEO_MB = "95"
-PER_DAY = "500"
-MB_PER_DAY = "4000"
+# daily limits, counted exactly (Durable Object "Limits"): per device, per internet address (a hall's Wi-Fi is one
+# address for everybody, so that one is high), and for the whole album
+PER_DAY = "300"
+MB_PER_DAY = "3000"
+IP_PER_DAY = "2500"
+IP_MB_PER_DAY = "25000"
+ALBUM_PER_DAY = "3000"
+ALBUM_MB_PER_DAY = "30000"
+# the gallery build this Worker starts (every 15 minutes, only when an album has new photos and no build is running);
+# needs the secret GH_TOKEN: a fine-grained GitHub token with "Actions: read and write" on this one repository only
+GH_WORKFLOW = "otonus-ai/otonus-ai/actions/workflows/gallery-r2-build.yml"
 # sha256 of organiser codes accepted directly (the owner code; the same fingerprint is in public/tamils-christmas/api.php)
 ORG_HASHES = "723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c"
 
@@ -28,3 +37,14 @@ bucket_name = "otonus-originals"
 [[r2_buckets]]
 binding = "PUB"
 bucket_name = "otonus-gallery"
+
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "Limits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limits"]
+
+[triggers]
+crons = ["*/15 * * * *"]

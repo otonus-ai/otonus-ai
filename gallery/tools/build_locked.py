@@ -115,6 +115,31 @@ def main():
             put(f"music-{mid}", lambda p=p: open(p, "rb").read(), hashlib.md5(open(p, "rb").read()).hexdigest())
             music.append({"id": mid, "ext": ext, "title": os.path.basename(file).rsplit(".", 1)[0]})
 
+        # videos (album.json "videosFrom", copied next to album.json under videos/): short web-ready .mp4 clips,
+        # each locked like the photos; <name>.jpg is its cover. "videoInfo": {"<name>": {"title", "date", "tall"}}.
+        # They show in their own Videos section and play one after another; the photo slideshow is unchanged.
+        videos, vdir = [], os.path.join(os.path.dirname(a.album), "videos")
+        if os.path.isdir(vdir):
+            info = cfg.get("videoInfo", {})
+            for f in sorted(os.listdir(vdir)):
+                if not f.lower().endswith(".mp4"): continue
+                base = f.rsplit(".", 1)[0]
+                if base in skip: continue
+                vid = "v" + hashlib.md5(base.encode()).hexdigest()[:12]
+                p = os.path.join(vdir, f)
+                put(f"video-{vid}", lambda p=p: open(p, "rb").read(), hashlib.md5(open(p, "rb").read()).hexdigest())
+                rec = {"id": vid, **{k: v for k, v in info.get(base, {}).items() if k in ("title", "date", "tall")}}
+                cov = os.path.join(vdir, base + ".jpg")
+                if os.path.exists(cov):
+                    def poster(cov=cov):
+                        im = Image.open(cov).convert("RGB"); im.thumbnail((a.thumb * 2, a.thumb * 2), Image.LANCZOS)
+                        im.save(f"{tmp}/vp.webp", "WEBP", quality=80); return open(f"{tmp}/vp.webp", "rb").read()
+                    put(f"thumb-{vid}", poster, hashlib.md5(open(cov, "rb").read()).hexdigest()); rec["poster"] = 1
+                videos.append((info.get(base, {}).get("sort", base), rec))
+            # newest first unless album.json "videoOrder": "oldest"
+            videos.sort(key=lambda x: x[0], reverse=cfg.get("videoOrder") != "oldest")
+            videos = [r for _, r in videos]
+
     # a years album: files are named <year>-..., keep each year together (a phone photo without a date must not jump ahead)
     photos.sort(key=lambda x: (x[1][:4] if cfg.get("years") else "", 0 if x[1][4:7] == "-p-" else 1, x[0], x[1]))  # in a year: picnics ("<year>-p-") before the party
     # repeat shots of one moment (same pose seconds apart): keep the sharpest in the slideshow by default.
@@ -209,7 +234,8 @@ def main():
             sh["items"] = [i for i in sh["items"] if "id" in i or "card" in i]
         print(f"::notice title=Slideshows::matched show pictures by look; {miss} not found")
     album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil", "shows") if k in cfg}
-    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})
+    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {}),
+                  **({"videos": videos} if videos else {})})
     with open(f"{a.out}/e/album.bin", "wb") as fh:
         fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))
 
@@ -253,7 +279,7 @@ def main():
         page = page.replace("<title>", tags + "<title>", 1)
     with open(f"{a.out}/index.html", "w") as fh:
         fh.write(page)
-    print(f"{len(photos)} photos ({reps} repeat shots marked), {len(music)} songs -> {a.out}")
+    print(f"{len(photos)} photos ({reps} repeat shots marked), {len(music)} songs, {len(videos)} videos -> {a.out}")
 
 
 if __name__ == "__main__":

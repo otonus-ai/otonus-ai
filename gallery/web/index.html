@@ -251,6 +251,18 @@ footer a{color:var(--ink);font-weight:700;text-decoration:none}
   .tag{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Videos section (album.json "videosFrom"): cover tiles; tap plays one clip, "Play all" runs them in order */
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.vids button{position:relative;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--sand);aspect-ratio:3/4;cursor:pointer}
+.vids button.wide{aspect-ratio:4/3}
+.vids img{width:100%;height:100%;object-fit:cover;display:block}
+.vids .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:20px;line-height:46px;text-align:center}
+.vids small{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;color:#fff;font-size:12px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.vp{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+.vp.open{display:flex}
+.vp video{max-width:100%;max-height:calc(100% - 70px);background:#000}
+.vp .vbar{display:flex;gap:10px;align-items:center;justify-content:center;color:#fff;padding:10px;font-size:14px}
+.vp .vbar button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -514,6 +526,9 @@ function show(a, url) {
       <div class="upgrid" id="upGrid"></div>
       <div class="actions" id="upBtns" hidden><button type="button" class="btn main" id="upOk">Add the ticked ones to the album</button><button type="button" class="btn soft" id="upAll">Tick all</button><button type="button" class="btn soft" id="upNo">Turn down the ticked ones</button></div></section>` : ""}
     <details class="removed" id="removed" hidden><summary id="removedH"></summary><p class="sh-hint">Removed photos are hidden for everyone but kept safe in the album's backup. Tap one to put it back.</p><div class="pstrip" id="removedRow"></div></details>
+    ${a.videos?.length ? `<section class="toolsbox" id="vidBox"><h2>Videos</h2><p class="sh-hint">${a.videos.length} clips. Tap one to play, or play them all one after another.</p>
+      <div class="actions"><button type="button" class="btn main" id="vidAll">▶ Play all videos</button></div>
+      <div class="vids">${a.videos.map((v, i) => `<button type="button" class="${v.tall ? "" : "wide"}" data-v="${i}" aria-label="Play: ${esc(v.title || "video")}">${v.poster ? `<img loading="lazy" ${S("thumb", v.id)} alt="">` : ""}<span class="pl">▶</span><small>${esc(v.title || "")}${v.date ? `<br>${esc(v.date)}` : ""}</small></button>`).join("")}</div></section>` : ""}
     <p class="size-row"><button type="button" class="btn soft" id="sizeBtn"></button></p>
     ${a.note ? `<div class="note">${esc(a.note)}</div>` : ""}
   </div>
@@ -531,6 +546,7 @@ function show(a, url) {
     const link = CFG.static || CFG.locked ? location.href.split("#")[0] : location.href.split("#")[0] + "#" + code;
     try { if (navigator.share) await navigator.share({ title: a.title, url: link }); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copied ✓"; } } catch {}
   };
+  if (a.videos?.length) { app.querySelectorAll(".vids [data-v]").forEach(b => b.onclick = () => playVideos(+b.dataset.v, false)); $("#vidAll").onclick = () => playVideos(0, true); }
   paintSaved(); showsLoad().then(paintSaved);
   app.querySelectorAll(".chip").forEach(c => c.onclick = () => {
     app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c));
@@ -538,6 +554,31 @@ function show(a, url) {
     renderGrid(); if ($("#inName")) $("#inName").textContent = c.dataset.g && c.dataset.g !== "__best" ? c.dataset.g : "All photos";
     if (c.classList.contains("folder")) ($("#inBar") || $("#grid")).scrollIntoView({ behavior: "smooth", block: "start" });
   });
+}
+
+// Videos: each clip is locked like a photo (e/video-<id>.bin); it is unlocked only when played, one at a time
+let vpEl = null;
+function playVideos(i, all) {
+  if (!vpEl) {
+    vpEl = document.createElement("div"); vpEl.className = "vp";
+    vpEl.innerHTML = `<video playsinline controls></video><div class="vbar"><button type="button" data-k="prev">◀</button><span></span><button type="button" data-k="next">▶</button><button type="button" data-k="close">✕ Close</button></div>`;
+    document.body.appendChild(vpEl);
+  }
+  const vids = A.videos, v = vpEl.querySelector("video"), lab = vpEl.querySelector("span");
+  let cur = i, url = "";
+  const go = async k => {
+    cur = (k + vids.length) % vids.length; const it = vids[cur];
+    lab.textContent = `${cur + 1} / ${vids.length}${it.title ? " · " + it.title : ""}`;
+    v.removeAttribute("src"); if (url) URL.revokeObjectURL(url); url = "";
+    try { const d = await getBin("video-" + it.id).then(b => openBox(AKEY, b)); if (vids[cur] !== it) return; url = URL.createObjectURL(new Blob([d], { type: "video/mp4" })); v.src = url; v.play().catch(() => {}); }
+    catch { lab.textContent = "This video didn't load. Try again."; }
+  };
+  const close = () => { v.pause(); v.removeAttribute("src"); if (url) URL.revokeObjectURL(url); vpEl.classList.remove("open"); document.body.style.overflow = ""; };
+  v.onended = () => { if (all && cur < vids.length - 1) go(cur + 1); };
+  vpEl.querySelector('[data-k="prev"]').onclick = () => go(cur - 1);
+  vpEl.querySelector('[data-k="next"]').onclick = () => go(cur + 1);
+  vpEl.querySelector('[data-k="close"]').onclick = close;
+  vpEl.classList.add("open"); document.body.style.overflow = "hidden"; go(cur);
 }
 
 // Light snowfall over the banner: one small canvas, ~45 flakes, paused when off-screen or the tab is hidden,

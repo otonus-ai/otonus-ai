@@ -131,13 +131,17 @@ if cmd == "fetch":
     json.dump(origin, open(os.path.join(src, ".origin.json"), "w"))
     if cfg.get("musicFrom"):
         rclone("copy", B + cfg["musicFrom"], os.path.join(src, "music"), "--include", "*.{mp3,m4a,MP3,M4A}")
+    if cfg.get("videosFrom"):
+        # "videosFrom": "<group>/videos/": short web-ready clips (.mp4, with an optional <name>.jpg cover) for the album's Videos section
+        rclone("copy", B + cfg["videosFrom"], os.path.join(src, "videos"), "--include", "*.{mp4,MP4,jpg,JPG}", "--transfers", "16")
 elif cmd == "flatten":
     flatten(src)
 elif cmd == "report":
     ps = photos(src) if os.path.isdir(src) else []
     size = sum(os.path.getsize(os.path.join(src, p)) for p in ps)
     music = os.listdir(os.path.join(src, "music")) if os.path.isdir(os.path.join(src, "music")) else []
-    print(f"::notice title={slug}::{len(ps)} photos ({size / 1e9:.2f} GB), {len(music)} songs in R2 originals")
+    vids = [f for f in os.listdir(os.path.join(src, "videos")) if f.lower().endswith(".mp4")] if os.path.isdir(os.path.join(src, "videos")) else []
+    print(f"::notice title={slug}::{len(ps)} photos ({size / 1e9:.2f} GB), {len(music)} songs, {len(vids)} videos in R2 originals")
 elif cmd == "backup":
     # move the photos the build left out (repeat shots, decorations / empty hall) to <group>/backup/<kind>/ in R2.
     # Nothing is deleted; each move is logged in <group>/backup/moved.txt (from -> to) so it can be put back.
@@ -193,6 +197,9 @@ elif cmd == "prepare":
     if cfg.get("share"):
         shutil.copy(os.path.join(album_dir, cfg["share"]["image"]), os.path.join(work, "share.jpg"))
         cfg["share"]["image"] = "share.jpg"
+    vdir = os.path.join(src, "videos")
+    if os.path.isdir(vdir):  # clips go to the build as they are (already web-ready)
+        shutil.move(vdir, os.path.join(work, "videos"))
     mdir = os.path.join(src, "music")
     if os.path.isdir(mdir):
         for f in sorted(os.listdir(mdir)):

@@ -1,5 +1,5 @@
 {
- "about": "Raavanaa Bowling Club (raavanaabowling.com) Season 1 album. Photos were sorted in the Bowling project: bowling only, no repeats, no children. Originals in otonus-originals/raavanaa-bowling/photos/; slideshow songs go in otonus-originals/raavanaa-bowling/music/ (01 ..., 02 ...).",
+ "about": "Raavanaa Bowling Club (raavanaabowling.com) Season 1 album. Photos were sorted in the Bowling project: bowling only, no repeats, no children. Originals in otonus-originals/raavanaa-bowling/photos/; clips (web-ready .mp4 + .jpg cover) in otonus-originals/raavanaa-bowling/videos/; slideshow songs go in otonus-originals/raavanaa-bowling/music/ (01 ..., 02 ...).",
  "originals": "raavanaa-bowling/photos/",
  "musicFrom": "raavanaa-bowling/music/",
  "passwordSecret": "GALLERY_PW_BOWLING",
@@ -64,7 +64,8 @@
   "Z-CLUB-G-CROWD": "Club album",
   "Z-CLUB-G-BANNER": "Club album",
   "Z-CLUB-PHOTO-1": "Club album",
-  "Z-CLUB-PHOTO-5": "Club album"
+  "Z-CLUB-PHOTO-5": "Club album",
+  "W09-1": "Week 9"
  },
  "share": {
   "image": "share-bowling.jpg",
@@ -74,5 +75,340 @@
  },
  "page": {
   "noBrandBar": true
+ },
+ "videosFrom": "raavanaa-bowling/videos/",
+ "videoInfo": {
+  "20261213_132549": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_132549"
+  },
+  "20261213_131144": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "sort": "2026-12-13 20261213_131144"
+  },
+  "20261213_124645": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_124645"
+  },
+  "20261213_111848": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_111848"
+  },
+  "20261213_104323": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_104323"
+  },
+  "20261213_104158": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_104158"
+  },
+  "20261213_104144": {
+   "title": "Week 10 at Planet Bowl",
+   "date": "December 13, 2026",
+   "tall": true,
+   "sort": "2026-12-13 20261213_104144"
+  },
+  "v-20261206_165152": {
+   "title": "Week 9 at Planet Bowl",
+   "date": "December 6, 2026",
+   "tall": true,
+   "sort": "2026-12-06 v-20261206_165152"
+  },
+  "v-20261206-wa0042": {
+   "title": "Week 9 at Planet Bowl",
+   "date": "December 6, 2026",
+   "tall": true,
+   "sort": "2026-12-06 v-20261206-wa0042"
+  },
+  "v-20261206-wa0038": {
+   "title": "Week 9 at Planet Bowl",
+   "date": "December 6, 2026",
+   "tall": true,
+   "sort": "2026-12-06 v-20261206-wa0038"
+  },
+  "v-20261206-wa0030": {
+   "title": "Week 9 at Planet Bowl",
+   "date": "December 6, 2026",
+   "sort": "2026-12-06 v-20261206-wa0030"
+  },
+  "v-20261206-wa0029": {
+   "title": "Week 9 at Planet Bowl",
+   "date": "December 6, 2026",
+   "sort": "2026-12-06 v-20261206-wa0029"
+  },
+  "20261122_122532": {
+   "title": "Week 7 at Planet Bowl",
+   "date": "November 22, 2026",
+   "sort": "2026-11-22 20261122_122532"
+  },
+  "v-20261117-wa0002": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 17, 2026",
+   "sort": "2026-11-17 v-20261117-wa0002"
+  },
+  "20261114_113901": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 14, 2026",
+   "tall": true,
+   "sort": "2026-11-14 20261114_113901"
+  },
+  "20261114_113701": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 14, 2026",
+   "tall": true,
+   "sort": "2026-11-14 20261114_113701"
+  },
+  "20261114_113515": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 14, 2026",
+   "tall": true,
+   "sort": "2026-11-14 20261114_113515"
+  },
+  "20261114_111326": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 14, 2026",
+   "tall": true,
+   "sort": "2026-11-14 20261114_111326"
+  },
+  "20261114_111252": {
+   "title": "Week 6 at Planet Bowl",
+   "date": "November 14, 2026",
+   "sort": "2026-11-14 20261114_111252"
+  },
+  "20261108_145644": {
+   "title": "Week 5 at Planet Bowl",
+   "date": "November 8, 2026",
+   "tall": true,
+   "sort": "2026-11-08 20261108_145644"
+  },
+  "20261108_131915": {
+   "title": "Week 5 at Planet Bowl",
+   "date": "November 8, 2026",
+   "tall": true,
+   "sort": "2026-11-08 20261108_131915"
+  },
+  "v-20261031-wa0013": {
+   "title": "Week 4 at Planet Bowl",
+   "date": "October 31, 2026",
+   "tall": true,
+   "sort": "2026-10-31 v-20261031-wa0013"
+  },
+  "20261024_110045": {
+   "title": "Week 3 at Planet Bowl",
+   "date": "October 24, 2026",
+   "sort": "2026-10-24 20261024_110045"
+  },
+  "20261017_134415": {
+   "title": "Week 2 at Planet Bowl",
+   "date": "October 17, 2026",
+   "sort": "2026-10-17 20261017_134415"
+  },
+  "20261010_114034": {
+   "title": "Week 1 at Planet Bowl",
+   "date": "October 10, 2026",
+   "tall": true,
+   "sort": "2026-10-10 20261010_114034"
+  },
+  "oct-03-walk-the-lanes": {
+   "title": "A walk down the lanes",
+   "date": "October 3, 2026",
+   "tall": true,
+   "sort": "2026-10-03 oct-03-walk-the-lanes"
+  },
+  "20261003_114331": {
+   "title": "Pre-season at the lanes",
+   "date": "October 3, 2026",
+   "tall": true,
+   "sort": "2026-10-03 20261003_114331"
+  },
+  "20261003_114315": {
+   "title": "Pre-season at the lanes",
+   "date": "October 3, 2026",
+   "tall": true,
+   "sort": "2026-10-03 20261003_114315"
+  },
+  "20261003_102800": {
+   "title": "Pre-season at the lanes",
+   "date": "October 3, 2026",
+   "tall": true,
+   "sort": "2026-10-03 20261003_102800"
+  },
+  "v-20260927-wa0003": {
+   "title": "Pre-season at the lanes",
+   "date": "September 27, 2026",
+   "sort": "2026-09-27 v-20260927-wa0003"
+  },
+  "sep-26-league-crew": {
+   "title": "The crew at Planet Bowl",
+   "date": "September 26, 2026",
+   "sort": "2026-09-26 sep-26-league-crew"
+  },
+  "20260926_130621": {
+   "title": "Pre-season at the lanes",
+   "date": "September 26, 2026",
+   "tall": true,
+   "sort": "2026-09-26 20260926_130621"
+  },
+  "v-20260919-wa0018": {
+   "title": "Birthday cake at the lanes",
+   "date": "September 19, 2026",
+   "sort": "2026-09-19 v-20260919-wa0018"
+  },
+  "v-20260919-wa0017": {
+   "title": "Birthday cake at the lanes",
+   "date": "September 19, 2026",
+   "sort": "2026-09-19 v-20260919-wa0017"
+  },
+  "20260919_104013": {
+   "title": "Pre-season at the lanes",
+   "date": "September 19, 2026",
+   "tall": true,
+   "sort": "2026-09-19 20260919_104013"
+  },
+  "sep-06-at-the-lanes": {
+   "title": "Game time with friends",
+   "date": "September 6, 2026",
+   "sort": "2026-09-06 sep-06-at-the-lanes"
+  },
+  "20260906_145224": {
+   "title": "Pre-season at the lanes",
+   "date": "September 6, 2026",
+   "tall": true,
+   "sort": "2026-09-06 20260906_145224"
+  },
+  "20260906_143835": {
+   "title": "Pre-season at the lanes",
+   "date": "September 6, 2026",
+   "tall": true,
+   "sort": "2026-09-06 20260906_143835"
+  },
+  "20260906_143757": {
+   "title": "Pre-season at the lanes",
+   "date": "September 6, 2026",
+   "tall": true,
+   "sort": "2026-09-06 20260906_143757"
+  },
+  "v-20260905-wa0026": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "sort": "2026-09-05 v-20260905-wa0026"
+  },
+  "v-20260905-wa0024": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "sort": "2026-09-05 v-20260905-wa0024"
+  },
+  "v-20260905-wa0014": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "sort": "2026-09-05 v-20260905-wa0014"
+  },
+  "v-20260905-wa0013": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "sort": "2026-09-05 v-20260905-wa0013"
+  },
+  "20260905_125758": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_125758"
+  },
+  "20260905_125614": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_125614"
+  },
+  "20260905_125556": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_125556"
+  },
+  "20260905_111301": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_111301"
+  },
+  "20260905_110806": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_110806"
+  },
+  "20260905_105612": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_105612"
+  },
+  "20260905_104937": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_104937"
+  },
+  "20260905_104909": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_104909"
+  },
+  "20260905_104615": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_104615"
+  },
+  "20260905_104539": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_104539"
+  },
+  "20260905_104207": {
+   "title": "Pre-season at the lanes",
+   "date": "September 5, 2026",
+   "tall": true,
+   "sort": "2026-09-05 20260905_104207"
+  },
+  "v-20260822-wa0013": {
+   "title": "Summer practice",
+   "date": "August 22, 2026",
+   "sort": "2026-08-22 v-20260822-wa0013"
+  },
+  "v-20260822-wa0008": {
+   "title": "Summer practice",
+   "date": "August 22, 2026",
+   "sort": "2026-08-22 v-20260822-wa0008"
+  },
+  "v-20260822-wa0007": {
+   "title": "Summer practice",
+   "date": "August 22, 2026",
+   "sort": "2026-08-22 v-20260822-wa0007"
+  },
+  "v-20260815-wa0002": {
+   "title": "Summer practice",
+   "date": "August 15, 2026",
+   "sort": "2026-08-15 v-20260815-wa0002"
+  },
+  "v-20260815-wa0001": {
+   "title": "Summer practice",
+   "date": "August 15, 2026",
+   "sort": "2026-08-15 v-20260815-wa0001"
+  }
  }
 }

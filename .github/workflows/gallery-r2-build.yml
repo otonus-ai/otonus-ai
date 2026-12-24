@@ -42,6 +42,7 @@ jobs:
         env:
           # album passwords, one line per album (named, so only these secrets reach the job)
           GALLERY_PW_2024: ${{ secrets.GALLERY_PW_2024 }}
+          GALLERY_PW_BOWLING: ${{ secrets.GALLERY_PW_BOWLING }}
           ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
           EVENT: ${{ github.event_name }}
         run: |

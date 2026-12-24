@@ -1,0 +1,2 @@
+# RailwayPost: password page first (index.php), page itself never served directly
+DirectoryIndex index.php

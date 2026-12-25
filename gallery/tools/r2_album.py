@@ -76,7 +76,7 @@ if cmd == "fetch":
         rclone("copy", B + cfg["originals"], src, "--transfers", "16", "--fast-list")
         flatten(src, origin, cfg["originals"])
     if cfg.get("years"):
-        groups = {}
+        groups, by = {}, {}
         # "years": "<group>/" plus "moreYears": [{"root": "<group>/picnic/", "title": "Picnic {year}", "tag": "p"}]:
         # every <year>/ folder of each root becomes a section; file names get "<year>-" (+ "<tag>-") in front
         roots = [{"root": cfg["years"], "title": None, "tag": ""}] + cfg.get("moreYears", [])
@@ -88,6 +88,11 @@ if cmd == "fetch":
                 rclone("copy", B + root + y + "/", yd, "--transfers", "16", "--fast-list")
                 os.makedirs(yd, exist_ok=True)
                 o = {}; flatten(yd, o, root + y + "/")
+                # who added each member photo ("m-<hash>" files keep the sender's name in their private metadata)
+                if any(f.startswith("m-") for f in os.listdir(yd)):
+                    for e in json.loads(rclone("lsjson", "-M", "--files-only", "--include", "m-*", B + root + y + "/") or "[]"):
+                        nm = (e.get("Metadata") or {}).get("name", "").strip()
+                        if nm: by[f"{y}-{tag}{e['Name']}"] = nm[:40]
                 n = 0
                 for f in sorted(os.listdir(yd)):
                     if f.lower().endswith(PHOTO):
@@ -97,6 +102,7 @@ if cmd == "fetch":
                 print(f"::notice title={slug}::{root}{y}: {n} photos")
         shutil.rmtree(os.path.join(src, "_y"), ignore_errors=True)
         json.dump(groups, open(os.path.join(src, ".groups.json"), "w"))
+        json.dump(by, open(os.path.join(src, ".by.json"), "w"), ensure_ascii=False)
     if cfg.get("opening"):
         # "opening": "<group>/posters/": these pictures open the album and the slideshow (section "openingTitle"),
         # named 0000-... so they sort first; never left out as repeats or decorations

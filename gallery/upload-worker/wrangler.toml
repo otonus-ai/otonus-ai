@@ -1,6 +1,6 @@
 # "Add your photos" for the Otonus Gallery: members who unlocked an album send photos and videos straight to
-# Cloudflare R2 (bucket otonus-originals), into a holding folder. Nothing shows in any album until an organiser
-# approves it on the album page; approved files move into the group's inbox and the normal build sorts them.
+# Cloudflare R2 (bucket otonus-originals). Per album (ALBUMS "show"), members' photos either go straight into the
+# group's inbox and show at once, or wait in a holding folder for an organiser. See worker.js.
 # Deployed by the otonus-ops workflow (action "worker", recipe gallery-upload) with a one-day token.
 name = "otonus-gallery-upload"
 main = "worker.js"
@@ -10,15 +10,41 @@ workers_dev = true
 [vars]
 SITE = "https://otonus.ai/gallery/"
 ALLOWED_ORIGINS = "https://otonus.ai,https://www.otonus.ai"
-# album slug -> group folder in otonus-originals, and the inbox folder approved files go to
-ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": "Holidays 2026"}}'
+# album slug -> group folder in otonus-originals, the inbox folder added files go to, and show: "at-once" (members' photos
+# show at once; organisers take any out with Remove from album; SURESH chose this 2026-12-14) or "after-ok" (default)
+ALBUMS = '{"tamils-in-railway-memories": {"group": "tamils-in-railway", "into": "Holidays 2026", "show": "at-once"}}'
 PHOTO_MB = "25"
 VIDEO_MB = "95"
-PER_DAY = "500"
-MB_PER_DAY = "4000"
+# daily limits, counted exactly (Durable Object "Limits"): per device, per internet address (a hall's Wi-Fi is one
+# address for everybody, so that one is high), and for the whole album
+PER_DAY = "300"
+MB_PER_DAY = "3000"
+IP_PER_DAY = "2500"
+IP_MB_PER_DAY = "25000"
+ALBUM_PER_DAY = "3000"
+ALBUM_MB_PER_DAY = "30000"
+# the gallery build this Worker starts (every 15 minutes, only when an album has new photos and no build is running);
+# needs the secret GH_TOKEN: a fine-grained GitHub token with "Actions: read and write" on this one repository only
+GH_WORKFLOW = "otonus-ai/otonus-ai/actions/workflows/gallery-r2-build.yml"
 # sha256 of organiser codes accepted directly (the owner code; the same fingerprint is in public/tamils-christmas/api.php)
 ORG_HASHES = "723432bd5a455e9237d3569c835e8d27d27576c2eacabaf7f92e54803e33e53c"
 
 [[r2_buckets]]
 binding = "ORIG"
 bucket_name = "otonus-originals"
+
+# the built albums' public bucket: organisers' pages put locked copies of their new photos here (shown at once)
+[[r2_buckets]]
+binding = "PUB"
+bucket_name = "otonus-gallery"
+
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "Limits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limits"]
+
+[triggers]
+crons = ["*/15 * * * *"]

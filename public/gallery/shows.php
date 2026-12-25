@@ -13,7 +13,8 @@ function reply($d, $c = 200) { http_response_code($c); echo json_encode($d); exi
 
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $in = $post ? (json_decode(file_get_contents('php://input', false, null, 0, 200000), true) ?: []) : $_GET;
-$slug = (string)($in['a'] ?? ''); $tok = (string)($in['t'] ?? '');
+// the member token may come in the X-T header (kept out of addresses, which end up in logs) or, for old pages, as t
+$slug = (string)($in['a'] ?? ''); $tok = (string)($in['t'] ?? ($_SERVER['HTTP_X_T'] ?? ''));
 if (!preg_match('/^[a-z0-9][a-z0-9-]{1,60}$/', $slug) || !preg_match('/^[0-9a-f]{64}$/', $tok)) reply(['error' => 'bad'], 400);
 $lock = json_decode((string)@file_get_contents(__DIR__ . "/$slug/lock.json"), true);
 if (!is_array($lock) || empty($lock['heart']) || !hash_equals($lock['heart'], hash('sha256', $tok))) reply(['error' => 'locked'], 403);

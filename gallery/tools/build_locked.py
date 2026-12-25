@@ -31,6 +31,21 @@ def seal(key: bytes, data: bytes) -> bytes:
     return iv + AESGCM(key).encrypt(iv, data, None)
 
 
+def removed_list(key, slug):
+    site = os.environ.get("GALLERY_SITE", "")
+    if not site:
+        return None
+    import urllib.request
+    t = hashlib.sha256(key + b"otonus-hearts").hexdigest()
+    try:
+        req = urllib.request.Request(f"{site}shows.php?a={slug}", headers={"user-agent": "otonus-gallery-build", "x-t": t})
+        d = json.loads(urllib.request.urlopen(req, timeout=30).read())
+        return [i for i in d.get("hidden", []) if isinstance(i, str)][:5000]
+    except Exception as e:
+        print(f"::warning title={slug}::Could not read the removed-photos list ({e}); pages use the live list as before")
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -41,6 +56,7 @@ def main():
     ap.add_argument("--left-out", default="")
     ap.add_argument("--dupes-out", default="", help="write the hidden second copies (name -> kept name) here")
     ap.add_argument("--thumb", type=int, default=420)
+    ap.add_argument("--have", default="", help="file listing the e/*.bin names already online; unchanged photos found there are not redone")
     ap.add_argument("--files", default="", help="optional https base where the e/ folder is also served (e.g. Cloudflare R2)")
     a = ap.parse_args()
     pw = os.environ.get("GALLERY_PASSWORD", "")
@@ -59,7 +75,20 @@ def main():
     # previous build: reuse encrypted files whose source has not changed
     state_path = a.key + ".state.json"
     state = json.load(open(state_path)) if os.path.exists(state_path) else {}
+    # the record only counts for the same key and sizes; a new password or size redoes every photo
+    made_with = hashlib.sha256(key + f"|{a.full}|{a.thumb}".encode()).hexdigest()[:16]
+    if state.get("_made_with") != made_with:
+        if state:
+            print(f"::notice::Key or sizes changed since the last build: every photo is made again")
+        state = {k: v for k, v in state.items() if k.startswith("labels:")}
+        state["_made_with"] = made_with
     keep, photos, skip = set(), [], set(cfg.get("skip", []))
+    md5s, bad = {}, []
+    # who added each member photo (the prepare step reads it from the originals' private metadata)
+    byf = os.path.join(a.src, ".by.json")
+    by = json.load(open(byf)) if os.path.exists(byf) else {}
+    # --have: names of the locked files already online (Cloudflare); the build keeps its record (state) there too
+    have = set(l.strip() for l in open(a.have) if l.strip()) if a.have else None
 
     def put(name, data_fn, src_hash):
         """Encrypt one output under e/<name>.bin unless it is unchanged."""
@@ -77,10 +106,19 @@ def main():
             if pid.upper() in skip or n.rsplit(".", 1)[0] in skip:
                 continue
             p = os.path.join(a.src, n)
-            h = hashlib.md5(open(p, "rb").read()).hexdigest()
+            h = hashlib.md5(open(p, "rb").read()).hexdigest(); md5s[p] = h
             meta_key = f"meta:{pid}"
-            if state.get(f"full-{pid}") != h or meta_key not in state:
-                meta = make_web_copies(p, f"{tmp}/f.webp", f"{tmp}/t.webp", full=a.full, thumb=a.thumb)
+            # unchanged photo whose copies are already online (--have): nothing to redo. A copy missing online is
+            # always made again, so a lost upload can't leave an empty square.
+            online = have is None or {f"full-{pid}.bin", f"thumb-{pid}.bin"} <= have
+            if state.get(f"full-{pid}") != h or meta_key not in state or not online:
+                state.pop(f"full-{pid}", None); state.pop(f"thumb-{pid}", None)
+                # one broken or unreadable photo is left out and named; it never stops the album
+                try:
+                    meta = make_web_copies(p, f"{tmp}/f.webp", f"{tmp}/t.webp", full=a.full, thumb=a.thumb)
+                except Exception as e:
+                    state.pop(meta_key, None); bad.append(f"{n} ({type(e).__name__}: {str(e)[:80]})")
+                    continue
                 state[meta_key] = meta
                 put(f"full-{pid}", lambda: open(f"{tmp}/f.webp", "rb").read(), h)
                 put(f"thumb-{pid}", lambda: open(f"{tmp}/t.webp", "rb").read(), h)
@@ -91,10 +129,14 @@ def main():
             g = cfg.get("groups", {}).get(n.rsplit(".", 1)[0].upper())
             if g:
                 rec["group"] = g
+            if by.get(n):
+                rec["by"] = by[n]
             if n.startswith("0000-"):  # opening picture (poster): first slide of every slideshow, album cover
                 rec["opening"] = 1
             photos.append((m.get("taken") or "", n, rec, p))
 
+        if bad:
+            print(f"::warning title=Photos left out::{len(bad)} photos could not be read and were left out (their originals are untouched): " + "; ".join(bad[:20]))
         # theme art (poster, garland ...): one web copy, kept PNG transparency as WebP
         for aid, file in cfg.get("art", {}).items():
             p = os.path.join(os.path.dirname(a.album), file)
@@ -127,14 +169,22 @@ def main():
     if cfg.get("labels"):
         from labels import label_photos, LABELS
         sets = cfg["labels"] if isinstance(cfg["labels"], dict) else LABELS
-        got = label_photos([p for _, _, _, p in photos], sets)
+        # scene names are kept per photo (by its content and the label set), so only new photos go through the model
+        sk = hashlib.md5(json.dumps(sets, sort_keys=True).encode()).hexdigest()[:8]
+        got = {p: state[f"labels:{sk}:{md5s[p]}"] for _, _, _, p in photos if f"labels:{sk}:{md5s.get(p)}" in state}
+        todo = [p for _, _, _, p in photos if p not in got]
+        if todo:
+            new = label_photos(todo, sets)
+            for p, t in new.items(): state[f"labels:{sk}:{md5s[p]}"] = t
+            got.update(new)
+        print(f"::notice title=Photo labels::{len(todo)} photos labelled now, {len(photos) - len(todo)} from earlier builds")
         for _, _, r, p in photos:
             if got.get(p) and not r.get("opening"): r["tags"] = got[p]
         tag_order = [n for n in sets if any(n in r.get("tags", []) for _, _, r, _ in photos)]
     # leave out (album.json "leaveOut": {"repeats": true, "labels": ["Decorations"]}): repeat shots of one moment
     # (the sharpest stays) and photos whose MAIN scene label is listed (decorations, empty hall). Nothing is deleted:
     # the list goes to --left-out, and the Cloudflare build moves those originals to <group>/backup/<kind>/.
-    lo, left = cfg.get("leaveOut") or {}, []
+    lo, left, drop = cfg.get("leaveOut") or {}, [], {}
     if lo:
         kept = []
         for t, n, r, p in photos:
@@ -209,7 +259,16 @@ def main():
             sh["items"] = [i for i in sh["items"] if "id" in i or "card" in i]
         print(f"::notice title=Slideshows::matched show pictures by look; {miss} not found")
     album = {k: cfg[k] for k in ("title", "date", "eyebrow", "cover", "theme", "note", "closing", "live", "liveUntil", "shows") if k in cfg}
-    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {})})
+    # "gone": photos this build did not show (second copies, left out), so a photo an organiser's page added
+    # at once (added.bin) is not shown again once the build has judged it
+    gone = sorted({photo_id(n) for n in drop} | {photo_id(x["name"]) for x in left})
+    album.update({"photos": [r for _, _, r in photos], "count": len(photos), "music": music, **({"tags": tag_order} if tag_order else {}),
+                  **({"gone": gone} if gone else {})})
+    # the organisers' "Remove from album" list as it is now: pages use it when the live list can't be loaded,
+    # so a removed photo never comes back because of a failed request
+    hidden = removed_list(key, os.path.basename(os.path.normpath(a.out)))
+    if hidden is not None:
+        album["hidden"] = hidden
     with open(f"{a.out}/e/album.bin", "wb") as fh:
         fh.write(seal(key, json.dumps(album, separators=(",", ":")).encode()))
 
@@ -228,6 +287,9 @@ def main():
             state.pop(f[:-4], None)
     with open(state_path, "w") as fh:
         json.dump(state, fh)
+    # every file the album needs (checked online after the upload, beside the key, never in the public folder)
+    with open(a.key + ".needed", "w") as fh:
+        fh.write("".join(f"{s_}-{r['id']}.bin\n" for _, _, r in photos for s_ in ("full", "thumb")))
     # the page: the shared gallery page, switched to locked mode, assets from ../assets/
     # album.json "page": settings for the page itself (hideTags, hideShowsBefore ...)
     here = os.path.dirname(os.path.abspath(__file__))

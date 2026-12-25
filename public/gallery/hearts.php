@@ -9,7 +9,7 @@ header('X-Robots-Tag: noindex');
 function out($d, $c = 200) { http_response_code($c); echo json_encode($d); exit; }
 
 $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? (json_decode(file_get_contents('php://input', false, null, 0, 2000), true) ?: []) : $_GET;
-$slug = (string)($in['a'] ?? ''); $tok = (string)($in['t'] ?? '');
+$slug = (string)($in['a'] ?? ''); $tok = (string)($in['t'] ?? ($_SERVER['HTTP_X_T'] ?? ''));  // X-T header keeps it out of logs
 if (!preg_match('/^[a-z0-9][a-z0-9-]{1,60}$/', $slug) || !preg_match('/^[0-9a-f]{64}$/', $tok)) out(['error' => 'bad'], 400);
 $lock = json_decode((string)@file_get_contents(__DIR__ . "/$slug/lock.json"), true);
 if (!is_array($lock) || empty($lock['heart']) || !hash_equals($lock['heart'], hash('sha256', $tok))) out(['error' => 'locked'], 403);

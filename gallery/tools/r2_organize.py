@@ -166,12 +166,13 @@ def run(config, changed_file, bucket="r2:otonus-originals"):
         loose = []
         if opt.get("adoptRoot"):
             for e in rclone("lsf", f"{bucket}/", check=False).splitlines():
-                if e and e.rstrip("/") not in cfgs and e not in opt.get("legacy", {}) and not e.startswith("."):
+                # "_..." folders (_private, _state) are the system's own: never sorted
+                if e and e.rstrip("/") not in cfgs and e not in opt.get("legacy", {}) and not e.startswith((".", "_")):
                     loose.append((f"{bucket}/{e}", e))
         known = {"inbox", "music", "videos", "other", "undated", "backup", "uploads", *opt.get("events", {})}  # uploads/ = members' photos waiting for an organiser (upload worker)
         for e in rclone("lsf", f"{bucket}/{g}/", check=False).splitlines():
             n = e.rstrip("/")
-            if e and not e.startswith(".") and n not in known and not re.fullmatch(r"(19|20)\d\d", n):
+            if e and not e.startswith((".", "_")) and n not in known and not re.fullmatch(r"(19|20)\d\d", n):
                 loose.append((f"{bucket}/{g}/{e}", e))
         for src, e in loose:
             if e.endswith("/"):
